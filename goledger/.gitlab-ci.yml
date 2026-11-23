@@ -1,0 +1,30 @@
+image: golang:1.27.4
+
+stages:
+  - verify
+  - test
+  - build
+
+variables:
+  GOPROXY: "https://proxy.golang.org,direct"
+
+swagger-drift:
+  stage: verify
+  script:
+    - go run github.com/swaggo/swag/cmd/swag@v1.8.12 init -g api-server.go -o docs --parseDependency --parseDepth 2
+    - git diff --exit-code -- docs
+
+go-vet:
+  stage: verify
+  script:
+    - go vet ./...
+
+go-test:
+  stage: test
+  script:
+    - go test ./...
+
+go-build:
+  stage: build
+  script:
+    - go build ./...

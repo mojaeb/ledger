@@ -1,0 +1,38 @@
+syntax = "proto3";
+option csharp_namespace = "ReportLedger.inventoryAggregateReport";
+option go_package = "protos/inventoryAggregateReport";
+package inventoryAggregateList;
+
+message InventoryAggregateReport {
+  repeated InventoryAggregate InventoryAggregateList = 1;
+
+  string datetime = 2;
+  string company_name = 3;
+  string limit_message = 4;
+  string currency_format = 5;
+  string report_title = 6;
+}
+
+message InventoryAggregate{
+  string product_id = 1;
+  string product_code = 2;
+  string unit_name = 3;
+  string  product_title = 4;
+  string warehouse_name = 5;
+  double sum_in = 6;
+  double sum_out = 7;
+  double amount_in = 8;
+  double amount_out = 9;
+  double reminder = 10;
+}
+
+
+message Response{
+  string file_name = 1;
+  int64 file_size = 2;
+  bytes chunk = 3;
+}
+
+service InventoryAggregateReporter{
+  rpc GetInventoryAggregateReportRender(InventoryAggregateReport) returns (stream Response) {}
+}

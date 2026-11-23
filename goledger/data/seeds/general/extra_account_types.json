@@ -1,0 +1,315 @@
+[
+  {
+    "name": "اشخاص",
+    "key": "person",
+    "code": 10,
+    "meta_properties": [
+      {
+        "key": "mobile",
+        "title": "موبایل",
+        "input_type": "string",
+        "placeholder": "شماره موبایل را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "phone",
+        "title": "تلفن ثابت",
+        "input_type": "string",
+        "placeholder": "شماره تلفن ثابت را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "fax",
+        "title": "شماره فکس",
+        "input_type": "string",
+        "placeholder": "شماره فکس را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "email",
+        "title": "ایمیل",
+        "input_type": "email",
+        "placeholder": "آدرس ایمیل را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "national_number",
+        "title": "کدملی / شناسه ملی",
+        "input_type": "string",
+        "placeholder": "کدملی / شناسه ملی را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "memo",
+        "title": "شرح",
+        "input_type": "text",
+        "placeholder": "شرح",
+        "required": false
+      },
+      {
+        "key": "person_type",
+        "title": "نوع شخص (حقیقی / حقوقی)",
+        "input_type": "radio",
+        "placeholder": "نوع شخص",
+        "values": [
+          {
+            "display": "حقیقی",
+            "value": "p"
+          },
+          {
+            "display": "حقوقی",
+            "value": "c"
+          }
+        ],
+        "required": false
+      },
+      {
+        "key": "reg_number",
+        "title": "شماره ثبت",
+        "input_type": "string",
+        "placeholder": "شماره ثبت را وارد نمایید",
+        "required": false
+      },
+      {
+        "key": "economic_code",
+        "title": "کد اقتصادی",
+        "input_type": "string",
+        "placeholder": "کد اقتصادی را وارد نمایید",
+        "required": false
+      },
+      {
+        "key": "contact_name",
+        "title": "نام و نام خانوادگی رابط",
+        "input_type": "string",
+        "placeholder": "نام و نام خانوادگی رابط را وارد نمایید",
+        "required": false
+      },
+      {
+        "key": "province",
+        "title": "نشانی",
+        "name": "استان",
+        "input_type": "string",
+        "placeholder": "استان را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "city",
+        "title": "نشانی",
+        "name": "شهر",
+        "input_type": "string",
+        "placeholder": "شهر را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "county",
+        "title": "نشانی",
+        "name": "شهرستان",
+        "input_type": "string",
+        "placeholder": "شهرستان را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "address",
+        "title": "نشانی",
+        "name": "آدرس",
+        "input_type": "string",
+        "placeholder": "آدرس را وارد کنید",
+        "required": false
+      }
+    ],
+    "relations": [
+      12030004,
+      12030005,
+      15010002
+    ]
+  },
+  {
+    "name": "حساب های بانکی",
+    "key": "bank",
+    "code": 11,
+    "meta_properties": [
+      {
+        "key": "branch",
+        "title": "نام شعبه",
+        "input_type": "string",
+        "placeholder": "شعبه بانک راورد نمایید",
+        "required": false
+      },
+      {
+        "key": "bank_account_type",
+        "title": "نوع حساب بانکی",
+        "input_type": "dropdown",
+        "placeholder": "نوع حساب بانکی را انتخاب نمایید",
+        "values": [
+          {
+            "display": "حساب جاری",
+            "value": "1"
+          },
+          {
+            "display": "حساب قرض الحسنه",
+            "value": "2"
+          },
+          {
+            "display": "حساب سپرده کوتاه مدت",
+            "value": "3"
+          },
+          {
+            "display": "حساب سپرده بلند مدت",
+            "value": "4"
+          }
+        ],
+        "required": false
+      },
+      {
+        "key": "account_no",
+        "title": "شماره حساب بانکی",
+        "input_type": "string",
+        "placeholder": "شماره حساب یانکی را وارد نمایید",
+        "required": false
+      },
+      {
+        "code": "12",
+        "key": "iban",
+        "title": "شماره شبا",
+        "input_type": "string",
+        "placeholder": "شماره شبا را وارد نمایید",
+        "required": false
+      }
+    ],
+    "relations": [
+      12060001,
+      14010001,
+      12030001,
+      12030002,
+      12030003,
+      12030005,
+      15010001
+    ]
+  },
+  {
+    "name": "صندوق‌ها",
+    "key": "cash",
+    "code": 12,
+    "relations": [
+      12060003,
+      15010002,
+      12030001
+    ]
+  },
+  {
+    "name": "تنخواه‌گردان‌ها",
+    "key": "salary",
+    "code": 13,
+    "meta_properties": [
+      {
+        "key": "address",
+        "title": "نشانی",
+        "input_type": "string",
+        "placeholder": "آدرس را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "mobile",
+        "title": "موبایل",
+        "input_type": "string",
+        "placeholder": "شماره موبایل را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "phone",
+        "title": "تلفن ثابت",
+        "input_type": "string",
+        "placeholder": "شماره تلفن ثابت را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "email",
+        "title": "ایمیل",
+        "input_type": "email",
+        "placeholder": "آدرس ایمیل را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "national_number",
+        "title": "کدملی / شناسه ملی",
+        "input_type": "string",
+        "placeholder": "کدملی / شناسه ملی را وارد کنید",
+        "required": false
+      },
+      {
+        "key": "memo",
+        "title": "شرح",
+        "input_type": "text",
+        "placeholder": "شرح",
+        "required": false
+      }
+    ],
+    "relations": [
+      12060005,
+      12030004
+    ]
+  },
+  {
+    "name": "هزینه",
+    "key": "expense",
+    "code": 14
+  },
+  {
+    "name": "درآمد",
+    "key": "income",
+    "code": 15,
+    "relations": [
+      12030004,
+      12030005,
+      15010002,
+      16010001,
+      16020003
+    ]
+  },
+  {
+    "name": "موجودی کالا",
+    "key": "inventory",
+    "code": 16,
+    "meta_properties": [
+      {
+        "key": "product_id",
+        "title": "شناسه محصول",
+        "input_type": "number",
+        "placeholder": "شناسه محصول",
+        "required": true
+      }
+    ],
+    "relations": [
+      12020001,
+      18010001
+    ]
+  },
+  {
+    "name": "خدمات",
+    "key": "service",
+    "code": 17,
+    "meta_properties": [
+      {
+        "key": "product_id",
+        "title": "شناسه محصول",
+        "input_type": "number",
+        "placeholder": "شناسه محصول",
+        "required": true
+      }
+    ],
+    "relations": [
+      16010001,
+      18010001
+    ]
+  },
+  {
+    "name": "سایر",
+    "key": "other",
+    "code": 18
+  },
+  {
+    "name": "مرکز هزینه",
+    "key": "cost_center",
+    "code": 19
+  }
+]

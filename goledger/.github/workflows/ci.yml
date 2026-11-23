@@ -1,0 +1,36 @@
+name: Go CI
+
+on:
+  push:
+    branches: [main, master, development]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: true
+
+      - name: Verify generated Swagger is current
+        run: |
+          go run github.com/swaggo/swag/cmd/swag@v1.8.12 init -g api-server.go -o docs --parseDependency --parseDepth 2
+          git diff --exit-code -- docs
+
+      - name: Run Go vet
+        run: go vet ./...
+
+      - name: Run Go tests
+        run: go test ./...
+
+      - name: Build Go packages
+        run: go build ./...

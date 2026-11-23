@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+build/.env
+build/.env.*
+!.env.example
+.git
+.idea
+logs
+*.log
+dist
+node_modules

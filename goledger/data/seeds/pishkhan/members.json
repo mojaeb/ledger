@@ -1,0 +1,49 @@
+[
+  {
+    "sub": "demo",
+    "role": "demo",
+    "client_setting": {
+      "lang": "fa",
+      "dark_mode": true,
+      "date_type": "jalaali",
+      "timezone": "Asia/Tehran"
+    },
+    "username": "iman",
+    "tenant_ids": [
+      1,
+      5132,
+      8037
+    ]
+  },
+  {
+    "sub": "demo",
+    "role": "demo",
+    "client_setting": {
+      "lang": "fa",
+      "dark_mode": true,
+      "date_type": "jalaali",
+      "timezone": "Asia/Tehran"
+    },
+    "username": "pishkhan",
+    "tenant_ids": [
+      1,
+      5132,
+      8037
+    ]
+  },
+  {
+    "sub": "demo",
+    "role": "demo",
+    "client_setting": {
+      "lang": "fa",
+      "dark_mode": true,
+      "date_type": "jalaali",
+      "timezone": "Asia/Tehran"
+    },
+    "username": "demo",
+    "tenant_ids": [
+      5132,
+      8037
+    ]
+  }
+]

@@ -1,0 +1,6996 @@
+basePath: /v1
+definitions:
+  commons.JSONB:
+    additionalProperties: true
+    type: object
+  controllers.Account:
+    properties:
+      ancestors:
+        description: Accounts []*Account `gorm:"many2many:account_children;association_jointable_foreignkey:parent_id"`
+        items:
+          type: integer
+        type: array
+      balance:
+        type: number
+      code:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      extra_accounts_types:
+        items:
+          $ref: '#/definitions/models.ExtraAccountType'
+        type: array
+      group:
+        allOf:
+        - $ref: '#/definitions/models.AccountGroup'
+        description: relations
+      group_id:
+        type: integer
+      has_children:
+        type: boolean
+      id:
+        type: integer
+      is_default:
+        type: boolean
+      is_root:
+        type: boolean
+      key:
+        type: string
+      level:
+        type: integer
+      meta:
+        type: object
+      name:
+        type: string
+      nature:
+        type: string
+      parent:
+        allOf:
+        - $ref: '#/definitions/models.Account'
+        description: Journals []Journal     `json:"journals"`
+      parent_id:
+        type: integer
+      status:
+        type: string
+      tenant_id:
+        type: integer
+      type:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  controllers.AccountGroup:
+    properties:
+      code:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      group_type:
+        $ref: '#/definitions/models.AccountGroupType'
+      id:
+        type: integer
+      name:
+        type: string
+      nature:
+        type: string
+      tenant_id:
+        type: integer
+      type:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  controllers.BalanceSheet:
+    properties:
+      assets:
+        items:
+          $ref: '#/definitions/dtos.BalanceSheet'
+        type: array
+      datetime:
+        type: string
+      liabilities:
+        items:
+          $ref: '#/definitions/dtos.BalanceSheet'
+        type: array
+      stock_holder_equities:
+        items:
+          $ref: '#/definitions/dtos.BalanceSheet'
+        type: array
+      total_assets:
+        type: number
+      total_liabilities:
+        type: number
+      total_stock_holder_equities:
+        type: number
+    type: object
+  controllers.Book:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      end_date:
+        type: string
+      id:
+        type: integer
+      meta:
+        type: string
+      name:
+        type: string
+      start_date:
+        type: string
+      status:
+        type: string
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  controllers.ExtraAccount:
+    properties:
+      code:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      external_code:
+        type: string
+      extra_account_type:
+        $ref: '#/definitions/models.ExtraAccountType'
+      extra_account_type_id:
+        description: Accounts           []*Account        `gorm:"many2many:extra_account_accounts;association_jointable_foreignkey:account_id"
+          json:"accounts"`
+        type: integer
+      id:
+        type: integer
+      meta:
+        type: object
+      modified:
+        type: string
+      name:
+        description: Key       string    `json:"key" database:"VARCHAR(255)"`
+        type: string
+      relations:
+        items:
+          type: integer
+        type: array
+      status:
+        type: string
+      tenant_id:
+        type: integer
+      timestamp:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  controllers.ExtraAccountType:
+    properties:
+      accounts:
+        items:
+          $ref: '#/definitions/models.Account'
+        type: array
+      can_modify:
+        type: boolean
+      code:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      extra_accounts:
+        items:
+          $ref: '#/definitions/models.ExtraAccount'
+        type: array
+      id:
+        type: integer
+      key:
+        type: string
+      meta_properties:
+        items:
+          $ref: '#/definitions/models.MetaProperties'
+        type: array
+      name:
+        type: string
+      relations:
+        items:
+          type: integer
+        type: array
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  controllers.GeneralJournalDto:
+    properties:
+      account:
+        $ref: '#/definitions/models.Account'
+      before:
+        $ref: '#/definitions/dtos.GeneralJournalTotal'
+      rows:
+        items:
+          $ref: '#/definitions/dtos.GeneralJournalRecordDTO'
+        type: array
+      total:
+        $ref: '#/definitions/dtos.GeneralJournalTotal'
+    type: object
+  controllers.Journal:
+    properties:
+      approved:
+        type: boolean
+      book_id:
+        type: integer
+      created_at:
+        type: string
+      datetime:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      history:
+        items:
+          $ref: '#/definitions/models.History'
+        type: array
+      id:
+        type: integer
+      is_automatic:
+        type: boolean
+      memo:
+        type: string
+      original_journal:
+        $ref: '#/definitions/models.Journal'
+      original_journal_id:
+        type: integer
+      ref_id:
+        type: integer
+      seq:
+        type: integer
+      status:
+        type: string
+      tenant_id:
+        type: integer
+      transactions:
+        description: relations
+        items:
+          $ref: '#/definitions/models.Transaction'
+        type: array
+      type:
+        type: integer
+      updated_at:
+        type: string
+      void_reason:
+        type: string
+      voided:
+        type: boolean
+    type: object
+  controllers.Member:
+    properties:
+      client_setting:
+        $ref: '#/definitions/commons.JSONB'
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      display_name:
+        type: string
+      id:
+        type: integer
+      role:
+        type: string
+      tenant_id:
+        type: integer
+      tenant_ids:
+        items:
+          type: integer
+        type: array
+      tenants:
+        items:
+          $ref: '#/definitions/models.Tenant'
+        type: array
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  controllers.ProfitAndLossDTO:
+    properties:
+      expenses:
+        items:
+          $ref: '#/definitions/dtos.ProfitAndLossAccountDTO'
+        type: array
+      expenses_total:
+        type: number
+      incomes:
+        items:
+          $ref: '#/definitions/dtos.ProfitAndLossAccountDTO'
+        type: array
+      incomes_total:
+        type: number
+      result_after_tax:
+        type: number
+      result_before_tax:
+        type: number
+      tax_total:
+        type: number
+    type: object
+  controllers.Request:
+    properties:
+      members:
+        items:
+          type: integer
+        type: array
+    type: object
+  controllers.RequestDTO:
+    properties:
+      account_ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  controllers.Setting:
+    properties:
+      address:
+        type: string
+      bank_account_code:
+        type: integer
+      business_currency:
+        type: string
+      cash_account_code:
+        type: integer
+      city:
+        type: string
+      county:
+        type: string
+      created_at:
+        type: string
+      date_format:
+        type: string
+      default_operational_tax_percent:
+        type: integer
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      earning_summary_account_code:
+        type: integer
+      economic_code:
+        type: string
+      ending_account_code:
+        type: integer
+      expire_date:
+        type: string
+      extra_data:
+        type: object
+      id:
+        type: integer
+      inventory_account_code:
+        type: integer
+      logo_url:
+        type: string
+      max_decimal_number_to_show:
+        type: integer
+      max_journal_limit:
+        type: integer
+      opening_account_code:
+        type: integer
+      operational_tax_account_code:
+        type: integer
+      passing_docs_account_code:
+        type: integer
+      payable_account_code:
+        type: integer
+      payable_docs_account_code:
+        type: integer
+      people_account_code:
+        type: integer
+      phone_number:
+        type: string
+      plan_id:
+        type: integer
+      plan_name:
+        type: string
+      postal_code:
+        type: string
+      province:
+        type: string
+      receivable_account_code:
+        type: integer
+      receivable_docs_account_code:
+        type: integer
+      reg_number:
+        type: string
+      retained_earning_account_code:
+        type: integer
+      return_cheque_account_code:
+        type: integer
+      tax_account_code:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  controllers.Template:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      keys:
+        items:
+          $ref: '#/definitions/models.TemplateKey'
+        type: array
+      memo:
+        type: string
+      name:
+        type: string
+      params:
+        items:
+          $ref: '#/definitions/models.TemplateParameter'
+        type: array
+      tenant_id:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  controllers.Tenant:
+    properties:
+      business_type:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        type: string
+      description:
+        type: string
+      hash:
+        type: string
+      id:
+        type: integer
+      members:
+        items:
+          $ref: '#/definitions/models.Member'
+        type: array
+      name:
+        type: string
+      policies:
+        items:
+          $ref: '#/definitions/models.Policy'
+        type: array
+      seed_data:
+        $ref: '#/definitions/models.SeedDto'
+      setting:
+        $ref: '#/definitions/models.Setting'
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  controllers.TrialBalance:
+    properties:
+      account_group_name:
+        type: string
+      accounts:
+        items:
+          $ref: '#/definitions/dtos.TrialBalance'
+        type: array
+      balance:
+        type: number
+      definite_account_name:
+        type: string
+      from_account_code:
+        type: integer
+      from_date:
+        type: string
+      is_six_column:
+        type: boolean
+      opening_balance:
+        type: number
+      opening_total_credit:
+        type: number
+      opening_total_debit:
+        type: number
+      params:
+        $ref: '#/definitions/dtos.TrialBalanceReportInput'
+      report_date_time:
+        type: string
+      root_account_name:
+        type: string
+      tenant:
+        $ref: '#/definitions/models.Tenant'
+      to_account_code:
+        type: integer
+      to_date:
+        type: string
+      total_credit:
+        type: number
+      total_debit:
+        type: number
+    type: object
+  controllers.accountTypesIdDTO:
+    properties:
+      account_type_ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  dtos.AccountOverviewDTO:
+    properties:
+      account:
+        $ref: '#/definitions/models.Account'
+      extra_account:
+        $ref: '#/definitions/models.ExtraAccount'
+      transaction_count:
+        type: integer
+      turnover:
+        $ref: '#/definitions/dtos.Turnover'
+    type: object
+  dtos.BalanceSheet:
+    properties:
+      account_code:
+        type: string
+      account_name:
+        type: string
+      balance:
+        type: number
+      group_id:
+        type: integer
+      group_name:
+        type: string
+    type: object
+  dtos.GeneralJournalRecordDTO:
+    properties:
+      account_code:
+        type: string
+      account_id:
+        type: integer
+      account_name:
+        type: string
+      credit:
+        type: number
+      debit:
+        type: number
+      description:
+        type: string
+      extra_account_code:
+        type: string
+      extra_account_id:
+        type: integer
+      extra_account_name:
+        type: string
+      general_account_code:
+        type: string
+      general_account_id:
+        type: integer
+      general_account_name:
+        type: string
+      journal_id:
+        type: integer
+      meta:
+        $ref: '#/definitions/postgres.Jsonb'
+      reminder:
+        type: number
+      transaction_date:
+        type: string
+    type: object
+  dtos.GeneralJournalTotal:
+    properties:
+      credit:
+        type: number
+      debit:
+        type: number
+      reminder:
+        type: number
+    type: object
+  dtos.InComeExpenseReportDTO:
+    properties:
+      expenses:
+        items:
+          $ref: '#/definitions/dtos.IncomeExpenseDTO'
+        type: array
+      incomes:
+        items:
+          $ref: '#/definitions/dtos.IncomeExpenseDTO'
+        type: array
+      payables:
+        items:
+          $ref: '#/definitions/dtos.ReceivablePayableDTO'
+        type: array
+      receivables:
+        items:
+          $ref: '#/definitions/dtos.ReceivablePayableDTO'
+        type: array
+    type: object
+  dtos.IncomeExpenseDTO:
+    properties:
+      account_code:
+        type: integer
+      account_name:
+        type: string
+      balance:
+        type: number
+    type: object
+  dtos.ProfitAndLossAccountDTO:
+    properties:
+      account_name:
+        type: string
+      balance:
+        type: number
+    type: object
+  dtos.ReceivablePayableDTO:
+    properties:
+      balance:
+        type: number
+      from:
+        type: string
+      to:
+        type: string
+    type: object
+  dtos.TrialBalance:
+    properties:
+      account_code:
+        type: integer
+      account_id:
+        type: integer
+      account_level:
+        type: integer
+      account_name:
+        type: string
+      balance:
+        type: number
+      credits:
+        type: number
+      debits:
+        type: number
+      extra_account_id:
+        type: integer
+      group_id:
+        type: integer
+      opening_balance:
+        type: number
+      opening_credits:
+        description: this fields uses in six column report
+        type: number
+      opening_debits:
+        type: number
+      parent_id:
+        type: integer
+    type: object
+  dtos.TrialBalanceReportInput:
+    properties:
+      account_group_id:
+        type: integer
+      book_id:
+        type: integer
+      from_account_code:
+        type: integer
+      from_date:
+        type: string
+      is_six_column_report:
+        type: boolean
+      level:
+        type: integer
+      show_all_accounts_balance:
+        type: boolean
+      to_account_code:
+        type: integer
+      to_date:
+        type: string
+    type: object
+  dtos.Turnover:
+    properties:
+      balance:
+        type: number
+      total_credit:
+        type: number
+      total_debit:
+        type: number
+    type: object
+  gorm.DeletedAt:
+    properties:
+      time:
+        type: string
+      valid:
+        description: Valid is true if Time is not NULL
+        type: boolean
+    type: object
+  models.Account:
+    properties:
+      ancestors:
+        description: Accounts []*Account `gorm:"many2many:account_children;association_jointable_foreignkey:parent_id"`
+        items:
+          type: integer
+        type: array
+      balance:
+        type: number
+      code:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      extra_accounts_types:
+        items:
+          $ref: '#/definitions/models.ExtraAccountType'
+        type: array
+      group:
+        allOf:
+        - $ref: '#/definitions/models.AccountGroup'
+        description: relations
+      group_id:
+        type: integer
+      has_children:
+        type: boolean
+      id:
+        type: integer
+      is_default:
+        type: boolean
+      is_root:
+        type: boolean
+      key:
+        type: string
+      level:
+        type: integer
+      meta:
+        type: object
+      name:
+        type: string
+      nature:
+        type: string
+      parent:
+        allOf:
+        - $ref: '#/definitions/models.Account'
+        description: Journals []Journal     `json:"journals"`
+      parent_id:
+        type: integer
+      status:
+        type: string
+      tenant_id:
+        type: integer
+      type:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.AccountGroup:
+    properties:
+      code:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      group_type:
+        $ref: '#/definitions/models.AccountGroupType'
+      id:
+        type: integer
+      name:
+        type: string
+      nature:
+        type: string
+      tenant_id:
+        type: integer
+      type:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.AccountGroupType:
+    enum:
+    - 1
+    - 2
+    - 3
+    - 4
+    type: integer
+    x-enum-comments:
+      AccountGroupTypeBalance: ترازنامه ای
+      AccountGroupTypeControl: کنترلی
+      AccountGroupTypeCostBenefit: سود و زیانی
+      AccountGroupTypeNone: هیچکدام
+    x-enum-varnames:
+    - AccountGroupTypeBalance
+    - AccountGroupTypeCostBenefit
+    - AccountGroupTypeControl
+    - AccountGroupTypeNone
+  models.Book:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      end_date:
+        type: string
+      id:
+        type: integer
+      meta:
+        type: string
+      name:
+        type: string
+      start_date:
+        type: string
+      status:
+        type: string
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.Cheque:
+    properties:
+      amount:
+        type: number
+      bank_name:
+        type: string
+      book_id:
+        type: integer
+      branch_name:
+        type: string
+      cheque_due_date:
+        type: string
+      cheque_number:
+        type: string
+      cheque_status:
+        type: integer
+      cheque_type:
+        $ref: '#/definitions/models.ChequeType'
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      history:
+        items:
+          $ref: '#/definitions/models.ChequeHistory'
+        type: array
+      id:
+        type: integer
+      person:
+        $ref: '#/definitions/models.ExtraAccount'
+      person_id:
+        type: integer
+      processing_bank_account_code:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.ChequeHistory:
+    properties:
+      cheque:
+        $ref: '#/definitions/models.Cheque'
+      cheque_id:
+        type: integer
+      cheque_status:
+        type: integer
+      created_at:
+        type: string
+      date_time:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: integer
+      journal:
+        $ref: '#/definitions/models.Journal'
+      journal_id:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.ChequeType:
+    enum:
+    - 1
+    - 2
+    type: integer
+    x-enum-varnames:
+    - ReceivableCheque
+    - PayableCheque
+  models.CurrencyType:
+    properties:
+      code:
+        type: string
+      decimal_digits:
+        type: integer
+      name:
+        type: string
+      name_plural:
+        type: string
+      rounding:
+        type: integer
+      symbol:
+        type: string
+      symbol_native:
+        type: string
+    type: object
+  models.CurrencyTypes:
+    properties:
+      currencies:
+        additionalProperties:
+          $ref: '#/definitions/models.CurrencyType'
+        type: object
+    type: object
+  models.DecimalRoundType:
+    enum:
+    - 1
+    - 2
+    - 3
+    type: integer
+    x-enum-varnames:
+    - DecimalRoundNone
+    - DecimalRoundRound
+    - DecimalRoundTruncate
+  models.EnergyEfficiencyClass:
+    enum:
+    - A+++
+    - A++
+    - A+
+    - A
+    - B
+    - C
+    - D
+    - E
+    - F
+    - G
+    type: string
+    x-enum-varnames:
+    - ProductEnergyEfficiencyATriplePlus
+    - ProductEnergyEfficiencyADoublePlus
+    - ProductEnergyEfficiencyAPlus
+    - ProductEnergyEfficiencyA
+    - ProductEnergyEfficiencyB
+    - ProductEnergyEfficiencyC
+    - ProductEnergyEfficiencyD
+    - ProductEnergyEfficiencyE
+    - ProductEnergyEfficiencyF
+    - ProductEnergyEfficiencyG
+  models.ExternalCode:
+    properties:
+      code:
+        type: string
+      meta:
+        $ref: '#/definitions/commons.JSONB'
+      name:
+        type: string
+      type:
+        type: integer
+    type: object
+  models.ExtraAccount:
+    properties:
+      code:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      external_code:
+        type: string
+      extra_account_type:
+        $ref: '#/definitions/models.ExtraAccountType'
+      extra_account_type_id:
+        description: Accounts           []*Account        `gorm:"many2many:extra_account_accounts;association_jointable_foreignkey:account_id"
+          json:"accounts"`
+        type: integer
+      id:
+        type: integer
+      meta:
+        type: object
+      modified:
+        type: string
+      name:
+        description: Key       string    `json:"key" database:"VARCHAR(255)"`
+        type: string
+      relations:
+        items:
+          type: integer
+        type: array
+      status:
+        type: string
+      tenant_id:
+        type: integer
+      timestamp:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.ExtraAccountType:
+    properties:
+      accounts:
+        items:
+          $ref: '#/definitions/models.Account'
+        type: array
+      can_modify:
+        type: boolean
+      code:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      extra_accounts:
+        items:
+          $ref: '#/definitions/models.ExtraAccount'
+        type: array
+      id:
+        type: integer
+      key:
+        type: string
+      meta_properties:
+        items:
+          $ref: '#/definitions/models.MetaProperties'
+        type: array
+      name:
+        type: string
+      relations:
+        items:
+          type: integer
+        type: array
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.History:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: integer
+      journal:
+        $ref: '#/definitions/models.Journal'
+      journal_id:
+        type: integer
+      member:
+        $ref: '#/definitions/models.Member'
+      member_id:
+        type: integer
+      tenant_id:
+        type: integer
+      type:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.InventoryEffect:
+    enum:
+    - 1
+    - -1
+    type: integer
+    x-enum-varnames:
+    - InventoryEffectIncrease
+    - InventoryEffectDecrease
+  models.InventoryPriceCalculationType:
+    enum:
+    - 0
+    - 1
+    - 2
+    type: integer
+    x-enum-varnames:
+    - InventoryPriceCalculationWeightedMean
+    - InventoryPriceCalculationLifo
+    - InventoryPriceCalculationFifo
+  models.InventoryRecord:
+    properties:
+      amount:
+        type: number
+      big_unit:
+        $ref: '#/definitions/models.ProductUnit'
+      big_unit_id:
+        type: integer
+      book_id:
+        type: integer
+      cost_amount:
+        type: number
+      cost_calculated:
+        type: boolean
+      cost_unit_amount:
+        type: number
+      created_at:
+        type: string
+      date_time:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: integer
+      inventory:
+        type: number
+      inventory_effect:
+        $ref: '#/definitions/models.InventoryEffect'
+      inventory_sheet:
+        $ref: '#/definitions/models.InventorySheet'
+      inventory_sheet_id:
+        type: integer
+      inventory_warehouse:
+        type: number
+      meta:
+        $ref: '#/definitions/commons.JSONB'
+      product:
+        $ref: '#/definitions/models.Product'
+      product_id:
+        type: integer
+      quantity:
+        type: number
+      quantity_big_unit:
+        type: number
+      quantity_unit:
+        type: number
+      tenant_id:
+        type: integer
+      unit:
+        $ref: '#/definitions/models.ProductUnit'
+      unit_amount:
+        type: number
+      unit_id:
+        type: integer
+      unit_ratio:
+        type: number
+      updated_at:
+        type: string
+      warehouse:
+        $ref: '#/definitions/models.Warehouse'
+      warehouse_id:
+        type: integer
+    type: object
+  models.InventorySheet:
+    properties:
+      book_id:
+        type: integer
+      cost_amount:
+        type: number
+      created_at:
+        type: string
+      date_time:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: integer
+      inventory_effect:
+        $ref: '#/definitions/models.InventoryEffect'
+      invoice_id:
+        type: integer
+      is_automatic:
+        type: boolean
+      journal:
+        $ref: '#/definitions/models.Journal'
+      journal_id:
+        type: integer
+      person:
+        $ref: '#/definitions/models.ExtraAccount'
+      person_id:
+        type: integer
+      records:
+        items:
+          $ref: '#/definitions/models.InventoryRecord'
+        type: array
+      ref_memo:
+        type: string
+      sheet_type:
+        $ref: '#/definitions/models.InventorySheetType'
+      sheet_type_id:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+      warehouse:
+        $ref: '#/definitions/models.Warehouse'
+      warehouse_id:
+        type: integer
+    type: object
+  models.InventorySheetType:
+    properties:
+      category:
+        $ref: '#/definitions/models.InventorySheetTypeCategory'
+      created_at:
+        type: string
+      credit_account_code:
+        type: integer
+      debit_account_code:
+        type: integer
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      effect:
+        $ref: '#/definitions/models.InventoryEffect'
+      id:
+        type: integer
+      insert_journal:
+        type: boolean
+      is_default:
+        type: boolean
+      price_calculation_type:
+        $ref: '#/definitions/models.InventoryPriceCalculationType'
+      tenant_id:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.InventorySheetTypeCategory:
+    enum:
+    - general
+    - opening
+    type: string
+    x-enum-varnames:
+    - InventorySheetTypeGeneral
+    - InventorySheetTypeOpening
+  models.Invoice:
+    properties:
+      after_discount_amount:
+        type: number
+      amount:
+        type: number
+      before_discount_amount:
+        type: number
+      book:
+        $ref: '#/definitions/models.Book'
+      book_id:
+        type: integer
+      contact_name:
+        type: string
+      contact_phone:
+        type: string
+      created_at:
+        type: string
+      date_time:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      discount_amount:
+        type: number
+      id:
+        type: integer
+      inventory_sheet:
+        $ref: '#/definitions/models.InventorySheet'
+      inventory_sheet_id:
+        type: integer
+      invoice_type:
+        $ref: '#/definitions/models.InvoiceType'
+      is_automatic:
+        type: boolean
+      is_cleared:
+        type: boolean
+      journal:
+        $ref: '#/definitions/models.Journal'
+      journal_id:
+        type: integer
+      lines:
+        items:
+          $ref: '#/definitions/models.InvoiceLine'
+        type: array
+      meta:
+        $ref: '#/definitions/commons.JSONB'
+      payed_amount:
+        type: number
+      payment:
+        $ref: '#/definitions/models.Payment'
+      payment_id:
+        type: integer
+      person:
+        $ref: '#/definitions/models.ExtraAccount'
+      person_external_code:
+        type: string
+      person_external_meta:
+        $ref: '#/definitions/commons.JSONB'
+      person_external_name:
+        type: string
+      person_id:
+        type: integer
+      ref_number:
+        type: string
+      round_amount:
+        type: number
+      serial:
+        type: integer
+      tax_amount:
+        type: number
+      tenant_id:
+        type: integer
+      total_goods_amount:
+        type: number
+      total_service_amount:
+        type: number
+      updated_at:
+        type: string
+      visitor:
+        $ref: '#/definitions/models.ExtraAccount'
+      visitor_id:
+        type: integer
+      void_invoice:
+        $ref: '#/definitions/models.Invoice'
+      void_invoice_id:
+        type: integer
+      warehouse:
+        $ref: '#/definitions/models.Warehouse'
+      warehouse_id:
+        type: integer
+    type: object
+  models.InvoiceConfig:
+    properties:
+      created_at:
+        type: string
+      decimal_round_type:
+        $ref: '#/definitions/models.DecimalRoundType'
+      default_cash_extra_account_code:
+        type: integer
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      discount_account_code:
+        type: integer
+      footer_message:
+        type: string
+      goods_account_code:
+        description: ServicesReturnAccountCode   uint64              `json:"services_return_account_code"`
+        type: integer
+      id:
+        type: integer
+      insert_journal:
+        description: GoodsReturnAccountCode      uint64              `json:"goods_return_account_code"`
+        type: boolean
+      inventory_sheet_type:
+        $ref: '#/definitions/models.InventorySheetType'
+      inventory_sheet_type_id:
+        type: integer
+      invoice_title:
+        type: string
+      invoice_type:
+        $ref: '#/definitions/models.InvoiceType'
+      is_cash:
+        type: boolean
+      is_default:
+        type: boolean
+      name:
+        type: string
+      payment_type:
+        $ref: '#/definitions/models.PaymentType'
+      services_account_code:
+        type: integer
+      tax_account_code:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.InvoiceLine:
+    properties:
+      after_discount_amount:
+        type: number
+      amount:
+        type: number
+      amount_net:
+        type: number
+      before_discount_amount:
+        type: number
+      big_unit:
+        $ref: '#/definitions/models.ProductUnit'
+      big_unit_id:
+        type: integer
+      big_unit_price:
+        type: number
+      book:
+        $ref: '#/definitions/models.Book'
+      book_id:
+        type: integer
+      cost_price:
+        type: number
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      discount_amount:
+        type: number
+      id:
+        type: integer
+      inventory:
+        type: number
+      invoice:
+        $ref: '#/definitions/models.Invoice'
+      invoice_id:
+        type: integer
+      meta:
+        $ref: '#/definitions/commons.JSONB'
+      party:
+        $ref: '#/definitions/models.InventoryRecord'
+      party_id:
+        type: integer
+      product:
+        $ref: '#/definitions/models.Product'
+      product_external_big_unit_title:
+        type: string
+      product_external_code:
+        type: string
+      product_external_ignore_tax:
+        type: boolean
+      product_external_is_service:
+        type: boolean
+      product_external_title:
+        type: string
+      product_external_unit_title:
+        type: string
+      product_id:
+        type: integer
+      quantity:
+        type: number
+      quantity_big_unit:
+        type: number
+      quantity_unit:
+        type: number
+      tax_amount:
+        type: number
+      tenant_id:
+        type: integer
+      unit:
+        $ref: '#/definitions/models.ProductUnit'
+      unit_id:
+        type: integer
+      unit_price:
+        type: number
+      unit_ratio:
+        type: number
+      updated_at:
+        type: string
+    type: object
+  models.InvoiceType:
+    enum:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    type: integer
+    x-enum-varnames:
+    - InvoiceTypeSale
+    - InvoiceTypePerSale
+    - InvoiceTypeReturnSale
+    - InvoiceTypePurchase
+    - InvoiceTypeReturnPurchase
+  models.Journal:
+    properties:
+      approved:
+        type: boolean
+      book_id:
+        type: integer
+      created_at:
+        type: string
+      datetime:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      history:
+        items:
+          $ref: '#/definitions/models.History'
+        type: array
+      id:
+        type: integer
+      is_automatic:
+        type: boolean
+      memo:
+        type: string
+      original_journal:
+        $ref: '#/definitions/models.Journal'
+      original_journal_id:
+        type: integer
+      ref_id:
+        type: integer
+      seq:
+        type: integer
+      status:
+        type: string
+      tenant_id:
+        type: integer
+      transactions:
+        description: relations
+        items:
+          $ref: '#/definitions/models.Transaction'
+        type: array
+      type:
+        type: integer
+      updated_at:
+        type: string
+      void_reason:
+        type: string
+      voided:
+        type: boolean
+    type: object
+  models.Member:
+    properties:
+      client_setting:
+        $ref: '#/definitions/commons.JSONB'
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      display_name:
+        type: string
+      id:
+        type: integer
+      role:
+        type: string
+      tenant_id:
+        type: integer
+      tenant_ids:
+        items:
+          type: integer
+        type: array
+      tenants:
+        items:
+          $ref: '#/definitions/models.Tenant'
+        type: array
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  models.MetaProperties:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      extra_account_type_id:
+        type: integer
+      id:
+        type: integer
+      input_type:
+        $ref: '#/definitions/models.MetaPropsInputType'
+      key:
+        type: string
+      placeholder:
+        type: string
+      required:
+        type: boolean
+      tenant_id:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+      values:
+        items:
+          additionalProperties: true
+          type: object
+        type: array
+    type: object
+  models.MetaPropsInputType:
+    enum:
+    - string
+    - number
+    - dropdown
+    - text
+    - radio
+    - date
+    type: string
+    x-enum-varnames:
+    - InputTypeString
+    - InputTypeNumber
+    - InputTypeDropdown
+    - InputTypeText
+    - InputTypeRadio
+    - InputTypeDate
+  models.Payment:
+    properties:
+      amount:
+        type: number
+      book_id:
+        type: integer
+      created_at:
+        type: string
+      date_time:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: integer
+      invoice_id:
+        type: integer
+      journal:
+        $ref: '#/definitions/models.Journal'
+      journal_id:
+        type: integer
+      lines:
+        items:
+          $ref: '#/definitions/models.PaymentLine'
+        type: array
+      meta:
+        $ref: '#/definitions/commons.JSONB'
+      payment_type:
+        $ref: '#/definitions/models.PaymentType'
+      person:
+        $ref: '#/definitions/models.ExtraAccount'
+      person_external_code:
+        type: string
+      person_external_meta:
+        $ref: '#/definitions/commons.JSONB'
+      person_external_name:
+        type: string
+      person_id:
+        type: integer
+      ref_number:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.PaymentLine:
+    properties:
+      amount:
+        type: number
+      bank_branch:
+        type: string
+      bank_name:
+        type: string
+      book_id:
+        type: integer
+      cheque:
+        $ref: '#/definitions/models.Cheque'
+      cheque_due_date:
+        type: string
+      cheque_id:
+        type: integer
+      cheque_number:
+        type: string
+      created_at:
+        type: string
+      date_time:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      external_code:
+        type: string
+      external_meta:
+        $ref: '#/definitions/commons.JSONB'
+      external_name:
+        type: string
+      extra_account:
+        $ref: '#/definitions/models.ExtraAccount'
+      extra_account_id:
+        type: integer
+      id:
+        type: integer
+      line_type:
+        $ref: '#/definitions/models.PaymentLineType'
+      meta:
+        $ref: '#/definitions/commons.JSONB'
+      pay_to:
+        type: string
+      payment:
+        $ref: '#/definitions/models.Payment'
+      payment_id:
+        type: integer
+      ref_memo:
+        type: string
+      ref_number:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+      wage:
+        type: number
+    type: object
+  models.PaymentLineType:
+    enum:
+    - 1
+    - 2
+    - 3
+    - 4
+    type: integer
+    x-enum-varnames:
+    - LineTypeCash
+    - LineTypeCheque
+    - LineTypeBank
+    - LineTypeSalary
+  models.PaymentType:
+    enum:
+    - 1
+    - 2
+    - 0
+    type: integer
+    x-enum-varnames:
+    - RECEIVE
+    - PAY
+    - NO_PAYMENT
+  models.Policy:
+    properties:
+      act:
+        type: string
+      dom:
+        type: string
+      obj:
+        type: string
+      sub:
+        type: string
+    type: object
+  models.Product:
+    properties:
+      adult:
+        type: boolean
+      age_group:
+        $ref: '#/definitions/models.ProductAgeGroup'
+      availability:
+        $ref: '#/definitions/models.ProductAvailability'
+      availability_date:
+        type: string
+      barcodes:
+        items:
+          type: string
+        type: array
+      big_unit:
+        $ref: '#/definitions/models.ProductUnit'
+      big_unit_id:
+        type: integer
+      big_unit_price:
+        type: number
+      brand:
+        type: string
+      category:
+        $ref: '#/definitions/models.ProductCategory'
+      category_id:
+        type: integer
+      code:
+        type: string
+      color:
+        type: string
+      condition:
+        $ref: '#/definitions/models.ProductCondition'
+      cost_lifo_amount:
+        type: number
+      cost_mean_amount:
+        type: number
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      energy_efficiency_class:
+        $ref: '#/definitions/models.EnergyEfficiencyClass'
+      expiration_date:
+        type: string
+      external_code:
+        type: string
+      extra_account:
+        $ref: '#/definitions/models.ExtraAccount'
+      extra_account_id:
+        type: integer
+      gallery:
+        items:
+          $ref: '#/definitions/models.ProductImage'
+        type: array
+      gender:
+        $ref: '#/definitions/models.ProductGender'
+      gtin:
+        type: string
+      id:
+        type: integer
+      inventory:
+        type: number
+      is_service:
+        type: boolean
+      item_group_id:
+        type: string
+      last_cost_calculation:
+        type: string
+      loyalty_points:
+        type: integer
+      material:
+        type: string
+      minimum_inventory:
+        type: number
+      mpn:
+        type: string
+      sale_big_unit_price:
+        type: number
+      sale_effective_date:
+        type: string
+      sale_unit_price:
+        type: number
+      size:
+        type: string
+      size_system:
+        $ref: '#/definitions/models.ProductSizeSystem'
+      size_type:
+        $ref: '#/definitions/models.ProductSizeType'
+      taxes:
+        items:
+          $ref: '#/definitions/models.Tax'
+        type: array
+      tenant_id:
+        type: integer
+      thumbnail:
+        $ref: '#/definitions/models.ProductImage'
+      thumbnail_id:
+        type: integer
+      title:
+        type: string
+      unit:
+        $ref: '#/definitions/models.ProductUnit'
+      unit_id:
+        type: integer
+      unit_price:
+        type: number
+      unit_ratio:
+        type: number
+      updated_at:
+        type: string
+    type: object
+  models.ProductAgeGroup:
+    enum:
+    - newborn
+    - infant
+    - toddler
+    - kids
+    - adult
+    type: string
+    x-enum-comments:
+      ProductAgeAdult: adults
+      ProductAgeInfant: 3-12 months old
+      ProductAgeKids: 5-13 years old
+      ProductAgeNewborn: up to 3 months old
+      ProductAgeToddler: 1-5 years old
+    x-enum-varnames:
+    - ProductAgeNewborn
+    - ProductAgeInfant
+    - ProductAgeToddler
+    - ProductAgeKids
+    - ProductAgeAdult
+  models.ProductAvailability:
+    enum:
+    - 1
+    - 2
+    - 3
+    type: integer
+    x-enum-varnames:
+    - ProductInStock
+    - ProductOutOfStock
+    - ProductPreOrder
+  models.ProductCategory:
+    properties:
+      ancestors:
+        items:
+          type: integer
+        type: array
+      children:
+        items:
+          $ref: '#/definitions/models.ProductCategory'
+        type: array
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      has_children:
+        type: boolean
+      id:
+        type: integer
+      is_root:
+        type: boolean
+      name:
+        type: string
+      parent:
+        $ref: '#/definitions/models.ProductCategory'
+      parent_id:
+        type: integer
+      products:
+        items:
+          $ref: '#/definitions/models.Product'
+        type: array
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.ProductCondition:
+    enum:
+    - new
+    - used
+    type: string
+    x-enum-varnames:
+    - ProductConditionNew
+    - ProductConditionUsed
+  models.ProductGender:
+    enum:
+    - male
+    - female
+    - unisex
+    type: string
+    x-enum-varnames:
+    - ProductGenderMale
+    - ProductGenderFemale
+    - ProductGendgerUniSex
+  models.ProductImage:
+    properties:
+      bucket_name:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      name:
+        type: string
+      original_file_name:
+        type: string
+      product:
+        $ref: '#/definitions/models.Product'
+      product_id:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+      url:
+        type: string
+    type: object
+  models.ProductSizeSystem:
+    enum:
+    - IR
+    - US
+    - AU
+    - BR
+    - CN
+    - DE
+    - EU
+    - FR
+    - JP
+    - MEX
+    - UK
+    type: string
+    x-enum-varnames:
+    - ProductSizeSystemIR
+    - ProductSizeSystemUS
+    - ProductSizeSystemAU
+    - ProductSizeSystemBR
+    - ProductSizeSystemCN
+    - ProductSizeSystemDE
+    - ProductSizeSystemEU
+    - ProductSizeSystemFR
+    - ProductSizeSystemJP
+    - ProductSizeSystemMEX
+    - ProductSizeSystemUK
+  models.ProductSizeType:
+    enum:
+    - regular
+    - petite
+    - oversize
+    - maternity
+    type: string
+    x-enum-varnames:
+    - ProductSizeTypeRegular
+    - ProductSizeTypePetite
+    - ProductSizeTypeOversize
+    - ProductSizeTypeMaternity
+  models.ProductUnit:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: integer
+      is_default:
+        type: boolean
+      name:
+        type: string
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.Role:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      is_default:
+        type: boolean
+      key:
+        type: string
+      tenant_id:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.SeedDto:
+    properties:
+      account_groups:
+        items:
+          $ref: '#/definitions/models.AccountGroup'
+        type: array
+      accounts:
+        items:
+          $ref: '#/definitions/models.Account'
+        type: array
+      books:
+        items:
+          $ref: '#/definitions/models.Book'
+        type: array
+      extra_account_types:
+        items:
+          $ref: '#/definitions/models.ExtraAccountType'
+        type: array
+      extra_accounts:
+        items:
+          $ref: '#/definitions/models.ExtraAccount'
+        type: array
+      inventory_sheet_types:
+        items:
+          $ref: '#/definitions/models.InventorySheetType'
+        type: array
+      invoice_configs:
+        items:
+          $ref: '#/definitions/models.InvoiceConfig'
+        type: array
+      members:
+        items:
+          $ref: '#/definitions/models.Member'
+        type: array
+      meta_properties:
+        items:
+          $ref: '#/definitions/models.MetaProperties'
+        type: array
+      product_units:
+        items:
+          $ref: '#/definitions/models.ProductUnit'
+        type: array
+      roles:
+        items:
+          $ref: '#/definitions/models.Role'
+        type: array
+      setting:
+        $ref: '#/definitions/models.Setting'
+      taxes:
+        items:
+          $ref: '#/definitions/models.Tax'
+        type: array
+      warehouses:
+        items:
+          $ref: '#/definitions/models.Warehouse'
+        type: array
+    type: object
+  models.Setting:
+    properties:
+      address:
+        type: string
+      bank_account_code:
+        type: integer
+      business_currency:
+        type: string
+      cash_account_code:
+        type: integer
+      city:
+        type: string
+      county:
+        type: string
+      created_at:
+        type: string
+      date_format:
+        type: string
+      default_operational_tax_percent:
+        type: integer
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      earning_summary_account_code:
+        type: integer
+      economic_code:
+        type: string
+      ending_account_code:
+        type: integer
+      expire_date:
+        type: string
+      extra_data:
+        type: object
+      id:
+        type: integer
+      inventory_account_code:
+        type: integer
+      logo_url:
+        type: string
+      max_decimal_number_to_show:
+        type: integer
+      max_journal_limit:
+        type: integer
+      opening_account_code:
+        type: integer
+      operational_tax_account_code:
+        type: integer
+      passing_docs_account_code:
+        type: integer
+      payable_account_code:
+        type: integer
+      payable_docs_account_code:
+        type: integer
+      people_account_code:
+        type: integer
+      phone_number:
+        type: string
+      plan_id:
+        type: integer
+      plan_name:
+        type: string
+      postal_code:
+        type: string
+      province:
+        type: string
+      receivable_account_code:
+        type: integer
+      receivable_docs_account_code:
+        type: integer
+      reg_number:
+        type: string
+      retained_earning_account_code:
+        type: integer
+      return_cheque_account_code:
+        type: integer
+      tax_account_code:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.Tax:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: integer
+      is_default:
+        type: boolean
+      name:
+        type: string
+      percent:
+        type: integer
+      products:
+        items:
+          $ref: '#/definitions/models.Product'
+        type: array
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.Template:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      keys:
+        items:
+          $ref: '#/definitions/models.TemplateKey'
+        type: array
+      memo:
+        type: string
+      name:
+        type: string
+      params:
+        items:
+          $ref: '#/definitions/models.TemplateParameter'
+        type: array
+      tenant_id:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.TemplateKey:
+    properties:
+      account:
+        $ref: '#/definitions/models.Account'
+      account_code:
+        type: integer
+      account_id:
+        type: integer
+      amount_key:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      effect:
+        type: string
+      extra_account_key:
+        type: string
+      formula:
+        type: string
+      id:
+        type: integer
+      meta_key:
+        type: string
+      template:
+        $ref: '#/definitions/models.Template'
+      template_id:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.TemplateParameter:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      name:
+        type: string
+      required:
+        type: boolean
+      template_id:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+      value:
+        type: string
+    type: object
+  models.Tenant:
+    properties:
+      business_type:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        type: string
+      description:
+        type: string
+      hash:
+        type: string
+      id:
+        type: integer
+      members:
+        items:
+          $ref: '#/definitions/models.Member'
+        type: array
+      name:
+        type: string
+      policies:
+        items:
+          $ref: '#/definitions/models.Policy'
+        type: array
+      seed_data:
+        $ref: '#/definitions/models.SeedDto'
+      setting:
+        $ref: '#/definitions/models.Setting'
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.Transaction:
+    properties:
+      approved:
+        type: boolean
+      book:
+        $ref: '#/definitions/models.Book'
+      book_id:
+        type: integer
+      created_at:
+        type: string
+      credit:
+        type: number
+      datetime:
+        type: string
+      debit:
+        type: number
+      default_account:
+        $ref: '#/definitions/models.Account'
+      default_account_id:
+        type: integer
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      external_code:
+        $ref: '#/definitions/models.ExternalCode'
+      extra_account:
+        allOf:
+        - $ref: '#/definitions/models.ExtraAccount'
+        description: relations
+      extra_account_id:
+        type: integer
+      general_account:
+        $ref: '#/definitions/models.Account'
+      general_account_id:
+        type: integer
+      id:
+        type: integer
+      journal:
+        $ref: '#/definitions/models.Journal'
+      journal_id:
+        type: integer
+      memo:
+        type: string
+      meta:
+        type: object
+      original_journal:
+        $ref: '#/definitions/models.Journal'
+      original_journal_id:
+        type: integer
+      template_id:
+        type: integer
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+      void_reason:
+        type: string
+      voided:
+        type: boolean
+    type: object
+  models.TransferMoney:
+    properties:
+      amount:
+        type: number
+      book:
+        $ref: '#/definitions/models.Book'
+      book_id:
+        type: integer
+      created_at:
+        type: string
+      datetime:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      extra_account_destination:
+        $ref: '#/definitions/models.ExtraAccount'
+      extra_account_destination_id:
+        type: integer
+      extra_account_source:
+        $ref: '#/definitions/models.ExtraAccount'
+      extra_account_source_id:
+        type: integer
+      id:
+        type: integer
+      journal:
+        $ref: '#/definitions/models.Journal'
+      journal_id:
+        type: integer
+      ref:
+        type: string
+      tenant_id:
+        type: integer
+      type_destination:
+        $ref: '#/definitions/models.TransferMoneyType'
+      type_source:
+        $ref: '#/definitions/models.TransferMoneyType'
+      updated_at:
+        type: string
+    type: object
+  models.TransferMoneyType:
+    enum:
+    - 1
+    - 2
+    - 3
+    type: integer
+    x-enum-varnames:
+    - TransferMoneyBank
+    - TransferMoneyCash
+    - TransferMoneySalary
+  models.Warehouse:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      tenant_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  postgres.Jsonb:
+    properties:
+      json.RawMessage:
+        items:
+          type: integer
+        type: array
+    type: object
+info:
+  contact: {}
+  title: CloudLedger API
+  version: 0.0.17
+paths:
+  /:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: bookId
+        in: query
+        name: bookId
+        required: true
+        type: integer
+      - description: fromDate
+        in: query
+        name: fromDate
+        required: true
+        type: integer
+      - description: toDate
+        in: query
+        name: toDate
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dtos.InComeExpenseReportDTO'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get dashboard reports
+      tags:
+      - DashboardReports
+  /account-groups:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.AccountGroup'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: find all account groups
+      tags:
+      - AccountGroup
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: AccountGroup
+        in: body
+        name: AccountGroup
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.AccountGroup'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.AccountGroup'
+      security:
+      - OAuth2Password: []
+      summary: create new account group
+      tags:
+      - AccountGroup
+  /account-groups/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.AccountGroup'
+      security:
+      - OAuth2Password: []
+      summary: remove account group
+      tags:
+      - AccountGroup
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.AccountGroup'
+      security:
+      - OAuth2Password: []
+      summary: find account group by id
+      tags:
+      - AccountGroup
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: AccountGroup
+        in: body
+        name: AccountGroup
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.AccountGroup'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.AccountGroup'
+      security:
+      - OAuth2Password: []
+      summary: update account group
+      tags:
+      - AccountGroup
+  /accounts:
+    get:
+      description: Get a extra account type item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Account'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all accounts
+      tags:
+      - Account
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Account
+        in: body
+        name: Account
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Account'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Account'
+      security:
+      - OAuth2Password: []
+      summary: create new account
+      tags:
+      - Account
+  /accounts/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Account'
+      security:
+      - OAuth2Password: []
+      summary: remove account
+      tags:
+      - Account
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Account'
+      security:
+      - OAuth2Password: []
+      summary: find account by id
+      tags:
+      - Account
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Account
+        in: body
+        name: Account
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Account'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Account'
+      security:
+      - OAuth2Password: []
+      summary: update account by id
+      tags:
+      - Account
+  /accounts/{id}/extra-account-types:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: accountTypesIdDTO
+        in: body
+        name: accountTypesIdDTO
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.accountTypesIdDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.accountTypesIdDTO'
+      security:
+      - OAuth2Password: []
+      summary: remove extra account types
+      tags:
+      - Account
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.ExtraAccountType'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get extra account types of account
+      tags:
+      - Account
+    post:
+      consumes:
+      - application/json
+      description: Get a extra account type item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: accountTypesIdDTO
+        in: body
+        name: accountTypesIdDTO
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.accountTypesIdDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.accountTypesIdDTO'
+      security:
+      - OAuth2Password: []
+      summary: add extra account type to account
+      tags:
+      - Account
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: accountTypesIdDTO
+        in: body
+        name: accountTypesIdDTO
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.accountTypesIdDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.accountTypesIdDTO'
+      security:
+      - OAuth2Password: []
+      summary: update extra account types
+      tags:
+      - Account
+  /accounts/{id}/extra-accounts:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: path
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.ExtraAccount'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get extra accounts of account
+      tags:
+      - Account
+  /admin/tenants:
+    post:
+      consumes:
+      - application/json
+      description: Get a tenant item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Tenant
+        in: body
+        name: Tenant
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Tenant'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Tenant'
+      security:
+      - OAuth2Password: []
+      summary: Get a tenant by id
+      tags:
+      - tenants
+  /admin/tenants/:
+    get:
+      description: Get all tenants
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Tenant'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: Get all tenantsi
+  /admin/tenants/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Tenant'
+      security:
+      - OAuth2Password: []
+      summary: update a tenant by id
+      tags:
+      - tenants
+    get:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Tenant'
+      security:
+      - OAuth2Password: []
+      summary: update a tenant by id
+      tags:
+      - tenants
+    put:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Tenant
+        in: body
+        name: Tenant
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Tenant'
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Tenant'
+      security:
+      - OAuth2Password: []
+      summary: update a tenant by id
+      tags:
+      - tenants
+  /admin/tenants/{id}/members:
+    delete:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Request'
+      produces:
+      - application/json
+      responses: {}
+      security:
+      - OAuth2Password: []
+      summary: update a tenant by id
+      tags:
+      - tenants
+    get:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Tenant'
+      security:
+      - OAuth2Password: []
+      summary: get a tenant by id
+      tags:
+      - tenants
+    post:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Request'
+      produces:
+      - application/json
+      responses: {}
+      security:
+      - OAuth2Password: []
+      summary: update a tenant by id
+      tags:
+      - tenants
+  /books:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Book'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all books
+      tags:
+      - Book
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Account
+        in: body
+        name: Book
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Book'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Book'
+      security:
+      - OAuth2Password: []
+      summary: create new book
+      tags:
+      - Book
+  /books/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Book'
+      security:
+      - OAuth2Password: []
+      summary: delete book
+      tags:
+      - Book
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Book'
+      security:
+      - OAuth2Password: []
+      summary: find book by id
+      tags:
+      - Book
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Book
+        in: body
+        name: Book
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Book'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Book'
+      security:
+      - OAuth2Password: []
+      summary: update book
+      tags:
+      - Book
+  /cheques:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Cheque'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all cheques
+      tags:
+      - Cheques
+  /cheques/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Cheque'
+      security:
+      - OAuth2Password: []
+      summary: delete Cheque
+      tags:
+      - Cheque
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Cheque'
+      security:
+      - OAuth2Password: []
+      summary: find Cheque by id
+      tags:
+      - Cheque
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Cheque
+        in: body
+        name: Cheque
+        required: true
+        schema:
+          $ref: '#/definitions/models.Cheque'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Cheque'
+      security:
+      - OAuth2Password: []
+      summary: update Cheque
+      tags:
+      - Cheque
+  /currency-types:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.CurrencyTypes'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get supported currencies
+      tags:
+      - Commons
+  /extra-account-types:
+    get:
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.ExtraAccountType'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all extra account types
+      tags:
+      - ExtraAccountType
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: ExtraAccountType
+        in: body
+        name: ExtraAccountType
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ExtraAccountType'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccountType'
+      security:
+      - OAuth2Password: []
+      summary: create extra account type
+      tags:
+      - ExtraAccountType
+  /extra-account-types/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccountType'
+      security:
+      - OAuth2Password: []
+      summary: delete extra account type
+      tags:
+      - ExtraAccountType
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.ExtraAccount'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: Get a extra account type by id
+      tags:
+      - ExtraAccountType
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: ExtraAccountType
+        in: body
+        name: ExtraAccountType
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ExtraAccountType'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccountType'
+      security:
+      - OAuth2Password: []
+      summary: update a extra account type by id
+      tags:
+      - ExtraAccountType
+  /extra-account-types/{id}/accounts:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: RequestDTO
+        in: body
+        name: RequestDTO
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.RequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.RequestDTO'
+      security:
+      - OAuth2Password: []
+      summary: remove accounts from extra account type
+      tags:
+      - ExtraAccountType
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccountType'
+      security:
+      - OAuth2Password: []
+      summary: list accounts for an extra account type
+      tags:
+      - ExtraAccountType
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: RequestDTO
+        in: body
+        name: RequestDTO
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.RequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.RequestDTO'
+      security:
+      - OAuth2Password: []
+      summary: add account to extra account type
+      tags:
+      - ExtraAccountType
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: RequestDTO
+        in: body
+        name: RequestDTO
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.RequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.RequestDTO'
+      security:
+      - OAuth2Password: []
+      summary: update accounts
+      tags:
+      - ExtraAccountType
+  /extra-account-types/{id}/extra-accounts:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Account'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: list extra accounts for an extra account type
+      tags:
+      - ExtraAccountType
+  /extra-accounts:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.ExtraAccount'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: find all ExtraAccounts
+      tags:
+      - ExtraAccount
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: ExtraAccount
+        in: body
+        name: ExtraAccount
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ExtraAccount'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccount'
+      security:
+      - OAuth2Password: []
+      summary: create new ExtraAccount
+      tags:
+      - ExtraAccount
+  /extra-accounts/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccount'
+      security:
+      - OAuth2Password: []
+      summary: delete ExtraAccount
+      tags:
+      - ExtraAccount
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccount'
+      security:
+      - OAuth2Password: []
+      summary: find extra account by id
+      tags:
+      - ExtraAccount
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: ExtraAccount
+        in: body
+        name: ExtraAccount
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ExtraAccount'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccount'
+      security:
+      - OAuth2Password: []
+      summary: update ExtraAccount
+      tags:
+      - ExtraAccount
+  /extra-accounts/{id}/accounts:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: X-Id
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: ExtraAccount
+        in: body
+        name: ExtraAccount
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ExtraAccount'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ExtraAccount'
+      security:
+      - OAuth2Password: []
+      summary: get accounts related to extra account's type
+      tags:
+      - ExtraAccount
+  /extra-accounts/find-by-type:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.ExtraAccount'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: find extra account by Type
+      tags:
+      - ExtraAccount
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Check API liveness
+      tags:
+      - System
+  /inventory:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.InventorySheet'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all InventoryIncomees
+      tags:
+      - inventory
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: inventory
+        in: body
+        name: inventory
+        required: true
+        schema:
+          $ref: '#/definitions/models.InventorySheet'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.InventorySheet'
+      security:
+      - OAuth2Password: []
+      summary: create inventory Record
+      tags:
+      - inventory
+  /inventory-sheet-types:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.InventorySheetType'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all InventoryIncomees
+      tags:
+      - InventorySheetTypes
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Inventory sheet type
+        in: body
+        name: inventory
+        required: true
+        schema:
+          $ref: '#/definitions/models.InventorySheetType'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.InventorySheetType'
+      security:
+      - OAuth2Password: []
+      summary: create inventory Record
+      tags:
+      - InventorySheetTypes
+  /inventory-sheet-types/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.InventorySheetType'
+      security:
+      - OAuth2Password: []
+      summary: delete inventory
+      tags:
+      - InventorySheetTypes
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.InventorySheetType'
+      security:
+      - OAuth2Password: []
+      summary: find inventory by id
+      tags:
+      - InventorySheetTypes
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Inventory sheet type
+        in: body
+        name: inventory
+        required: true
+        schema:
+          $ref: '#/definitions/models.InventorySheetType'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.InventorySheetType'
+      security:
+      - OAuth2Password: []
+      summary: update inventory
+      tags:
+      - InventorySheetTypes
+  /inventory/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.InventorySheet'
+      security:
+      - OAuth2Password: []
+      summary: delete inventory
+      tags:
+      - inventory
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.InventorySheet'
+      security:
+      - OAuth2Password: []
+      summary: find inventory by id
+      tags:
+      - inventory
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: inventory
+        in: body
+        name: inventory
+        required: true
+        schema:
+          $ref: '#/definitions/models.InventorySheet'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.InventorySheet'
+      security:
+      - OAuth2Password: []
+      summary: update inventory
+      tags:
+      - inventory
+  /inventory/aggregate-report:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.InventoryRecord'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all InventoryRecords
+      tags:
+      - InventoryRecord
+  /inventory/product-cardex:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.InventoryRecord'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all InventoryRecords
+      tags:
+      - InventoryRecord
+  /invoices:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Invoice'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all receives
+      tags:
+      - Invoice
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Invoice
+        in: body
+        name: Invoice
+        required: true
+        schema:
+          $ref: '#/definitions/models.Invoice'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Invoice'
+      security:
+      - OAuth2Password: []
+      summary: create Invoice
+      tags:
+      - Invoice
+  /invoices/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Invoice'
+      security:
+      - OAuth2Password: []
+      summary: delete journal
+      tags:
+      - Journal
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Invoice'
+      security:
+      - OAuth2Password: []
+      summary: find Invoice by id
+      tags:
+      - Invoice
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Invoice
+        in: body
+        name: Invoice
+        required: true
+        schema:
+          $ref: '#/definitions/models.Invoice'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Invoice'
+      security:
+      - OAuth2Password: []
+      summary: update Invoice
+      tags:
+      - Invoice
+  /journal-template:
+    get:
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Template'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all journal-template
+      tags:
+      - Template
+  /journal-template/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Template'
+      security:
+      - OAuth2Password: []
+      summary: delete journal-template
+      tags:
+      - Template
+  /journal-templates:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Template
+        in: body
+        name: Template
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Template'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Setting'
+      security:
+      - OAuth2Password: []
+      summary: create journal-template
+      tags:
+      - Template
+  /journal-templates/{id}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Setting'
+      security:
+      - OAuth2Password: []
+      summary: find journal-template by id
+      tags:
+      - Template
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Template'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Setting'
+      security:
+      - OAuth2Password: []
+      summary: update journal-template
+      tags:
+      - Template
+  /journals:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Journal'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all journal
+      tags:
+      - Journal
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Journal
+        in: body
+        name: Journal
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Journal'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Journal'
+      security:
+      - OAuth2Password: []
+      summary: create journal
+      tags:
+      - Journal
+  /journals/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Journal'
+      security:
+      - OAuth2Password: []
+      summary: delete journal
+      tags:
+      - Journal
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Template'
+      security:
+      - OAuth2Password: []
+      summary: find journal by id
+      tags:
+      - Journal
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Journal
+        in: body
+        name: Journal
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Journal'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Journal'
+      security:
+      - OAuth2Password: []
+      summary: update journal
+      tags:
+      - Journal
+  /journals/template:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Template
+        in: body
+        name: Template
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Template'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Journal'
+      security:
+      - OAuth2Password: []
+      summary: create journal by template
+      tags:
+      - Journal
+  /journals/template-group:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Template
+        in: body
+        name: Template
+        required: true
+        schema:
+          items:
+            $ref: '#/definitions/controllers.Template'
+          type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Journal'
+      security:
+      - OAuth2Password: []
+      summary: create journal by templates group
+      tags:
+      - Journal
+  /members:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Member'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all members
+      tags:
+      - Member
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Member
+        in: body
+        name: Member
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Member'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Member'
+      security:
+      - OAuth2Password: []
+      summary: create member
+      tags:
+      - Member
+  /members/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Member'
+      security:
+      - OAuth2Password: []
+      summary: delete member
+      tags:
+      - Member
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Member'
+      security:
+      - OAuth2Password: []
+      summary: find member by id
+      tags:
+      - Member
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Member
+        in: body
+        name: Member
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Member'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Member'
+      security:
+      - OAuth2Password: []
+      summary: update member
+      tags:
+      - Member
+  /members/{id}/tenants:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Tenant'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get member's tenants
+      tags:
+      - Member
+  /payments:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Payment'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all receives
+      tags:
+      - Payment
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Payment
+        in: body
+        name: Payment
+        required: true
+        schema:
+          $ref: '#/definitions/models.Payment'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Payment'
+      security:
+      - OAuth2Password: []
+      summary: create Payment
+      tags:
+      - Payment
+  /payments/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Payment'
+      security:
+      - OAuth2Password: []
+      summary: delete payment
+      tags:
+      - Payment
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Payment'
+      security:
+      - OAuth2Password: []
+      summary: find receive by id
+      tags:
+      - Payment
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Payment
+        in: body
+        name: Payment
+        required: true
+        schema:
+          $ref: '#/definitions/models.Payment'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Payment'
+      security:
+      - OAuth2Password: []
+      summary: update receive
+      tags:
+      - Payment
+  /product-categories:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.ProductCategory'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: list ProductCategory
+      tags:
+      - ProductCategory
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: ProductCategory
+        in: body
+        name: ProductCategory
+        required: true
+        schema:
+          $ref: '#/definitions/models.ProductCategory'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProductCategory'
+      security:
+      - OAuth2Password: []
+      summary: create ProductCategory
+      tags:
+      - ProductCategory
+  /product-categories/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProductCategory'
+      security:
+      - OAuth2Password: []
+      summary: delete ProductCategory
+      tags:
+      - ProductCategory
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProductCategory'
+      security:
+      - OAuth2Password: []
+      summary: find ProductCategory by id
+      tags:
+      - ProductCategory
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: ProductCategory
+        in: body
+        name: ProductCategory
+        required: true
+        schema:
+          $ref: '#/definitions/models.ProductCategory'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProductCategory'
+      security:
+      - OAuth2Password: []
+      summary: update ProductCategory
+      tags:
+      - ProductCategory
+  /product-units:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.ProductUnit'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: list ProductUnit
+      tags:
+      - ProductUnit
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: ProductUnit
+        in: body
+        name: ProductUnit
+        required: true
+        schema:
+          $ref: '#/definitions/models.ProductUnit'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProductUnit'
+      security:
+      - OAuth2Password: []
+      summary: create ProductUnit
+      tags:
+      - ProductUnit
+  /product-units/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProductUnit'
+      security:
+      - OAuth2Password: []
+      summary: delete ProductUnit
+      tags:
+      - ProductUnit
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProductUnit'
+      security:
+      - OAuth2Password: []
+      summary: find ProductUnit by id
+      tags:
+      - ProductUnit
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: ProductUnit
+        in: body
+        name: ProductUnit
+        required: true
+        schema:
+          $ref: '#/definitions/models.ProductUnit'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProductUnit'
+      security:
+      - OAuth2Password: []
+      summary: update ProductUnit
+      tags:
+      - ProductUnit
+  /products:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Product'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: list Products
+      tags:
+      - Product
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Product
+        in: body
+        name: Product
+        required: true
+        schema:
+          $ref: '#/definitions/models.Product'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Product'
+      security:
+      - OAuth2Password: []
+      summary: create Product
+      tags:
+      - Product
+  /products/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Product'
+      security:
+      - OAuth2Password: []
+      summary: delete Product
+      tags:
+      - Journal
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Product'
+      security:
+      - OAuth2Password: []
+      summary: find Product by id
+      tags:
+      - Product
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Product
+        in: body
+        name: Product
+        required: true
+        schema:
+          $ref: '#/definitions/models.Product'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Product'
+      security:
+      - OAuth2Password: []
+      summary: update Product
+      tags:
+      - Product
+  /ready:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: Service Unavailable
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Check API readiness and database connectivity
+      tags:
+      - System
+  /reports/account-overview:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: query
+        name: id
+        required: true
+        type: integer
+      - description: level
+        in: query
+        name: level
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.AccountOverviewDTO'
+      security:
+      - OAuth2Password: []
+      tags:
+      - Reports
+  /reports/balance-sheet:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: bookId
+        in: query
+        name: bookId
+        required: true
+        type: integer
+      - description: level
+        in: query
+        name: level
+        required: true
+        type: integer
+      - description: fromDate
+        in: query
+        name: fromDate
+        type: string
+      - description: toDate
+        in: query
+        name: toDate
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.BalanceSheet'
+      security:
+      - OAuth2Password: []
+      tags:
+      - Reports
+  /reports/general-journal:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: bookId
+        in: query
+        name: bookId
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      - description: from
+        in: query
+        name: from
+        type: string
+      - description: to
+        in: query
+        name: to
+        type: string
+      - description: fromCode
+        in: query
+        name: fromCode
+        type: integer
+      - description: toCode
+        in: query
+        name: toCode
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.GeneralJournalDto'
+            type: array
+      security:
+      - OAuth2Password: []
+      tags:
+      - Reports
+  /reports/profit-and-loss:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: bookId
+        in: query
+        name: bookId
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.ProfitAndLossDTO'
+            type: array
+      security:
+      - OAuth2Password: []
+      tags:
+      - Reports
+  /reports/trial-balance:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: bookId
+        in: query
+        name: bookId
+        required: true
+        type: integer
+      - description: level
+        in: query
+        name: level
+        required: true
+        type: integer
+      - description: id
+        in: query
+        name: id
+        type: integer
+      - description: fromDate
+        in: query
+        name: fromDate
+        type: string
+      - description: toDate
+        in: query
+        name: toDate
+        type: string
+      - description: showAllAccountsBalance
+        in: query
+        name: showAllAccountsBalance
+        type: boolean
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.TrialBalance'
+      security:
+      - OAuth2Password: []
+      tags:
+      - Reports
+  /reports/turnover:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: bookId
+        in: query
+        name: bookId
+        required: true
+        type: integer
+      - description: output
+        in: query
+        name: output
+        type: string
+      - description: from
+        in: query
+        name: from
+        type: string
+      - description: to
+        in: query
+        name: to
+        type: string
+      - description: fromCode
+        in: query
+        name: fromCode
+        type: integer
+      - description: toCode
+        in: query
+        name: toCode
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.GeneralJournalDto'
+            type: array
+      security:
+      - OAuth2Password: []
+      tags:
+      - Reports
+  /roles:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Role'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: list roles
+      tags:
+      - Roles
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Role
+        in: body
+        name: Role
+        required: true
+        schema:
+          $ref: '#/definitions/models.Role'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Role'
+      security:
+      - OAuth2Password: []
+      summary: create role
+      tags:
+      - Roles
+  /roles/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Role'
+      security:
+      - OAuth2Password: []
+      summary: delete role
+      tags:
+      - Roles
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Role'
+      security:
+      - OAuth2Password: []
+      summary: find role by id
+      tags:
+      - Roles
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Role
+        in: body
+        name: Role
+        required: true
+        schema:
+          $ref: '#/definitions/models.Role'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Role'
+      security:
+      - OAuth2Password: []
+      summary: update role
+      tags:
+      - Roles
+  /seed:
+    post:
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+      security:
+      - OAuth2Password: []
+      summary: SeedFromJsonFiles default data for selected tenant
+      tags:
+      - SeedFromJsonFiles
+  /settings:
+    get:
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Setting'
+      security:
+      - OAuth2Password: []
+      summary: delete settings
+      tags:
+      - Setting
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Setting
+        in: body
+        name: Setting
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Setting'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Setting'
+      security:
+      - OAuth2Password: []
+      summary: create settings
+      tags:
+      - Setting
+  /settings/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Setting'
+      security:
+      - OAuth2Password: []
+      summary: delete settings
+      tags:
+      - Setting
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Setting'
+      security:
+      - OAuth2Password: []
+      summary: find setting by id
+      tags:
+      - Setting
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Setting
+        in: body
+        name: Setting
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Setting'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Setting'
+      security:
+      - OAuth2Password: []
+      summary: update settings
+      tags:
+      - Setting
+  /taxes:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Tax'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: list Tax
+      tags:
+      - Tax
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Tax
+        in: body
+        name: Tax
+        required: true
+        schema:
+          $ref: '#/definitions/models.Tax'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Tax'
+      security:
+      - OAuth2Password: []
+      summary: create Tax
+      tags:
+      - Tax
+  /taxes/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Tax'
+      security:
+      - OAuth2Password: []
+      summary: delete Tax
+      tags:
+      - Tax
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Tax'
+      security:
+      - OAuth2Password: []
+      summary: find Tax by id
+      tags:
+      - Tax
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Tax
+        in: body
+        name: Tax
+        required: true
+        schema:
+          $ref: '#/definitions/models.Tax'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Tax'
+      security:
+      - OAuth2Password: []
+      summary: update Tax
+      tags:
+      - Tax
+  /tenants/:
+    get:
+      description: Get all tenants
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.Tenant'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: Get all tenantsi
+  /tenants/{id}:
+    get:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Tenant'
+      security:
+      - OAuth2Password: []
+      summary: update a tenant by id
+      tags:
+      - tenants
+  /tenants/{id}/members:
+    delete:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Request'
+      produces:
+      - application/json
+      responses: {}
+      security:
+      - OAuth2Password: []
+      summary: update a tenant by id
+      tags:
+      - tenants
+    get:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.Tenant'
+      security:
+      - OAuth2Password: []
+      summary: get a tenant by id
+      tags:
+      - tenants
+    post:
+      consumes:
+      - application/json
+      description: update a tenant item
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.Request'
+      produces:
+      - application/json
+      responses: {}
+      security:
+      - OAuth2Password: []
+      summary: update a tenant by id
+      tags:
+      - tenants
+  /transfer-money:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.TransferMoney'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: get all TransferMoneys
+      tags:
+      - TransferMoney
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: TransferMoney
+        in: body
+        name: TransferMoney
+        required: true
+        schema:
+          $ref: '#/definitions/models.TransferMoney'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.TransferMoney'
+      security:
+      - OAuth2Password: []
+      summary: create TransferMoney
+      tags:
+      - TransferMoney
+  /transfer-money/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.TransferMoney'
+      security:
+      - OAuth2Password: []
+      summary: delete TransferMoney
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.TransferMoney'
+      security:
+      - OAuth2Password: []
+      summary: find TransferMoney by id
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: TransferMoney
+        in: body
+        name: TransferMoney
+        required: true
+        schema:
+          $ref: '#/definitions/models.TransferMoney'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.TransferMoney'
+      security:
+      - OAuth2Password: []
+      summary: update TransferMoney
+  /version:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get API build version
+      tags:
+      - System
+  /warehouses:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: perPage
+        in: query
+        name: perPage
+        type: integer
+      - description: orderBy
+        in: query
+        name: orderBy
+        type: string
+      - description: filters
+        in: query
+        name: filters
+        type: string
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Warehouse'
+            type: array
+      security:
+      - OAuth2Password: []
+      summary: list Warehouse
+      tags:
+      - Warehouse
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Warehouse
+        in: body
+        name: Warehouse
+        required: true
+        schema:
+          $ref: '#/definitions/models.Warehouse'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Warehouse'
+      security:
+      - OAuth2Password: []
+      summary: create Warehouse
+      tags:
+      - Warehouse
+  /warehouses/{id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Warehouse'
+      security:
+      - OAuth2Password: []
+      summary: delete Warehouse
+      tags:
+      - Warehouse
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: pdf
+        in: query
+        name: output
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Warehouse'
+      security:
+      - OAuth2Password: []
+      summary: find Warehouse by id
+      tags:
+      - Warehouse
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Id
+        in: path
+        name: Id
+        required: true
+        type: integer
+      - description: Warehouse
+        in: body
+        name: Warehouse
+        required: true
+        schema:
+          $ref: '#/definitions/models.Warehouse'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Warehouse'
+      security:
+      - OAuth2Password: []
+      summary: update Warehouse
+      tags:
+      - Warehouse
+securityDefinitions:
+  OAuth2Password:
+    flow: password
+    tokenUrl: http://192.168.100.3/connect/token
+    type: oauth2
+swagger: "2.0"

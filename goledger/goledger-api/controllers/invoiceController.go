@@ -1,0 +1,534 @@
+package controllers
+
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/labstack/echo/v4"
+	"goledger/commons"
+	"goledger/goledger-api/localization"
+	"goledger/goledger-api/middlewares"
+	"goledger/goledger-api/response"
+	"goledger/goledger-core/dtos"
+	"goledger/goledger-core/models"
+	"goledger/goledger-core/services"
+	"goledger/grpc_reports/invoice"
+	ledgerReport "goledger/grpc_reports/reports_grpc"
+	"goledger/utils"
+	"gorm.io/gorm"
+	"net/http"
+)
+
+type InvoiceController struct {
+	service       *services.InvoiceService
+	configService *services.InvoiceConfigService
+	logService    *services.UserLogService
+	localization  *localization.Localization
+}
+
+/*
+* Initialize the Controller
+* It will create new instance of AccountService and then
+* will create routes for CRUD
+ */
+func (controller *InvoiceController) Initialize(router *echo.Group, db *gorm.DB) {
+	controller.service = services.NewInvoiceService(db)
+	controller.configService = services.NewInvoiceConfigService(db)
+	controller.logService = services.NewUserLogService(db)
+
+	controller.localization = localization.NewLocalization()
+
+	router.POST("", controller.create)
+	router.GET("", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
+	router.GET("/:id", controller.find)
+	router.PUT("/:id", controller.update)
+	router.DELETE("/:id", controller.delete)
+	router.POST("/search", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
+	router.POST("/ledger", controller.getLedgerReport, middlewares.PaginationMiddleware)
+
+}
+
+// @Summary create Invoice
+// @Tags Invoice
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Invoice body models.Invoice true "Invoice"
+// @Accept json
+// @Produce json
+// @Success 200 {object} models.Invoice
+// @Router /invoices [post]
+// @Security OAuth2Password
+func (controller *InvoiceController) create(ctx echo.Context) error {
+	model := models.Invoice{}
+	ignoreJournal := utils.ConvertStringToBool(ctx.QueryParam("ignore_journal"))
+	forceCash := utils.ConvertStringToBool(ctx.QueryParam("force_cash"))
+	tenantId, tIdErr := utils.ConvertInterfaceToInt(ctx.Get(tenantIdHeader))
+	if err := ctx.Bind(&model); err != nil || (tIdErr != nil) {
+		utils.Log("error", err)
+		return ctx.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(ctx, localization.BadRequest),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+			})
+	}
+
+	res2B, _ := json.Marshal(model)
+	fmt.Println(string(res2B))
+
+	model.TenantId = tenantId
+
+	book := ctx.Get("book")
+	if book == nil {
+		return response.NewNotFoundErrorWithMessage(ctx, commons.BOOK_NOT_FOUND, true)
+	}
+
+	if model.BookId == 0 {
+		if ctx.QueryParam("bookId") != "" {
+			bookIdStr := ctx.QueryParam("bookId")
+
+			bookId, err := utils.ConvertStringToInt(bookIdStr)
+
+			if err != nil {
+				return response.NewBadRequest(ctx, err)
+			}
+
+			model.BookId = uint64(bookId)
+		} else {
+			book := book.(*models.Book)
+			if book.ID == 0 {
+				return response.NewBadRequest(ctx)
+			}
+			model.BookId = book.ID
+		}
+
+	}
+	configId, err := utils.ConvertStringToInt(ctx.QueryParam("config_id"))
+	if err != nil {
+		utils.Log("warning", err.Error())
+		configId = 0
+	}
+	result, err := controller.service.Create(&model, uint64(configId), tenantId, ignoreJournal, forceCash)
+
+	if err != nil {
+		return ctx.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(ctx, err.Error()),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+				Data:         nil,
+			})
+	}
+
+	if result != nil && result.ID != 0 {
+		//go controller.logService.CreateLog(int(tenantId), ctx.Get(authenticatedUser), actionTypes.CREATE, "created model .", result)
+		return ctx.JSON(
+			http.StatusCreated,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(ctx, localization.SuccessCreated),
+				ResponseCode: commons.RESP_CODE_OK,
+				Data:         result,
+			})
+
+	} else {
+		return ctx.JSON(
+			http.StatusBadRequest,
+			controller.localization.GetResponseWithError(&ctx, err))
+	}
+
+}
+
+// @Summary find Invoice by id
+// @Tags Invoice
+// @Accept json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Id path int true "Id"
+// @Param output query string false "pdf"
+// @Produce json
+// @Success 200 {object} models.Invoice
+// @Router /invoices/{id} [get]
+// @Security OAuth2Password
+func (controller *InvoiceController) find(c echo.Context) error {
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+
+	tenantId, tenantIdParseErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil || (tenantIdParseErr != nil) {
+		return c.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Data:         nil,
+				Message:      controller.localization.LoadMessage(c, localization.BadRequest),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+			})
+	}
+	model, err := controller.service.FindById(uint64(id), tenantId)
+	if model.ID != uint64(id) || err != nil {
+		return c.JSON(
+			http.StatusNotFound,
+			commons.ApiResponse{
+				Data:         nil,
+				Message:      controller.localization.LoadMessage(c, localization.NotFound),
+				ResponseCode: commons.RESP_CODE_NOTFOUND,
+			})
+	}
+
+	output := c.QueryParam("output")
+
+	if output == "pdf" {
+		tenant := services.NewTenantService(controller.service.DB).FindById(uint(tenantId))
+		result, err := invoice.GetInvoiceDetailsPdfReport(model, tenant)
+		if err != nil {
+			return response.NewConflictWithMessage(c, localization.ReportServerError, true, err)
+		}
+		writeContextBinaryHeaders(c, "invoice", pdfFile)
+		c.Response().Write(result)
+		return nil
+	}
+
+	return c.JSON(
+		http.StatusOK,
+		commons.ApiResponse{
+			Data:         model,
+			Message:      controller.localization.LoadMessage(c, localization.ObjectFound),
+			ResponseCode: commons.RESP_CODE_OK,
+		})
+}
+
+// @Summary update Invoice
+// @Tags Invoice
+// @Accept json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Id path int true "Id"
+// @Param Invoice body models.Invoice true "Invoice"
+// @Produce json
+// @Success 200 {object} models.Invoice
+// @Router /invoices/{id} [put]
+// @Security OAuth2Password
+func (controller *InvoiceController) update(c echo.Context) error {
+
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+	ignoreJournal := utils.ConvertStringToBool(c.QueryParam("ignore_journal"))
+	forceCash := utils.ConvertStringToBool(c.QueryParam("force_cash"))
+	tenantId, tenantIdParseErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil || (tenantIdParseErr != nil) {
+		return c.JSON(400, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+
+	j, _ := controller.service.FindById(uint64(id), tenantId)
+
+	if j == nil || j.ID == 0 {
+		return response.NewNotFoundError(c)
+	}
+
+	model := models.Invoice{}
+	model.CreatedAt = j.CreatedAt
+	tenantId, tIdErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err := c.Bind(&model); err != nil || (tIdErr != nil) {
+		utils.Log("error", err)
+		return c.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(c, localization.BadRequest),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+			})
+	}
+	model.TenantId = tenantId
+
+	if model.BookId == 0 {
+		book := c.Get("book")
+		if book == nil {
+			return c.JSON(
+				http.StatusBadRequest,
+				commons.ApiResponse{
+					Message:      controller.localization.LoadMessage(c, commons.ResponseText(commons.RESP_BOOK_NOTFOUND)),
+					ResponseCode: commons.RESP_BOOK_NOTFOUND,
+				})
+		}
+
+		if c.QueryParam("bookId") != "" {
+			bookIdStr := c.QueryParam("bookId")
+
+			bookId, err := utils.ConvertStringToInt(bookIdStr)
+
+			if err != nil {
+				return response.NewBadRequest(c, err)
+			}
+
+			model.BookId = uint64(bookId)
+		} else {
+			model.BookId = book.(*models.Book).ID
+		}
+	}
+	configId, err := utils.ConvertStringToInt(c.QueryParam("config_id"))
+	if err != nil {
+		utils.Log("warning", err.Error())
+		configId = 0
+	}
+	model.ID = uint64(id)
+	updated, err := controller.service.Update(&model, uint64(configId), tenantId, ignoreJournal, forceCash)
+
+	if err != nil {
+
+		return c.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(c, err.Error()),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+				Data:         nil,
+			})
+
+	} else {
+
+		return c.JSON(
+			http.StatusOK,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(c, localization.SuccessUpdated),
+				ResponseCode: commons.RESP_CODE_OK,
+				Data:         updated,
+			})
+	}
+
+}
+
+// @Summary delete journal
+// @Tags Journal
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Id path int true "Id"
+// @Success 200 {object} models.Invoice
+// @Router /invoices/{id} [delete]
+// @Security OAuth2Password
+func (controller *InvoiceController) delete(c echo.Context) error {
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+
+	tenantId, tenantIdParseErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil || (tenantIdParseErr != nil) {
+		return c.JSON(400, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+	affectedRows, err := controller.service.DeleteById(uint(id), tenantId)
+	if err != nil {
+		return c.JSON(
+			http.StatusBadRequest,
+			controller.localization.GetResponseWithError(&c, err))
+	}
+
+	go controller.logService.CreateLog(int(tenantId), c.Get(authenticatedUser), actionTypes.DELETE, "delete journal", nil)
+	return c.JSON(
+		http.StatusOK,
+		commons.ApiResponse{
+			Message: controller.localization.LoadMessage(c, localization.SuccessDeleted),
+			Data:    affectedRows,
+		})
+
+}
+
+// @Summary get all receives
+// @Tags Invoice
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param page query int false "page"
+// @Param perPage query int false "perPage"
+// @Param orderBy query string false "orderBy"
+// @Param filters query string false "filters"
+// @Param output query string false "pdf"
+// @Success 200 {array} models.Invoice
+// @Router /invoices [get]
+// @Security OAuth2Password
+func (controller *InvoiceController) findAll(c echo.Context) error {
+
+	tenantId, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil {
+		return c.JSON(400, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+
+	orderBy := c.Get("orderBy").(*commons.Ordering)
+	filtering := c.Get("filters").(*[]commons.Filtering)
+	output := c.QueryParam("output")
+
+	ignorePagination := false
+
+	if output != "" && (output == pdfFile || output == excelFile) {
+		ignorePagination = true
+	}
+
+	result := controller.service.FindAll(
+		int(tenantId),
+		c.Get("page").(uint),
+		c.Get("perPage").(uint),
+		orderBy,
+		filtering,
+		ignorePagination,
+	)
+
+	message := controller.localization.LoadMessage(c, localization.ObjectFound)
+	data := result.Data.(*[]models.Invoice)
+	if len(*data) == 0 {
+		message = controller.localization.LoadMessage(c, localization.ObjectListIsEmpty)
+	}
+
+	if output == "pdf" {
+
+		filter := dtos.ReportFilter{}
+		data := result.Data.(*[]models.Invoice)
+		tenant := services.NewTenantService(controller.service.DB).FindById(uint(tenantId))
+		var invoiceType models.InvoiceType
+		for _, filter := range *filtering {
+			if filter.FieldName == "invoice_type" {
+				if filter.Value != nil {
+					var x = filter.Value.(float64)
+					invoiceType = models.InvoiceType(x)
+				}
+			}
+		}
+
+		result, err := invoice.GetInvoiceListPdfReport(data, tenant, filter, invoiceType)
+
+		if err != nil {
+			return response.NewConflictWithMessage(c, localization.ReportServerError, true, err)
+		}
+		writeContextBinaryHeaders(c, "invoices-list", pdfFile)
+		c.Response().Write(result)
+		return nil
+	} else if output == excelFile {
+
+		report, err := controller.service.GetListExcelReport(data)
+
+		if err != nil {
+			return response.NewConflictWithMessage(c, localization.ReportServerError, true, err)
+		}
+		writeContextBinaryHeaders(c, "invoices-list", xlsx)
+		c.Response().Write(report)
+
+		return nil
+	}
+
+	return c.JSON(http.StatusOK, commons.ApiResponse{
+		Data:         result.Data,
+		Pagination:   result.Pagination,
+		OrderBy:      result.OrderBy,
+		Filters:      result.Filters,
+		ResponseCode: commons.RESP_CODE_OK,
+		Message:      message})
+}
+
+func (controller *InvoiceController) getLedgerReport(c echo.Context) error {
+
+	model := dtos.InvoiceLedgerInputDto{}
+	tenantId, tIdErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	output := c.QueryParam("output")
+	if err := c.Bind(&model); err != nil || (tIdErr != nil) {
+		utils.Log("error", err)
+		return c.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(c, localization.BadRequest),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+			})
+	}
+
+	book := c.Get("book")
+	if book == nil {
+		return response.NewNotFoundErrorWithMessage(c, commons.BOOK_NOT_FOUND, true)
+	}
+
+	if c.QueryParam("bookId") != "" {
+		bookIdStr := c.QueryParam("bookId")
+
+		bookId, err := utils.ConvertStringToInt(bookIdStr)
+
+		if err != nil {
+			return response.NewBadRequest(c, err)
+		}
+
+		model.BookId = uint64(bookId)
+	} else {
+		book := book.(*models.Book)
+		if book.ID == 0 {
+			return response.NewBadRequest(c)
+		}
+		model.BookId = book.ID
+	}
+
+	if output != "" && (output == pdfFile || output == excelFile) {
+
+		model.IgnorePagination = true
+	} else {
+		model.IgnorePagination = false
+	}
+
+	model.TenantId = tenantId
+	model.Page = c.Get("page").(uint)
+	model.PerPage = c.Get("perPage").(uint)
+	result, err := controller.service.GetLedgerReport(model)
+	if err != nil {
+
+	}
+
+	if output != "" {
+
+		if result != nil && result.Data != nil {
+			data := result.Data.(dtos.InvoiceLedgerOutputDto)
+
+			if output == excelFile {
+				report, err := controller.service.GetLedgerExcelReport(data)
+
+				if err != nil {
+					return response.NewConflictWithMessage(c, localization.ReportServerError, true, err)
+				}
+
+				writeContextBinaryHeaders(c, "ledger", xlsx)
+				c.Response().Write(report)
+				return nil
+
+			} else if output == pdfFile {
+
+				if model.ProductId > 0 {
+					product, _ := services.NewProductService(controller.service.DB).FindById(uint(model.ProductId), int(tenantId))
+					if product != nil {
+						model.ProductName = product.Title
+					}
+				}
+
+				if model.PersonId > 0 {
+					person := services.NewExtraAccountService(controller.service.DB).FindById(model.PersonId, int(tenantId))
+					if person != nil {
+						model.PersonName = person.Name
+					}
+				}
+
+				if model.WarehouseId > 0 {
+					warehouse, _ := services.NewWarehouseService(controller.service.DB).FindById(uint(model.WarehouseId), int(tenantId))
+					if warehouse != nil {
+						model.WarehouseName = warehouse.Name
+					}
+				}
+
+				tenant := services.NewTenantService(controller.service.DB).FindById(uint(tenantId))
+
+				report, err := ledgerReport.GetLedgerPdfReport(model, data, tenant)
+
+				if err != nil {
+					utils.Log("error", err.Error())
+					return response.NewConflictWithMessage(c, localization.ReportServerError, true, err)
+				}
+
+				writeContextBinaryHeaders(c, "ledger", pdfFile)
+				c.Response().Write(report)
+				return nil
+			}
+
+		}
+	}
+
+	message := controller.localization.LoadMessage(c, localization.ObjectFound)
+	return c.JSON(http.StatusOK, commons.ApiResponse{
+		Data:         result.Data,
+		Pagination:   result.Pagination,
+		OrderBy:      result.OrderBy,
+		Filters:      result.Filters,
+		ResponseCode: commons.RESP_CODE_OK,
+		Message:      message})
+}

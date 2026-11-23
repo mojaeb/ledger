@@ -1,0 +1,37 @@
+[
+  {
+    "name": "اشخاص",
+    "key": "person",
+    "code": 10
+  },
+  {
+    "name": "هزینه ها",
+    "key": "expense",
+    "code": 11
+  },
+  {
+    "name": "بانک ها",
+    "key": "bank",
+    "code": 12
+  },
+  {
+    "name": "صندوق ها",
+    "key": "cash",
+    "code": 13
+  },
+  {
+    "name": "درآمد ها",
+    "key": "income",
+    "code": 14
+  },
+  {
+    "name": "غیره",
+    "key": "other",
+    "code": 15
+  },
+  {
+    "name": "مرکز هزینه",
+    "key": "cost_center",
+    "code": 16
+  }
+]

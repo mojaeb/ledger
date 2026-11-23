@@ -1,0 +1,37 @@
+syntax = "proto3";
+package balancesheet;
+
+option csharp_namespace = "ReportLedger.balancesheet";
+
+message BalanceSheet {
+  repeated AccountDTO assets = 1;
+  repeated AccountDTO liabilities = 2;
+  repeated AccountDTO equities = 3;
+  double  total_assets = 4;
+  double  total_liabilities_and_debits = 5;
+  string datetime = 6;
+  string company_name = 7;
+  string limit_message = 8;
+  string currency_format = 9;
+}
+
+
+message AccountDTO{
+  string account_name = 1;
+  string account_code = 2;
+  string group_name = 3;
+  double balance = 4;
+  int32 group_id = 5;
+}
+
+
+message Response{
+  string file_name = 1;
+  int64 file_size = 2;
+  bytes chunk = 3;
+}
+
+service BalanceSheeter{
+  rpc GetBalanceSheetRender(BalanceSheet) returns (stream Response) {}
+}
+

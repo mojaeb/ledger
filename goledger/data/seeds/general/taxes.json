@@ -1,0 +1,12 @@
+[
+  {
+    "name": "ارزش افزوده",
+    "percent": 6,
+    "is_default": true
+  },
+  {
+    "name": "عوارض",
+    "percent": 3,
+    "is_default": true
+  }
+]
