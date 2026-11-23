@@ -1,0 +1,49 @@
+syntax = "proto3";
+package payments;
+
+option csharp_namespace = "ReportLedger.Payments";
+option go_package = "protos/payments";
+
+
+message PaymentList {
+  repeated Payment Payments = 1;
+  string company_name = 2;
+  string limit_message = 3;
+  string currency = 4;
+  string datetime = 5;
+  string report_title = 6;
+}
+
+
+
+message ExtraAccount {
+  uint64 id = 1;
+  string name =2;
+  string code =3;
+}
+
+
+message Payment{
+  uint64 id = 1;
+  uint64 person_id  = 2;
+  string  person =3;
+  string  datetime = 4;
+  double amount =5;
+  string description =6;
+  uint64 journal_id = 7;
+  uint64  ref_number= 8;
+  uint64 book_id = 9;
+  int32 payment_type =10;
+  uint64 invoice_id=11;
+  string created_at = 12;
+}
+
+message Response{
+  string file_name = 1;
+  int64 file_size = 2;
+  bytes chunk = 3;
+}
+
+service PaymentsLister{
+  rpc GetPaymentListRender(PaymentList) returns (stream Response) {}
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package reports;
+
+
+message Tenant{
+  string Name = 1;
+  string Description = 2;
+}
+
+message Setting{
+  int32 ReceivableAccountCode = 1;
+  int32 PayableAccountCode = 2;
+  string BusinessCurrency = 3;
+  string DateFormat = 4;
+  string LogoUrl = 5;
+}
+
+
+

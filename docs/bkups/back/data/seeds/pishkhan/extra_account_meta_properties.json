@@ -1,0 +1,98 @@
+[
+  {
+    "code": "10",
+    "key": "address",
+    "name": "آدرس",
+    "type": "string",
+    "placeholder": "آدرس را وارد کنید",
+    "required": false
+  },
+  {
+    "code": "10",
+    "key": "mobile",
+    "name": "موبایل",
+    "type": "string",
+    "placeholder": "شماره موبایل را وارد کنید",
+    "required": false
+  },
+  {
+    "code": "10",
+    "key": "email",
+    "name": "ایمیل",
+    "type": "string",
+    "placeholder": "آدرس ایمیل را وارد کنید",
+    "required": false
+  },
+  {
+    "code": "11",
+    "key": "memo",
+    "name": "شرح",
+    "type": "string",
+    "placeholder": "شرح",
+    "required": false
+  },
+  {
+    "code": "12",
+    "key": "branch",
+    "name": "شعبه",
+    "type": "string",
+    "placeholder": "شعبه بانک",
+    "required": false
+  },
+  {
+    "code": "12",
+    "key": "account_no",
+    "name": "شماره حساب بانکی",
+    "type": "string",
+    "placeholder": "شماره حساب یانکی را وارد نمایید",
+    "required": false
+  },
+  {
+    "code": "12",
+    "key": "iban",
+    "name": "شماره شبا",
+    "type": "string",
+    "placeholder": "شماره شبا را وارد نمایید",
+    "required": false
+  },
+  {
+    "code": "12",
+    "key": "terminal",
+    "name": "شماره ترمینال",
+    "type": "string",
+    "placeholder": "شماره ترمینال را وارد نمایید",
+    "required": false
+  },
+  {
+    "code": "13",
+    "key": "terminal",
+    "name": "شماره ترمینال",
+    "type": "string",
+    "placeholder": "شماره ترمینال را وارد نمایید",
+    "required": false
+  },
+  {
+    "code": "13",
+    "key": "memo",
+    "name": "شرح",
+    "type": "string",
+    "placeholder": "شرح را وارد نمایید",
+    "required": false
+  },
+  {
+    "code": "14",
+    "key": "memo",
+    "name": "شرح",
+    "type": "string",
+    "placeholder": "شرح",
+    "required": false
+  },
+  {
+    "code": "15",
+    "key": "memo",
+    "name": "شرح",
+    "type": "string",
+    "placeholder": "شرح را وارد نمایید",
+    "required": false
+  }
+]

@@ -1,0 +1,14 @@
+{{define "plans_delete.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow col-md-6 p-0">
+  <div class="card-header text-danger">Delete Plan</div>
+  <div class="card-body">
+    <p>Are you sure you want to delete <strong>{{.Item.Name}}</strong>?</p>
+    <form method="post" action="/admin/plans/{{.Item.ID}}/delete">
+      <button class="btn btn-danger" type="submit">Delete</button>
+      <a class="btn btn-secondary" href="/admin/plans">Cancel</a>
+    </form>
+  </div>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

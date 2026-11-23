@@ -1,0 +1,135 @@
+{
+    "navigation":{
+        "main" : "وثائق",
+        "person-groups": "مجموعات الأشخاص",
+        "price-levels": "مستويات الأسعار",
+        "opening-period": "إعداد أول المدة",
+        "cheque-books": "دفاتر الشيكات"
+    },
+    "person-groups": {
+        "title": "مجموعات الأشخاص",
+        "add": "إضافة مجموعة",
+        "edit": "تعديل المجموعة",
+        "delete": "حذف المجموعة",
+        "delete-confirm": "حذف المجموعة {{name}}؟",
+        "name": "الاسم",
+        "code": "الرمز",
+        "parent": "المجموعة الأم",
+        "actions": "الإجراءات",
+        "save": "حفظ",
+        "cancel": "إلغاء"
+    },
+    "extra-accounts": {
+        "person": {
+            "credit-limit": "حد الائتمان",
+            "commission-percent": "نسبة العمولة"
+        }
+    },
+    "price-levels": {
+        "title": "مستويات الأسعار",
+        "name": "اسم المستوى",
+        "sale": "البيع",
+        "purchase": "الشراء",
+        "default-sale": "البيع الافتراضي",
+        "default-purchase": "الشراء الافتراضي",
+        "default": "افتراضي",
+        "rounding": "التقريب",
+        "actions": "الإجراءات",
+        "add": "إضافة مستوى",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "delete-confirm": "حذف مستوى السعر {{name}}؟",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "product-prices": "أسعار المنتجات حسب المستوى",
+        "product-id": "معرّف المنتج",
+        "load": "تحميل الأسعار",
+        "save-prices": "حفظ الأسعار",
+        "price": "سعر الوحدة",
+        "big-unit-price": "سعر الوحدة الكبيرة",
+        "min-price": "السعر الأدنى",
+        "max-price": "السعر الأعلى"
+    },
+    "cheque-books": {
+        "title": "دفاتر الشيكات",
+        "add": "إنشاء دفتر شيكات",
+        "bank_extra_account_id": "معرّف الحساب البنكي",
+        "series": "السلسلة",
+        "start_number": "رقم البداية",
+        "end_number": "رقم النهاية",
+        "range": "نطاق الأرقام",
+        "status": "الحالة",
+        "actions": "الإجراءات",
+        "leaves": "الأوراق",
+        "number": "رقم الورقة",
+        "cheque_id": "معرّف الشيك",
+        "issue": "تخصيص للشيك",
+        "void": "إلغاء الورقة"
+    },
+    "opening-period": {
+        "title": "إعداد أول المدة",
+        "book": "الدفتر",
+        "state": "حالة الفترة",
+        "states": { "opening": "أول المدة", "running": "خلال الفترة" },
+        "line-count": "عدد بنود الافتتاح",
+        "debit": "إجمالي المدين",
+        "credit": "إجمالي الدائن",
+        "date": "تاريخ الافتتاح",
+        "edit-journal": "تعديل قيد الافتتاح",
+        "finalize": "إنهاء الافتتاح وبدء العمل",
+        "completed": "تم إنهاء الافتتاح والدفتر قيد التشغيل.",
+        "no-book": "اختر دفترًا ماليًا أولاً.",
+        "loading": "جارٍ تحميل ملخص الافتتاح…",
+        "refresh": "تحديث"
+    },
+    "person-details": {
+        "title": "أدوار الشخص وبيانات الاتصال",
+        "roles": "أدوار الشخص",
+        "role-options": { "customer": "عميل", "supplier": "مورد", "intermediary": "وسيط", "employee": "موظف" },
+        "addresses": "العناوين",
+        "add-address": "إضافة عنوان",
+        "bank-accounts": "الحسابات البنكية",
+        "add-bank": "إضافة حساب بنكي",
+        "remove": "حذف",
+        "save": "حفظ البيانات",
+        "cancel": "إلغاء",
+        "fields": {
+            "kind": "نوع العنوان", "title": "العنوان", "province": "المحافظة", "city": "المدينة", "county": "المنطقة", "address": "العنوان التفصيلي", "postal_code": "الرمز البريدي", "phone_number": "الهاتف",
+            "bank_name": "اسم البنك", "branch": "الفرع", "account_type": "نوع الحساب", "account_number": "رقم الحساب", "sheba": "رقم الآيبان", "card_number": "رقم البطاقة", "pos_terminal": "معرّف نقطة البيع"
+        }
+    },
+    "drawer": {
+        "price-levels": "مستويات الأسعار",
+        "opening-period": "إعداد أول المدة",
+        "receive-and-pay": {
+            "cheque-books": "دفاتر الشيكات"
+        }
+    },
+    "book": {
+        "primary":"اصنع وثائق",
+        "secondary":"يمكنك إنشاء كتاب خاص بك وتحديد كتابك بالضغط على وثائق.",
+        "placeholder":"اسم الوثائق",
+        "create":"خلق",
+        "books":"وثائق",
+        "save":"حجز",
+        "clear":"نظيف"
+    },
+    "modal":{
+        "primary":"محيط",
+        "secondary":"يمكنك تعيين التغييرات تخصيص الخاصة بك",
+        "lang":"إدخال اللغة",
+        "dark":"وضع الظلام",
+        "zone":"المنطقة الزمنية",
+        "date":"نوع التاريخ"
+    },
+    "trial-balance": {
+        "filter": {
+            "placeholders": {
+                "according": "",
+                "account": "",
+                "group": "",
+                "general-account": ""
+            }
+        }
+    }
+}

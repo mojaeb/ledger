@@ -1,0 +1,959 @@
+{
+  "configs": {
+    "app-name": "Darik cloud"
+  },
+  "buttons": {
+    "pdf-icon-buttons": "PDF report"
+  },
+  "alarms": {
+    "dashboard": {
+      "empty-expense": "No expense transaction has been recorded",
+      "empty-income": "No income transaction has been recorded"
+    },
+    "prompt": "Are you sure you want to leave this page?",
+    "delete": {
+      "success": "The item deleted successfully",
+      "failed": "Failed to delete the item"
+    },
+    "createAccount": {
+      "success": "Successfully created",
+      "failed": "Creation was not successful",
+      "edit": "Successfully edited",
+      "empty": "Fill out empty feilds"
+    },
+    "bookSelected": "Fiscal year 'name' has been selected",
+    "set_date_book": "Please enter the date",
+    "set_name_book": "Enter the name of the book",
+    "toasts": {
+      "error_internet_connection": "Unable to connect to server at this time"
+    },
+    "checkYourInputs": "Please enter essential values"
+  },
+  "dashboard": {
+    "pieChart-table": {
+      "incomes": "Total income",
+      "expenses": "Total expense",
+      "total": "Total",
+      "other": "Total other",
+      "account-name": "Account title",
+      "account-code": "Account code",
+      "balance": "Balance"
+    },
+    "receivableAndPayments": {
+      "receiveIn": "Receivables",
+      "paymentTo": "Payables",
+      "nextDays": "days overdue",
+      "continueDays": "As of '{days}' ",
+      "title": "Accounts payable and accounts receivable"
+    }
+  },
+  "navigation": {
+    "books": "Financial Ledger",
+    "panel": "Dashboard",
+    "businesses": "Businesses",
+    "logout": "Exit"
+  },
+  "book": {
+    "primary": "Create financial ledger",
+    "secondary": "Enter the name of the new financial ledger",
+    "placeholder": "Financial ledger title",
+    "save": "Save",
+    "clear": "Clear",
+    "create": "Create",
+    "books": "Financial ledgers",
+    "selection": "Select a financial ledger"
+  },
+  "modal": {
+    "primary": "Setting",
+    "secondary": "you can adjust your changes",
+    "lang": "Input language",
+    "dark": "Dark mode",
+    "zone": "Time zone",
+    "date": "Date type"
+  },
+  "drawer": {
+    "adminpanel": "Dashboard",
+    "business": "Businesse",
+    "chart-of-accounts": "Chart of accounts",
+    "settings": "Setting",
+    "extra-accounts": "Detailed accounts",
+    "extra-account-types": "Extra account types",
+    "account-groups": "Account groups",
+    "price-levels": "Price levels",
+    "opening-period": "Opening setup",
+    "accounts": "Accounts",
+    "accounting": "Accounting",
+    "reports": "Reports",
+    "general-journal": "Journal ledger ",
+    "journals": "List of transactions",
+    "turnover": "Account turnover",
+    "journals-create": "Record a new transaction",
+    "journal-templates": "Journal templates",
+    "journal-from-template": "Create journal from template",
+    "fiscal-close": "Close fiscal year",
+    "balance-sheet": "Balance sheet",
+    "profit-and-loss": "Profit and loss",
+    "account-browsing": "Trial balance",
+    "trial-balance": "Trial balance",
+    "six-column-trial-balance": "Six-column trial balance",
+    "summary-journal": "Summary journal",
+    "extra-account-summary": "Extra account summary",
+    "edit-journal": "Edit transaction",
+    "detail-account": "Accounting transaction",
+    "journalOperations": {
+      "drawer": "Beginning and ending period",
+      "opening": "Opening transaction",
+      "closing": "Closing transaction"
+    },
+    "receive-and-pay": {
+      "drawer": "receipts and payments",
+      "create-receive": "Create receipt",
+      "create-pay": "Create payment",
+      "list-of-receive": "Receipts list",
+      "list-of-pay": "Payment list",
+      "cheque-books": "Cheque books"
+    },
+    "invoice": {
+      "sales": {
+        "drawer": "sales"
+      },
+      "purchase": {
+        "drawer": "purchase"
+      }
+    },
+    "warehouse": {
+      "drawer": "warehouse",
+      "list": "Warehouses",
+      "inventory": "Create inventory sheet",
+      "inventories": "Inventory sheets",
+      "records": "Product kardex",
+      "accumulative": "Aggregate warehouse stock"
+    },
+    "products": {
+      "drawer": "products",
+      "list": "Products and services",
+      "create": "Create product",
+      "categories": "Categories",
+      "tax": "Tax",
+      "units": "Units"
+    },
+    "access": {
+      "drawer": "Access",
+      "users": "Users",
+      "roles": "Roles",
+      "permissions": "Permissions"
+    }
+  },
+  "breadcrumb": {
+    "level_0": "Account groups",
+    "level_1": "General accounts",
+    "level_2": "Subsidiary accounts",
+    "level_3": "Detailed accounts",
+    "next": "Next"
+  },
+  "helpSections": {
+    "create-journal": {
+      "title": "You can add your account records here",
+      "subtitle": "Click to add",
+      "button": "Add",
+      "loading": "Loading transactions"
+    }
+  },
+  "chartofAccount": {
+    "creatAccount": "Create an account",
+    "newAccount": "New account",
+    "dropDownMenu": {
+      "delete": "Delete",
+      "edit": "Edit",
+      "editRelatedExtraAccount": "Related detailed account",
+      "journals": "List of transactions",
+      "turnover": "Account turnover"
+    }
+  },
+  "createAccountModal": {
+    "parentName": "General account name",
+    "searchableTextField": "Search accounts",
+    "headerRelatedDetailLabel": "Related detailed account",
+    "selectAll": "Select all",
+    "title": {
+      "createAccount": "Create an account",
+      "editAccount": "Edit account",
+      "relatedExtra": "Types of related detailed account"
+    },
+    "type": {
+      "label": "Account type",
+      "placeholder": "Enter your account"
+    },
+    "name": {
+      "label": "Account title",
+      "placeholder": "Enter account title"
+    },
+    "id": {
+      "label": "Account ID",
+      "placeholder": "Enter account ID"
+    },
+    "description": {
+      "label": "Description",
+      "placeholder": "Enter the description"
+    },
+    "controls": {
+      "create": "Create",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "save": "Save"
+    }
+  },
+  "deletedialog": {
+    "title": "Delete account",
+    "description": "You intend to delete ' {%name} ' account, Are you sure?",
+    "buttons": {
+      "agree": "Agree",
+      "cancel": "Cancel"
+    }
+  },
+  "extraAccount": {
+    "title": "Types of related detailed account",
+    "menus": {
+      "delete": "Delete",
+      "edit": "Edit",
+      "turnover": "Account turnover"
+    },
+    "group": {
+      "bank": "Bank",
+      "person": "Contact",
+      "expense": "Expense",
+      "other": "Other"
+    }
+  },
+  "generalJournal": {
+    "title": "Journal ledger"
+  },
+  "businesses": {
+    "title": "Enter to the busines"
+  },
+  "excel": "Excel",
+  "debit": "Debit",
+  "credit": "Credit",
+  "total": "Total",
+  "page_total": "Total of the page",
+  "prev_ref": "Total of previous page",
+  "transaction_date": "Date",
+  "account": "Account",
+  "general_account": "General account",
+  "account_code": "Account code",
+  "description": "Description",
+  "journalId": "Transaction number",
+  "journalSeq": "Serial number",
+  "created_at": "Record date",
+  "operations": "Operations",
+  "journal_date": "Transaction date",
+  "status": "Status",
+  "journals": {
+    "title": "List of transactions",
+    "create": "Record a new transaction",
+    "description": "Transaction description"
+  },
+  "journalsList": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "detail": "Detail"
+  },
+  "detail-accounts": {
+    "journal-list": "Number of transaction",
+    "see-journal-list": "List of transactions",
+    "total-debit": "Total debits(debit turnover)",
+    "total-credit": "Total credits(credit turnover)",
+    "reminder": "Reminder",
+    "see-turnover": "Account turnover",
+    "related-extra-account": "Related detailed account",
+    "edit-related-extra-account": "Edit"
+  },
+  "extra-accounts": {
+    "person": {
+      "credit-limit": "Credit limit",
+      "commission-percent": "Commission percent"
+    },
+    "create": "Create",
+    "filter": "Filter",
+    "placeholders": {
+      "code": "Detailed account code",
+      "name": "Detailed account title"
+    },
+    "modal": {
+      "delete": {
+        "title": "Delete detailed account",
+        "buttons": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "warnings": {
+        "name": "Please enter the title",
+        "type": "Please enter the detailed account type",
+        "code": "Please enter the code",
+        "meta": "Please enter essential values"
+      },
+      "create-title": "Create a detailed account",
+      "edit-title": "Edit detailed account",
+      "actions": {
+        "create": "Create",
+        "cancel": "Cancel"
+      },
+      "typePlaceholder": "Select the type",
+      "typeLabel": "Type of detailed account",
+      "prefixPlaceholderMetaInputs": " ",
+      "nameLabel": "Detailed account title",
+      "namePlaceholder": "Enter the title",
+      "codeLabel": "Detailed account code",
+      "codePlaceholder": "Enter the code"
+    }
+  },
+  "create-journal": {
+    "help": {
+      "error": "The sum of the debit and credit is not equal",
+      "success": "This transaction is balanced, you can record it"
+    },
+    "extra": "Detailed account",
+    "row-placeholder": {
+      "account": "Please type to search",
+      "description": "Description",
+      "prefix": "ریال"
+    }
+  },
+  "date": "Date",
+  "ok": "Confirm",
+  "cancel": "Cancel",
+  "clear": "Clear",
+  "save": "Save",
+  "account_choose": "Select account...",
+  "no_option": "There is no selected item",
+  "memo": "Description",
+  "total_debit": "،Total amount of debit",
+  "total_credit": "Total amount of credit",
+  "search": "Search",
+  "from_date": "Star date",
+  "to_date": "End date",
+  "journal_types": {
+    "normal": "Normal",
+    "opening": "Opening",
+    "closing": "Closing"
+  },
+  "journal_details": {
+    "seq": "Serial number",
+    "id": "Transaction number",
+    "account_code": "Transaction code",
+    "description": "Transaction description",
+    "datetime": "Transaction date",
+    "created_at": "Transaction creation date",
+    "status": "Status",
+    "account": "Account",
+    "amount": "Amount details",
+    "debit": "Debit",
+    "updated_at": "Last update date",
+    "credit": "Credit",
+    "editButton": "Edit transaction",
+    "total_case": "Total amount details",
+    "total_debit": "Total amount of debit",
+    "total_credit": "Total amount of credit"
+  },
+  "turnover": {
+    "alarms": {
+      "errors": {
+        "account-empty": "Please select your account"
+      }
+    },
+    "placeholder": {
+      "account": "Search",
+      "fromCode": "",
+      "toCode": "",
+      "helpers": {
+        "account-group": "General account",
+        "account": "Subsidiary account",
+        "from-date": "start date",
+        "to-date": "End date",
+        "from-code": "start number",
+        "to-code": "End number",
+        "extra-account": "Subsidiary account",
+        "related-extra-account-type": "related detailed account",
+        "memo": "Description"
+      }
+    },
+    "filter_buttons": {
+      "ok": "Create eport",
+      "more": "More",
+      "less": "Less"
+    },
+    "before": {
+      "caption": "Total of previous page",
+      "debit": "Debit",
+      "credit": "Credit"
+    },
+    "table": {
+      "date": "Date",
+      "code": "number",
+      "descriptions": "Description",
+      "debit": "Debit",
+      "credit": "Credit",
+      "remain": "Balance",
+      "accountNameGeneral": "General account",
+      "accountName": "Subsidiary account",
+      "extraAccountName": "Detailed account",
+      "footer": {
+        "total": " ",
+        "totalCount": "Total",
+        "debit": "Total amount of debit",
+        "credit": "Total amount of credit",
+        "remind": "Total balance"
+      }
+    }
+  },
+  "receive-and-pay": {
+    "description-placeholder": "Enter the description",
+    "person-detail": {
+      "title": "Personal Info",
+      "placeholders": {
+        "extra": "Detailed account",
+        "amount": "Amount"
+      }
+    },
+    "articles": {
+      "addArticleMenu": {
+        "bank": "Bank",
+        "cash": "Cash",
+        "salary": "Petty cash",
+        "cheque": "Cheque"
+      },
+      "placeholders": {
+        "bankExtra": "Bank",
+        "amount": "Amount",
+        "reference": "Reference",
+        "wage": "Charge",
+        "cashExtra": "Cash",
+        "salaryExtra": "Petty cash",
+        "chequeExtra": "Cheque",
+        "bankBranch": "Branch",
+        "number": "Number",
+        "bankName": "Bank name",
+        "datetime": "Date"
+      }
+    },
+    "footer": {
+      "save": "Save",
+      "total": "Total",
+      "reminder": "Remainder"
+    }
+  },
+  "receives-list": {
+    "result-button": "Filter",
+    "filter-button": "Filter"
+  },
+  "journal_list": {
+    "from_date": "start date",
+    "to_date": "End date",
+    "from_number": "start number",
+    "to_number": "End number",
+    "filter": "Filter",
+    "select_account": "Select subsidiary account",
+    "input": "Enter",
+    "number": "Number",
+    "account": "Account",
+    "description": "Transaction description",
+    "opening_helper": "This account is an opening account",
+    "closing_helper": "",
+    "tablePagination": {
+      "totalAndPage": "fromJournal to toJournal from totalJournal",
+      "perPage": " "
+    },
+    "delete_dialog": {
+      "title": "Delete transaction",
+      "body": "You intend to delete ' {%name} ' account, Are you sure?"
+    }
+  },
+  "balance-sheet": {
+    "filter": {
+      "button": "Create report",
+      "selectAccountHelper": "Display by account type",
+      "selectBox": {
+        "parentAccount": "General account",
+        "account": "Subsidiary account"
+      }
+    },
+    "sheet": {
+      "currency": " Amount (ريال) ",
+      "total": "Total",
+      "liability": "Liabilities",
+      "header": {
+        "assets": "Assets",
+        "liabilities": " Liability + Equity "
+      },
+      "footer": {
+        "assets": "Total assets",
+        "liabilities": "Total liability + Equity"
+      }
+    }
+  },
+  "profit_and_loss": {
+    "total": {
+      "expenses": "Total expense",
+      "incomes": "Total income"
+    },
+    "titles": {
+      "expenses": "Expenses",
+      "incomes": "Income"
+    },
+    "footer": {
+      "result_after_tax": "Net profit(loss)",
+      "result_before_tax": "profit(loss) before tax",
+      "tax_total": "Tax"
+    }
+  },
+  "trial-balance": {
+    "filter": {
+      "button": "Create report",
+      "placeholders": {
+        "accordingBy": "Sorted by",
+        "account": "Subsidiary account",
+        "group": "Account group",
+        "general-account": "General account",
+        "extra-account": "Detail account",
+        "from-date": "Start date",
+        "to-date": "End date",
+        "showAllAccountsBalance": "Show zero turnover accounts"
+      }
+    },
+    "footer": {
+      "totalLabel": "Total",
+      "totalCredit": "Total amount of credit",
+      "totalDebit": "Total amount of debit",
+      "totalCreditRemind": "Balance of total credit",
+      "totalDebitRemind": "Balance of total debit",
+      "openingDebit": "Opening debit total",
+      "openingCredit": "Opening credit total"
+    },
+    "table": {
+      "header": {
+        "account-code": "Account code",
+        "account-name": "Account title",
+        "debit": "debit amount",
+        "credit": "credit amount",
+        "debit-remind": "Debit balance",
+        "credit-remind": "Credit balance",
+        "opening-debit": "Opening debit",
+        "opening-credit": "Opening credit",
+        "router": {
+          "next": "Next",
+          "select": "Select",
+          "group": "Group",
+          "parent": "General account",
+          "general": "Subsidiary account",
+          "extra": "detailed account",
+          "turnover": "Detail"
+        }
+      }
+    }
+  },
+  "filterDrawer": {
+    "filterButton": "Filter"
+  },
+  "journal-templates": {
+    "create-title": "Create journal template",
+    "edit-title": "Edit journal template",
+    "helper": "Save a debit/credit pattern and later create journals by filling in the template parameters.",
+    "list": {
+      "id": "ID",
+      "name": "Name",
+      "title": "Title",
+      "memo": "Memo",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "create-journal": "Create journal"
+    },
+    "delete": {
+      "title": "Delete template",
+      "message": "You are about to delete template '%name%'. Are you sure?"
+    },
+    "fields": {
+      "name": "Template name",
+      "title": "Title",
+      "memo": "Default memo",
+      "is_active": "Active"
+    },
+    "validations": {
+      "name": "Enter the template name",
+      "title": "Enter the template title",
+      "keys": "At least one account row is required"
+    },
+    "params": {
+      "title": "Parameters",
+      "helper": "Parameter names must match amount keys, formulas, or extra-account keys in the rows, e.g. amount or customer.",
+      "add": "Add parameter",
+      "name": "Parameter name",
+      "required": "Required"
+    },
+    "keys": {
+      "title": "Journal rows",
+      "helper": "Use a parameter name in Amount key, or a formula such as amount * (percent/100).",
+      "add": "Add row",
+      "account": "Account",
+      "effect": "Effect",
+      "debit": "Debit",
+      "credit": "Credit",
+      "amount_key": "Amount key",
+      "formula": "Formula",
+      "extra_account_key": "Extra account key",
+      "meta_key": "Meta key"
+    },
+    "actions": {
+      "save": "Save",
+      "cancel": "Cancel"
+    }
+  },
+  "journal-from-template": {
+    "title": "Create journal from template",
+    "helper": "Select a template, fill in the parameters, and the journal will be created.",
+    "fields": {
+      "template": "Template",
+      "datetime": "Date",
+      "memo": "Memo"
+    },
+    "validations": {
+      "template": "Select a template",
+      "required": "Enter a value for '%name%'"
+    },
+    "actions": {
+      "save": "Create journal",
+      "cancel": "Cancel"
+    }
+  },
+  "fiscal-close": {
+    "title": "Close fiscal year",
+    "helper": "Close temporary accounts, permanent accounts, or the whole fiscal year. This creates automatic journals.",
+    "success": "Closing completed successfully",
+    "confirm": "This creates closing journals and is not easy to undo. Continue?",
+    "validations": {
+      "book": "No fiscal book is selected"
+    },
+    "fields": {
+      "datetime": "Closing date",
+      "tax_amount": "Tax amount",
+      "use_default_tax": "Use default tax percent",
+      "close_balance_sheet": "Also close balance sheet accounts",
+      "create_new_book": "Create next-year book",
+      "new_book_name": "New book name",
+      "start_date": "New book start",
+      "end_date": "New book end"
+    },
+    "actions": {
+      "temps": "Close temporary accounts",
+      "permanents": "Close permanent accounts",
+      "all": "Close fiscal year",
+      "cancel": "Cancel",
+      "ok": "Confirm"
+    }
+  },
+  "summary-journal": {
+    "filter": "Run report",
+    "validations": {
+      "dates": "Enter from and to dates"
+    },
+    "columns": {
+      "code": "Account code",
+      "name": "Account name",
+      "debit": "Debit",
+      "credit": "Credit"
+    }
+  },
+  "extra-account-summary": {
+    "filter": "Run report",
+    "validations": {
+      "extra": "Select an extra account"
+    },
+    "fields": {
+      "extra": "Extra account"
+    },
+    "columns": {
+      "code": "Account code",
+      "name": "Account name",
+      "debit": "Debit",
+      "credit": "Credit",
+      "balance": "Balance"
+    }
+  },
+  "business-settings": {
+    "saved": "Settings saved",
+    "validations": {
+      "id": "Business settings were not found"
+    },
+    "actions": {
+      "save-business": "Save business details",
+      "save-accounts": "Save default accounts"
+    },
+    "business": {
+      "title": "Business details",
+      "business_title": "Business title",
+      "economic_code": "Economic code",
+      "national_id": "National ID",
+      "reg_number": "Registration number",
+      "province": "Province",
+      "city": "City",
+      "county": "County",
+      "address": "Address",
+      "phone_number": "Phone",
+      "postal_code": "Postal code",
+      "business_currency": "Currency"
+    },
+    "accounts": {
+      "title": "Default accounts",
+      "receivable": "Receivable account",
+      "payable": "Payable account",
+      "tax": "Tax account",
+      "people": "People account",
+      "cash": "Cash account",
+      "bank": "Bank account",
+      "receivable_docs": "Receivable documents",
+      "payable_docs": "Payable documents",
+      "passing_docs": "Documents in collection",
+      "return_cheque": "Returned cheque",
+      "earning_summary": "Income summary",
+      "retained_earning": "Retained earnings",
+      "operational_tax": "Operational tax",
+      "ending": "Closing account",
+      "opening": "Opening account",
+      "tax_percent": "Operational tax percent"
+    }
+  },
+  "excel-import": {
+    "products": {
+      "label": "Import Excel",
+      "helper": "Columns: title, externalCode, isService, ignoreTax, unit, ratio"
+    },
+    "extra-accounts": {
+      "label": "Import Excel",
+      "helper": "Columns: name, externalCode — for the selected extra account type"
+    }
+  },
+  "inventory": {
+    "generate-journals": {
+      "label": "Generate inventory journals",
+      "title": "Generate inventory journals",
+      "confirm": "Create accounting journals for this fiscal period's inventory sheets?",
+      "ok": "Generate",
+      "cancel": "Cancel",
+      "success": "Inventory journals were generated"
+    }
+  },
+  "extra-account-types": {
+    "create-title": "Create extra account type",
+    "edit-title": "Edit extra account type",
+    "validations": {
+      "required": "Name, key and code are required"
+    },
+    "fields": {
+      "name": "Name",
+      "key": "Key",
+      "code": "Code",
+      "code-helper": "Code must be 2 digits"
+    },
+    "meta": {
+      "heading": "Extra fields",
+      "add": "Add field",
+      "key": "Key",
+      "title": "Title",
+      "placeholder": "Placeholder",
+      "input_type": "Input type",
+      "required": "Required"
+    },
+    "list": {
+      "id": "ID",
+      "code": "Code",
+      "key": "Key",
+      "name": "Name",
+      "created": "Created",
+      "operations": "Actions"
+    },
+    "delete": {
+      "title": "Delete extra account type",
+      "message": "Are you sure you want to delete extra account type \"%name%\"?"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save",
+      "edit": "Edit",
+      "delete": "Delete"
+    }
+  },
+  "person-groups": {
+    "title": "Person groups",
+    "add": "Add group",
+    "edit": "Edit group",
+    "delete": "Delete group",
+    "delete-confirm": "Delete group “{{name}}”?",
+    "name": "Name",
+    "code": "Code",
+    "parent": "Parent group",
+    "actions": "Actions",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "price-levels": {
+    "title": "Price levels",
+    "name": "Level name",
+    "sale": "Sale",
+    "purchase": "Purchase",
+    "default-sale": "Default sale",
+    "default-purchase": "Default purchase",
+    "default": "Default",
+    "rounding": "Rounding",
+    "actions": "Actions",
+    "add": "Add level",
+    "edit": "Edit",
+    "delete": "Delete",
+    "delete-confirm": "Delete price level “{{name}}”?",
+    "save": "Save",
+    "cancel": "Cancel",
+    "product-prices": "Product prices by level",
+    "product-id": "Product ID",
+    "load": "Load prices",
+    "save-prices": "Save prices",
+    "price": "Unit price",
+    "big-unit-price": "Large unit price",
+    "min-price": "Minimum price",
+    "max-price": "Maximum price"
+  },
+  "cheque-books": {
+    "title": "Cheque books",
+    "add": "Create cheque book",
+    "bank_extra_account_id": "Bank account ID",
+    "series": "Series",
+    "start_number": "Start number",
+    "end_number": "End number",
+    "range": "Number range",
+    "status": "Status",
+    "actions": "Actions",
+    "leaves": "Leaves",
+    "number": "Leaf number",
+    "cheque_id": "Cheque ID",
+    "issue": "Assign to cheque",
+    "void": "Void leaf"
+  },
+  "opening-period": {
+    "title": "Opening setup",
+    "book": "Book",
+    "state": "Period state",
+    "states": { "opening": "Opening", "running": "Running" },
+    "line-count": "Opening lines",
+    "debit": "Total debit",
+    "credit": "Total credit",
+    "date": "Opening date",
+    "edit-journal": "Edit opening journal",
+    "finalize": "Finalize and start operations",
+    "completed": "Opening is finalized and the book is running.",
+    "no-book": "Select a fiscal book first.",
+    "loading": "Loading opening summary…",
+    "refresh": "Refresh"
+  },
+  "person-details": {
+    "title": "Person roles and contact details",
+    "roles": "Person roles",
+    "role-options": { "customer": "Customer", "supplier": "Supplier", "intermediary": "Intermediary", "employee": "Employee" },
+    "addresses": "Addresses",
+    "add-address": "Add address",
+    "bank-accounts": "Bank accounts",
+    "add-bank": "Add bank account",
+    "remove": "Remove",
+    "save": "Save details",
+    "cancel": "Cancel",
+    "fields": {
+      "kind": "Address type", "title": "Title", "province": "Province", "city": "City", "county": "County", "address": "Address", "postal_code": "Postal code", "phone_number": "Phone",
+      "bank_name": "Bank name", "branch": "Branch", "account_type": "Account type", "account_number": "Account number", "sheba": "IBAN", "card_number": "Card number", "pos_terminal": "POS terminal ID"
+    }
+  },
+  "account-groups": {
+    "create-title": "Create account group",
+    "edit-title": "Edit account group",
+    "validations": {
+      "required": "Name, code and type are required"
+    },
+    "fields": {
+      "name": "Name",
+      "code": "Code",
+      "type": "Type",
+      "nature": "Nature",
+      "group_type": "Classification"
+    },
+    "types": {
+      "Asset": "Asset",
+      "Liability": "Liability",
+      "Equity": "Equity",
+      "Income": "Income",
+      "Expense": "Expense",
+      "Other": "Other",
+      "OpenEnd": "Opening/closing"
+    },
+    "natures": {
+      "debit": "Debit",
+      "credit": "Credit",
+      "both": "Both"
+    },
+    "group-types": {
+      "balance": "Balance sheet",
+      "cost-benefit": "Profit and loss",
+      "control": "Control",
+      "none": "None"
+    },
+    "list": {
+      "id": "ID",
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "nature": "Nature"
+    },
+    "delete": {
+      "title": "Delete account group",
+      "message": "Are you sure you want to delete account group \"%name%\"?"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save"
+    }
+  },
+  "permissions": {
+    "title": "Role permissions",
+    "helper": "Set allowed paths and actions for each role. Paths usually start with /v1.",
+    "fields": {
+      "role": "Role",
+      "object": "Path",
+      "action": "Action"
+    },
+    "list-title": "Policies",
+    "add": "Add",
+    "save": "Save permissions",
+    "saved": "Permissions saved"
+  },
+  "roles": {
+    "create-title": "Create role",
+    "edit-title": "Edit role",
+    "validations": {
+      "required": "Title and key are required"
+    },
+    "fields": {
+      "title": "Title",
+      "key": "Key",
+      "key-helper": "The key is unique and cannot be changed after creation"
+    },
+    "list": {
+      "id": "ID",
+      "title": "Title",
+      "key": "Key"
+    },
+    "delete": {
+      "title": "Delete role",
+      "message": "Are you sure you want to delete role \"%name%\"?"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save"
+    }
+  }
+}

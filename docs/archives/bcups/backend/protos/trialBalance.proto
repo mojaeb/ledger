@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+option csharp_namespace = "ReportLedger.trialbalance";
+
+package trialbalanceProto;
+option go_package = "protos/trialbalanceProto";
+
+message TrialBalance{
+  repeated TrialBalanceAccountDTO accounts = 1;
+  string  from_account_code = 2;
+  string  to_account_code = 3;
+  string from_date = 4;
+  string to_date = 5;
+  string report_datetime = 6;
+  double  total_debit = 7;
+  double  total_credit = 8;
+  double  balance = 9;
+  string company_name = 10;
+  string limit_message = 11;
+  string account_group_name = 12;
+  string root_account_name = 13;
+  string definite_account_name = 14;
+  string level = 15;
+  string currency = 16;
+
+  bool is_six_column = 17;
+}
+
+message TrialBalanceAccountDTO {
+  int32   account_code = 1;
+  string  account_name = 2;
+  double   debits = 3;
+  double   credits = 4;
+  double   balance = 5;
+
+  double opening_credit_balance = 6;
+  double opening_debit_balance = 7;
+  double opening_balance = 8;
+}
+
+
+message Response{
+  string file_name = 1;
+  int64 file_size = 2;
+  bytes chunk = 3;
+}
+
+service TrialBalancer{
+  rpc GetTrialBalanceRender(TrialBalance) returns (stream Response) {}
+}

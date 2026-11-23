@@ -1,0 +1,1251 @@
+{
+  "configs": {
+    "app-name": "داریک ابری"
+  },
+  "buttons":{
+    "pdf-icon-buttons": "گزارش pdf"
+  },
+  "alarms": {
+    "dashboard": {
+      "empty-expense": "هیچ سند هزینه ای ثبت نشده",
+      "empty-income": "هیچ سند درآمدی ثبت نشده"
+    },
+    "prompt": "آیا میخواهید از این عملیات خارج شوید؟",
+    "delete": {
+      "success": "عملیات حذف با موفقیت انجام شد",
+      "failed": "عملیات حذف موفق آمیز نبود"
+    },
+    "createAccount": {
+      "success": "عملیات ایجاد با موفقیت انجام شد",
+      "failed": "عملیات ایجاد موفق آمیز نبود",
+      "edit": "عملیات ویرایش با موفقیت ثبت شد",
+      "empty": "فیلد ها را پرکنید"
+    },
+    "bookSelected": "سال مالی 'name' انتخاب شد",
+    "set_date_book": "لطفا تاریخ هارا وارد نمایید",
+    "set_name_book": "لطفا نام را وارد نمایید",
+    "toasts": {
+      "error_internet_connection": "در حال حاظر ارتباط با سرور مقدور نیست"
+    },
+    "checkYourInputs": "لطفا مقادیر مهم را وارد نمایید"
+  },
+  "dashboard": {
+    "pieChart-table": {
+      "incomes" : "جمع درآمد",
+      "expenses": "جمع هزینه",
+      "total": "مجموع",
+      "other": "مجموع سایر ",
+      "account-name": "نام حساب",
+      "account-code": "کد حساب",
+      "balance": "مانده"
+    },
+    "receivableAndPayments": {
+      "receiveIn": "دریافتنی ها",
+      "paymentTo": "پرداختنی ها",
+      "nextDays": "روز آینده",
+      "continueDays": "روز به بعد",
+      "title": "حساب های دریافتنی و پرداختنی"
+    }
+  },
+  "navigation": {
+    "books": "دفتر مالی",
+    "panel": "داشبورد",
+    "businesses": "کسب و کار ها",
+    "logout": "خروج"
+  },
+  "book": {
+    "primary": "ایجاد دفترمالی",
+    "secondary": "نام دفترمالی جدید را وارد نمایید",
+    "placeholder": "نام دفترمالی",
+    "save": "ذخیره",
+    "clear": "پاکسازی",
+    "create": "ایجاد",
+    "books": "دفاتر مالی",
+    "selection": "انتخاب دفتر مالی"
+  },
+  "modal": {
+    "primary": "تنظیمات",
+    "secondary": "شما میتوانید تغییرات خود را تنظیم کنید ",
+    "lang": "زبان ورودی",
+    "dark": "حالت تاریک",
+    "zone": "منطقه زمانی",
+    "date": "نوع تاریخ"
+  },
+  "drawer": {
+    "expression" : {
+      "new": "جدید"
+    },
+    "adminpanel": "داشبورد",
+    "business": "کسب و کار",
+    "chart-of-accounts": "سر فصل حساب ها",
+    "settings": "تنظیمات",
+    "extra-accounts": "حساب های تفصیلی ",
+    "extra-account-types": "انواع تفصیلی",
+    "account-groups": "گروه‌های حساب",
+    "person-groups": "گروه‌های اشخاص",
+    "price-levels": "سطوح قیمت",
+    "opening-period": "راه‌اندازی اول دوره",
+    "accounts": "حساب ها ",
+    "accounting": "حسابداری",
+    "reports": "گزارش ها",
+    "general-journal": "دفتر روزنامه",
+    "journals": "لیست اسناد",
+    "turnover": "گردش حساب",
+    "journals-create": "ثبت سند جدید",
+    "journal-templates": "قالب اسناد",
+    "journal-from-template": "ثبت سند از قالب",
+    "fiscal-close": "بستن سال مالی",
+    "balance-sheet": "ترازنامه",
+    "sale-and-purchase-ledger": "دفتر خرید و فروش",
+    "profit-and-loss": "سود و زیان",
+    "account-browsing": "مرور حساب",
+    "trial-balance": "مرور حساب",
+    "six-column-trial-balance": "تراز آزمایشی ۶ ستونی",
+    "summary-journal": "خلاصه اسناد",
+    "extra-account-summary": "خلاصه حساب تفصیلی",
+    "edit-journal": "ویرایش سند",
+    "detail-account": "سند حسابداری",
+    "journalOperations": {
+      "drawer": "ابتدا و انتهای دوره",
+      "opening": "سند افتتاحیه",
+      "closing": "سند اختتامیه"
+    },
+    "products": {
+      "drawer": "کالا و خدمات",
+      "list": "لیست کالا و خدمات",
+      "create": "تعریف کالا و خدمات",
+      "categories": "دسته بندی کالا",
+      "tax": "مالیات و عوارض",
+      "warehouse": "انبار",
+      "units": "واحد کالا"
+    },
+    "receive-and-pay": {
+      "drawer": "دریافت و پرداخت",
+      "create-receive": "ثبت دریافت",
+      "create-pay": "ثبت پرداخت",
+      "list-of-receive": "لیست دریافت ها",
+      "list-of-pay": "لیست پرداخت ها",
+      "receive-cheque-list": "چک های دریافتی",
+      "pay-cheque-list": "چک های پرداختی",
+      "transfer-money-list": "لیست انتقال وجه",
+      "cheque-books": "دسته‌چک‌ها",
+      "create-transfer-money": "ثبت انتقال وجه"
+    },
+    "access": {
+      "drawer": "دسترسی ها",
+      "users": "کاربران",
+      "roles": "نقش ها",
+      "permissions": "مجوز ها"
+    },
+    "warehouse": {
+      "drawer": "انبار",
+      "list": "لیست انبار ها",
+      "inventory": "ثبت برگه انبار",
+      "inventories": "برگه های انبار",
+      "records": "کاردکس کالا",
+      "accumulative": "موجودی تجمیعی انبار"
+    },
+    "invoice": {
+      "sales": {
+        "drawer": "فروش",
+        "create": "ثبت فاکتور فروش",
+        "list": "لیست فاکتورهای فروش",
+        "create-return": "ثبت برگشت از فروش",
+        "returns-list": "فاکتورهای برگشت از فروش",
+        "create-pre-sale": "ثبت پیش فاکتور",
+        "pre-sales-list": "لیست پیش فاکتورها"
+      },
+      "purchase": {
+        "drawer": "خرید",
+        "create": "ثبت فاکتور خرید",
+        "list": "لیست فاکتورهای خرید",
+        "create-return": "ثبت برگشت از خرید",
+        "returns-list": "فاکتورهای برگشت از خرید"
+      }
+    }
+  },
+  "breadcrumb": {
+    "level_0": "گروه های حساب",
+    "level_1": "حساب های کل",
+    "level_2": "حساب های معین",
+    "level_3": "حساب های تفصیلی",
+    "next": "بعدی"
+  },
+  "helpSections": {
+    "create-journal": {
+      "title": "اینجا میتوانید سطر های های سند  را اضافه کنید",
+      "subtitle": "برای اضافه کردن کلیک کنید",
+      "button": "اضافه کردن",
+      "loading": "در حال دریافت سند"
+    }
+  },
+  "chartofAccount": {
+    "creatAccount": "ایجاد حساب",
+    "newAccount": "حساب جدید",
+    "dropDownMenu": {
+      "delete": "حذف",
+      "edit": "ویرایش",
+      "editRelatedExtraAccount": "ارتباط با تفصیلی شناور",
+      "journals": "لیست اسناد",
+      "turnover": "گردش حساب"
+    }
+  },
+  "createAccountModal": {
+    "parentName": "نام حساب کل",
+    "searchableTextField": "جستجو در حساب ها",
+    "headerRelatedDetailLabel": "تفصیلی های مرتبط",
+    "selectAll": "انتخاب همه",
+    "title": {
+      "createAccount": "ایجاد حساب",
+      "editAccount": "ویرایش حساب",
+      "relatedExtra": "انواع تفصیلی های مرتبط"
+    },
+    "type": {
+      "label": "نوع حساب",
+      "placeholder": "حساب خود را وارد کنید"
+    },
+    "name": {
+      "label": "نام حساب",
+      "placeholder": "نام را وارد کنید"
+    },
+    "id": {
+      "label": "شناسه حساب",
+      "placeholder": "شناسه را وارد کنید"
+    },
+    "description": {
+      "label": "شرح",
+      "placeholder": "شرح را وارد کنید"
+    },
+    "controls": {
+      "create": "ایجاد",
+      "cancel": "لغو",
+      "edit": "ویرایش",
+      "save": "ذخیره"
+    }
+  },
+  "deletedialog": {
+    "title": "حذف حساب",
+    "description": "شما قصد حذف حساب ' {%name} ' را دارید، آیا مطمئن هستید؟",
+    "buttons": {
+      "agree": "موافقم",
+      "cancel": "لغو"
+    }
+  },
+  "extraAccount": {
+    "title": "انواع تفصیلی های مرتبط",
+    "menus": {
+      "delete": "حذف",
+      "edit": "ویرایش",
+      "turnover": "گردش حساب"
+    },
+    "group": {
+      "bank": "بانک",
+      "person": "شخص",
+      "expense": "هزینه",
+      "other": "دیگر"
+    }
+  },
+  "generalJournal": {
+    "title": "دفتر روزنامه"
+  },
+  "businesses": {
+    "title": "ورود به کسب و کار"
+  },
+  "excel": "اکسل",
+  "debit": "بدهکار",
+  "credit": "بستانکار",
+  "total": "جمع کل",
+  "page_total": "جمع صفحه",
+  "prev_ref": "نقل از قبل",
+  "transaction_date": "تاریخ",
+  "account": "حساب",
+  "general_account": "حساب کل",
+  "account_code": "کد حساب",
+  "description": "شرح",
+  "journalId": "شماره مطلق",
+  "journalSeq": "شماره سریال",
+  "created_at": "تاریخ ثبت",
+  "operations": "عملیات",
+  "journal_date": "تاریخ سند",
+  "status": "وضعیت",
+  "journals": {
+    "title": "لیست اسناد",
+    "create": "ثبت سند جدید",
+    "description": "شرح سند"
+  },
+  "journalsList": {
+    "edit": "ویرایش",
+    "delete": "حذف",
+    "detail": "جزییات"
+  },
+  "detail-accounts": {
+    "journal-list": "تعداد سند",
+    "see-journal-list": "لیست اسناد",
+    "total-debit": "جمع گردش بدهکار",
+    "total-credit": "جمع گردش بستانکار",
+    "reminder": "مانده",
+    "see-turnover": "گردش حساب",
+    "related-extra-account": "ارتباط با تفصیلی شناور",
+    "edit-related-extra-account": "ویرایش"
+  },
+  "extra-accounts": {
+    "person": {
+      "credit-limit": "سقف اعتبار",
+      "commission-percent": "درصد پورسانت"
+    },
+    "create": "ایجاد",
+    "filter": "فیلتر",
+    "placeholders": {
+      "code": "کد تفصیلی",
+      "name": "نام تفصیلی"
+    },
+    "modal": {
+      "delete": {
+        "message": "شما قصد حذف حساب شناور {s} را دارید، آیا مطمئن هستید؟",
+        "title": "حذف تفصیلی",
+        "buttons": {
+          "yes": "بله",
+          "no": "خیر"
+        }
+      },
+      "warnings": {
+        "name": "لطفا نام را وارد نمایید",
+        "type": "لطفا نوع تفصیلی شناور را انتخاب کنید",
+        "code": "لطفا کد را وارد نمایید",
+        "meta": "لطفا مقادیر مهم را وارد نمایید"
+      },
+      "create-title": "ایجاد تفصیلی شناور",
+      "edit-title": "ویرایش تفصیلی شناور",
+      "actions": {
+        "create": "ایجاد",
+        "edit": "ویرایش",
+        "cancel": "لغو"
+      },
+      "typePlaceholder": "نوع را انتخاب نمایید",
+      "typeLabel": "نوع تفصیلی",
+      "prefixPlaceholderMetaInputs": "را وارد نمایید",
+      "nameLabel": "نام تفصیلی",
+      "namePlaceholder": "نام را وارد کنید",
+      "codeLabel": "کد تفصیلی",
+      "codePlaceholder": "کد را وارد کنید"
+    }
+  },
+  "create-journal": {
+    "help": {
+      "error": "جمع بدهکار با بستانکار یکی نیست",
+      "success": "این سند بالانس است و میتوانید ثبت کنید"
+    },
+    "extra": "حساب تفصیلی",
+    "row-placeholder": {
+      "account": "برای جستجو تایپ کنید",
+      "description": "شرح ",
+      "prefix": "ریال"
+    },
+    "delete-dialog": {
+      "description": "آیا از حذف این سطر اطمینان دارید؟",
+      "title": "حذف سطر",
+      "actions": {
+        "close": "خیر",
+        "click": "بله"
+      }
+    }
+  },
+  "date": "تاریخ",
+  "ok": "تایید",
+  "cancel": "لغو",
+  "clear": "پاکسازی",
+  "save": "ذخیره",
+  "account_choose": "انتخاب حساب...",
+  "no_option": "انتخابی وجود ندارد",
+  "memo": "شرح",
+  "total_debit": "جمع بدهکار",
+  "total_credit": "جمع بستانکار",
+  "search": "جستجو",
+  "from_date": "از تاریخ",
+  "to_date": "تا تاریخ",
+  "journal_types": {
+    "normal": "عادی",
+    "opening": "افتتاحیه",
+    "closing": "اختتامیه"
+  },
+  "journal_details": {
+    "seq": "شماره سریال",
+    "id": "شماره مطلق",
+    "account_code": "کد حساب",
+    "description": "شرح سند",
+    "datetime": "تاریخ سند",
+    "created_at": "تاریخ ایجاد سند",
+    "status": "وضعیت",
+    "account": "حساب",
+    "amount": "مبلغ جز",
+    "debit": "بدهکار",
+    "updated_at": "تاریخ آخرین بروزرسانی",
+    "credit": "بستانکار",
+    "editButton": "ویرایش سند",
+    "total_case": "جمع مبالغ جز",
+    "total_debit": "جمع بدهکار",
+    "total_credit": "جمع بستانکار"
+  },
+  "turnover": {
+    "alarms": {
+      "errors": {
+        "account-empty": "لطفا حساب خود را انتخاب نمایید"
+      }
+    },
+    "placeholder": {
+      "account": "برای جستجو تایپ کنید",
+      "fromCode": "",
+      "toCode": "",
+      "helpers": {
+        "account-group": "حساب کل",
+        "account": "حساب معین",
+        "from-date": "از تاریخ",
+        "to-date": "تا تاریخ",
+        "from-code": "از شماره",
+        "to-code": "تا شماره",
+        "extra-account": "حساب تفصیلی",
+        "related-extra-account-type": "حساب تفصیلی مرتبط با ",
+        "memo": "شرح"
+      }
+    },
+    "filter_buttons": {
+      "ok": "تهیه گزارش",
+      "more": "بیشتر",
+      "less": "کمتر"
+    },
+    "before": {
+      "caption": "نقل از قبل",
+      "debit": "بدهکار",
+      "credit": "بستانکار"
+    },
+    "table": {
+      "date": "تاریخ",
+      "code": "شماره",
+      "descriptions": "شرح",
+      "debit": "بدهکار",
+      "credit": "بستانکار",
+      "remain": "مانده",
+      "accountNameGeneral": "حساب کل",
+      "accountName": "حساب معین",
+      "extraAccountName": "حساب تفصیلی",
+      "footer": {
+        "total": "مانده کل و پایانی",
+        "totalCount": "جمع کل (بدون محدوده)",
+        "debit": "جمع بدهکار",
+        "credit": "جمع بستانکار",
+        "remind": "مانده"
+      }
+    }
+  },
+  "receive-and-pay": {
+    "description-placeholder": "شرح را وارد کنید",
+    "cheque-has_transaction-helper": "این چک در وضعیت %status% می باشد و امکان ویرایش آن وجود ندارد",
+    "validation-errors": {
+      "remainder": "جمع مبالغ بدهکار و بستانکار برابر نیست",
+      "descriptionEmpty": "شرح خالی است",
+      "personAmountEmpty": "مبلغ مقابل شخص را پر کنید",
+      "personIsEmpty": "فیلد شخص خالی است",
+      "requiredFieldsIsEmpty": "کادر های ستاره دار را وارد نمایید"
+    },
+    "person-detail": {
+      "title": "اطلاعات شخص",
+      "placeholders": {
+        "extra": "حساب تفصیلی",
+        "amount": "مبلغ"
+      }
+    },
+    "loading-helper": {
+      "label": "در حال دریافت اطلاعات"
+    },
+    "articles": {
+      "articleTitle": {
+        "bank": "بانک",
+        "cash": "صندوق",
+        "salary": "تنخواه گردان",
+        "cheque": "چک"
+      },
+      "placeholders": {
+        "bankExtra": "بانک",
+        "amount": "مبلغ",
+        "reference": "شماره ارجاع",
+        "wage": "کارمزد",
+        "cashExtra": "صندوق",
+        "salaryExtra": "تنخواه گردان",
+        "chequeExtra": "پرداخت\u200Cکننده",
+        "bankBranch": "شعبه بانک",
+        "number": "شماره",
+        "bankName": "نام بانک",
+        "datetime": "تاریخ",
+        "bank": "بانک",
+        "person": "شخص"
+      }
+    },
+    "footer": {
+      "save": "ذخیره",
+      "total": "مجموع",
+      "reminder": "باقی مانده"
+    },
+    "edit-mode-header": {
+      "created_at": "تاریخ ایجاد",
+      "updated_at": "تاریخ بروزرسانی",
+      "id": "شناسه",
+      "journal_id": "شناسه سند"
+    }
+  },
+  "receive-and-pay-list": {
+    "result-button": "تهیه گزارش",
+    "filter-button": "فیلتر",
+    "table": {
+      "menuItems": {
+        "delete": "حذف",
+        "edit": "ویرایش"
+      }
+    },
+    "delete-dialog": {
+      "pay-title": "حذف پرداخت",
+      "receive-title": "حذف دریافت",
+      "pay-description": "این سند پرداخت شامل مواردی است آیا از حذف این پرداخت مطمئنید؟",
+      "receive-description": "این سند دریافت شامل مواردی است آیا از حذف این دریافت مطمئنید؟",
+      "yes": "بله",
+      "no": "خیر"
+    },
+    "receipts-modal": {
+      "id": "شناسه چک",
+      "bank_name": "نام بانک",
+      "cheque_number": "شماره چک",
+      "person_name": "نام شخص"
+    }
+  },
+  "chequeList": {
+    "modals": {
+      "validations": {
+        "extraIsNull": "حساب را انتخاب نمایید",
+        "datetimeIsNull": "تاریخ را وارد نمایید"
+      },
+      "general": {
+        "cancel": "لغو",
+        "save": "ذخیره",
+        "type": "نوع    ",
+        "extraAccount": "حساب   ",
+        "datetime":  "تاریخ  "
+      },
+      "changeToPass": {
+        "bank": "بانک",
+        "cash": "صندوق",
+        "salary": "تنخواه گردان",
+        "title": "پاس کردن چک دریافتنی"
+      },
+      "changeToTransferredBank": {
+        "title": "واگذاری چک به بانک"
+      },
+      "changeToReturned": {
+        "title": "عودت چک"
+      },
+      "transactionList": {
+        "cheque_id": "شناسه چک",
+        "bank_name": "نام بانک",
+        "cheque_number": "شماره چک",
+        "person": "نام شخص",
+        "datetime": "تاریخ",
+        "journal_id": "شماره سند",
+        "status": "وضعیت",
+        "description": "شرح"
+      },
+      "changeToReceive": {
+        "title": "برگشت به حالت عادی",
+        "content": "تمامی اسناد و تراکنش های چک حذف خواهد شد. آیا مطمئن هستید؟"
+      }
+    },
+    "header": {
+      "filter": "تهیه گزارش",
+      "filterDrawerButton": "فیلتر"
+    },
+    "table": {
+      "header": {
+        "id": "شناسه",
+        "cheque_number": "شماره چک",
+        "created_at": "تاریخ",
+        "amount": "مبلغ",
+        "cheque_status": "وضعیت",
+        "person": "شخص",
+        "bank_name": "نام بانک",
+        "operator": "عملیات"
+      },
+      "statuses": {
+        "transferredToBank": "درجریان وصول",
+        "spent": "خرج شده",
+        "returned":  "عودت شده",
+        "received": "عادی",
+        "passed":"وصول شده",
+        "undefined": "پیدا نشد",
+        "ChequeTransferredToBank": "درجریان وصول",
+        "ChequeSpent": "خرج شده",
+        "ChequeReturned":  "عودت شده",
+        "ChequeReceived": "عادی",
+        "ChequePassed":"وصول شده"
+      },
+      "menu": {
+        "passCheque": "پاس کردن چک",
+        "transferToBank": "واگذاری چک به بانک",
+        "returnCheque": "عودت چک دریافتنی",
+        "transactionReceipts": "مشاهده ی تراکنش ها",
+        "returnToReceive": "تغییر وضعیت به عادی"
+      }
+    }
+  },
+  "transfer-money": {
+    "list": {
+
+    }
+  },
+  "journal_list": {
+    "from_date": "از تاریخ",
+    "to_date": "تا تاریخ",
+    "from_number": "از شماره",
+    "to_number": "تا شماره",
+    "filter": "تهیه گزارش",
+    "select_account": "انتخاب حساب معین",
+    "input": "وارد کنید",
+    "number": "شماره",
+    "account": "برای جستجو تایپ کنید",
+    "description": "شرح سند",
+    "opening_helper": "این سند از نوع سند افتتاحیه است",
+    "closing_helper": "",
+    "tablePagination": {
+      "totalAndPage": "fromJournal تا toJournal از کل totalJournal",
+      "perPage": ""
+    },
+    "delete_dialog": {
+      "title": "حذف سند",
+      "body": "شما قصد حذف سند ' {%name} ' را دارید، آیا مطمئن هستید؟"
+    }
+  },
+  "balance-sheet": {
+    "filter": {
+      "button": "تهیه گزارش",
+      "selectAccountHelper": "نمایش بر اساس نوع حساب",
+      "selectBox": {
+        "parentAccount": "حساب کل",
+        "account": "حساب معین"
+      }
+    },
+    "sheet": {
+      "currency": "مبلغ ( ریال )",
+      "total": "جمع",
+      "liability": "بدهی ها",
+      "header": {
+        "assets": "دارایی ها",
+        "liabilities": "بدهی ها + سرمایه ها"
+      },
+      "footer": {
+        "assets": "جمع دارایی",
+        "liabilities": "جمع بدهی + سرمایه"
+      }
+    }
+  },
+  "profit_and_loss": {
+    "total": {
+      "expenses": "جمع هزینه ها ",
+      "incomes": "جمع درآمد ها "
+    },
+    "titles": {
+      "expenses": "هزینه ها",
+      "incomes": "درآمد ها"
+    },
+    "footer": {
+      "result_after_tax": "سود (زیان) خالص",
+      "result_before_tax": "سود (زیان) قبل از کسر مالیات",
+      "tax_total": "مالیات"
+    }
+  },
+  "trial-balance": {
+    "filter": {
+      "button": "تهیه گزارش",
+      "placeholders": {
+        "accordingBy": "براساس",
+        "account": "حساب معین",
+        "group": "گروه حساب",
+        "general-account": "حساب کل",
+        "extra-account": "حساب تفصیلی",
+        "from-date": "از تاریخ",
+        "to-date": "تا تاریخ",
+        "showAllAccountsBalance": "نمایش حساب های با گردش صفر"
+      }
+    },
+    "footer": {
+      "totalLabel": "مجموع",
+      "totalCredit": "جمع بستانکار",
+      "totalDebit": "جمع بدهکار",
+      "totalCreditRemind": "جمع مانده بستانکار",
+      "totalDebitRemind": "جمع مانده بدهکار",
+      "openingDebit": "جمع افتتاحیه بدهکار",
+      "openingCredit": "جمع افتتاحیه بستانکار"
+    },
+    "table": {
+      "header": {
+        "account-code": "کد حساب",
+        "account-name": "نام حساب",
+        "debit": "مبلغ بدهکار",
+        "credit": "مبلغ بستانکار",
+        "debit-remind": "مانده بدهکار",
+        "credit-remind": "مانده بستانکار",
+        "opening-debit": "افتتاحیه بدهکار",
+        "opening-credit": "افتتاحیه بستانکار",
+        "router": {
+          "next": "بعدی",
+          "select": " را انتخاب کنید",
+          "group": "گروه",
+          "parent": "حساب کل",
+          "general": "حساب معین",
+          "extra": "حساب تفصیلی",
+          "turnover": "جزییات"
+        }
+      }
+    }
+  },
+  "filterDrawer": {
+    "filterButton": "فیلتر"
+  },
+  "journal-templates": {
+    "create-title": "تعریف قالب سند",
+    "edit-title": "ویرایش قالب سند",
+    "helper": "با قالب سند می‌توانید الگوی ردیف‌های بدهکار و بستانکار را ذخیره کنید و بعداً با پر کردن پارامترها سند بسازید.",
+    "list": {
+      "id": "شناسه",
+      "name": "نام انگلیسی",
+      "title": "عنوان",
+      "memo": "شرح",
+      "status": "وضعیت",
+      "active": "فعال",
+      "inactive": "غیرفعال",
+      "create-journal": "ثبت سند"
+    },
+    "delete": {
+      "title": "حذف قالب",
+      "message": "شما قصد حذف قالب «%name%» را دارید، آیا مطمئن هستید؟"
+    },
+    "fields": {
+      "name": "نام انگلیسی قالب",
+      "title": "عنوان",
+      "memo": "شرح پیش‌فرض",
+      "is_active": "فعال"
+    },
+    "validations": {
+      "name": "نام انگلیسی قالب را وارد کنید",
+      "title": "عنوان قالب را وارد کنید",
+      "keys": "حداقل یک ردیف حساب برای قالب لازم است"
+    },
+    "params": {
+      "title": "پارامترها",
+      "helper": "نام پارامترها باید با کلید مبلغ، فرمول یا تفصیلی در ردیف‌ها یکی باشد. مثلا amount یا customer.",
+      "add": "افزودن پارامتر",
+      "name": "نام پارامتر",
+      "required": "اجباری"
+    },
+    "keys": {
+      "title": "ردیف‌های سند",
+      "helper": "برای مبلغ یا از نام پارامتر در «کلید مبلغ» استفاده کنید یا فرمولی مثل amount * (percent/100).",
+      "add": "افزودن ردیف",
+      "account": "حساب معین",
+      "effect": "ماهیت",
+      "debit": "بدهکار",
+      "credit": "بستانکار",
+      "amount_key": "کلید مبلغ",
+      "formula": "فرمول",
+      "extra_account_key": "کلید تفصیلی",
+      "meta_key": "کلید متا"
+    },
+    "actions": {
+      "save": "ذخیره",
+      "cancel": "لغو"
+    }
+  },
+  "journal-from-template": {
+    "title": "ثبت سند از قالب",
+    "helper": "قالب را انتخاب کنید، پارامترها را پر کنید و سند ساخته می‌شود.",
+    "fields": {
+      "template": "قالب",
+      "datetime": "تاریخ",
+      "memo": "شرح سند"
+    },
+    "validations": {
+      "template": "قالب را انتخاب کنید",
+      "required": "مقدار «%name%» را وارد کنید"
+    },
+    "actions": {
+      "save": "ثبت سند",
+      "cancel": "لغو"
+    }
+  },
+  "fiscal-close": {
+    "title": "بستن سال مالی",
+    "helper": "بستن حساب‌های موقت، دائم یا کل سال مالی را از اینجا انجام دهید. این عملیات سندهای خودکار می‌سازد.",
+    "success": "عملیات بستن با موفقیت انجام شد",
+    "confirm": "این عملیات سندهای بستن دوره را می‌سازد و قابل بازگشت آسان نیست. ادامه می‌دهید؟",
+    "validations": {
+      "book": "دفتر مالی انتخاب نشده است"
+    },
+    "fields": {
+      "datetime": "تاریخ بستن",
+      "tax_amount": "مبلغ مالیات",
+      "use_default_tax": "استفاده از درصد مالیات پیش‌فرض",
+      "close_balance_sheet": "بستن حساب‌های ترازنامه‌ای هم انجام شود",
+      "create_new_book": "ایجاد دفتر سال بعد",
+      "new_book_name": "نام دفتر جدید",
+      "start_date": "شروع دفتر جدید",
+      "end_date": "پایان دفتر جدید"
+    },
+    "actions": {
+      "temps": "بستن حساب‌های موقت",
+      "permanents": "بستن حساب‌های دائم",
+      "all": "بستن کل سال مالی",
+      "cancel": "لغو",
+      "ok": "انجام شود"
+    }
+  },
+  "summary-journal": {
+    "filter": "تهیه گزارش",
+    "validations": {
+      "dates": "از تاریخ و تا تاریخ را وارد کنید"
+    },
+    "columns": {
+      "code": "کد حساب",
+      "name": "نام حساب",
+      "debit": "بدهکار",
+      "credit": "بستانکار"
+    }
+  },
+  "extra-account-summary": {
+    "filter": "تهیه گزارش",
+    "validations": {
+      "extra": "حساب تفصیلی را انتخاب کنید"
+    },
+    "fields": {
+      "extra": "حساب تفصیلی"
+    },
+    "columns": {
+      "code": "کد حساب",
+      "name": "نام حساب",
+      "debit": "بدهکار",
+      "credit": "بستانکار",
+      "balance": "مانده"
+    }
+  },
+  "business-settings": {
+    "saved": "تنظیمات ذخیره شد",
+    "validations": {
+      "id": "تنظیمات این کسب‌وکار یافت نشد"
+    },
+    "actions": {
+      "save-business": "ذخیره مشخصات کسب‌وکار",
+      "save-accounts": "ذخیره حساب‌های پیش‌فرض"
+    },
+    "business": {
+      "title": "مشخصات کسب‌وکار",
+      "business_title": "عنوان کسب‌وکار",
+      "economic_code": "کد اقتصادی",
+      "national_id": "شناسه ملی",
+      "reg_number": "شماره ثبت",
+      "province": "استان",
+      "city": "شهر",
+      "county": "شهرستان",
+      "address": "آدرس",
+      "phone_number": "تلفن",
+      "postal_code": "کد پستی",
+      "business_currency": "ارز"
+    },
+    "accounts": {
+      "title": "حساب‌های پیش‌فرض",
+      "receivable": "حساب دریافتنی",
+      "payable": "حساب پرداختنی",
+      "tax": "حساب مالیات",
+      "people": "حساب اشخاص",
+      "cash": "حساب صندوق",
+      "bank": "حساب بانک",
+      "receivable_docs": "اسناد دریافتنی",
+      "payable_docs": "اسناد پرداختنی",
+      "passing_docs": "اسناد در جریان وصول",
+      "return_cheque": "چک برگشتی",
+      "earning_summary": "خلاصه سود و زیان",
+      "retained_earning": "سود انباشته",
+      "operational_tax": "مالیات عملکرد",
+      "ending": "حساب اختتامیه",
+      "opening": "حساب افتتاحیه",
+      "tax_percent": "درصد مالیات عملکرد"
+    }
+  },
+
+
+
+  "product": {
+    "create": {
+      "saveButton": "",
+      "prevButton": "قبلی",
+      "nextButton": "بعدی",
+      "tabs": {
+        "generalProps": "مشخصات عمومی",
+        "attribute": "خصوصیات",
+        "taxAndSale": "مالیات و فروش",
+        "Inventory": "موجودی انبار"
+      },
+      "generalProperties": {
+        "title": "عنوان",
+        "description": "شرح",
+        "code": "کد",
+        "barcode": "بارکد ",
+        "barcode-helper": "(میتوانید با دکمه فاصله اضافه کنید)",
+        "mainUnit": "واحد اصلی",
+        "subUnit": "واحد فرعی",
+        "category": "دسته بندی",
+        "groupId": "شناسه گروه",
+        "conversionFactor": "ضریب تبدیل",
+        "type": {
+          "product": "کالا",
+          "service": "خدمت"
+        },
+        "imagePlaceholder": {
+          "title": "محل الصاق تصویر کالا",
+          "description": "شما میتوانیید تصویر مورد خود را با انداختن و انتخاب وارد کنید"
+        }
+      }
+    },
+    "tax": {
+      "create-and-update-dialog": {
+        "name": "نام",
+        "description": "شرح",
+        "percent": "مالیات",
+        "create-title": "تعریف مالیات جدید",
+        "edit-title": "ویرایش مالیات",
+        "ok": "ایجاد",
+        "edit": "ویرایش",
+        "cancel": "لغو",
+        "validations": {
+          "name": "فیلد نام خالی است",
+          "description": "فیلد شرح خالی است",
+          "percent": "فیلد درصد خالی است"
+        }
+      },
+      "table": {
+        "id": "شناسه",
+        "name": "نام",
+        "percent": "",
+        "datetime": "",
+        "description": "",
+        "operations": ""
+
+      }
+    },
+    "warehouse": {
+      "create-and-update-dialog": {
+        "name": "نام",
+        "description": "شرح",
+        "percent": "مالیات",
+        "create-title": "تعریف انبار جدید",
+        "edit-title": "ویرایش مالیات",
+        "ok": "ایجاد",
+        "edit": "ویرایش",
+        "cancel": "لغو",
+        "validations": {
+          "name": "فیلد نام خالی است",
+          "description": "فیلد شرح خالی است",
+          "percent": "فیلد مالیات خالی است"
+        }
+      },
+      "table": {
+        "id": "شناسه",
+        "name": "نام",
+        "percent": "",
+        "datetime": "",
+        "description": "",
+        "operations": ""
+
+      }
+    },
+    "units": {
+      "create-and-update-dialog": {
+        "name": "نام",
+        "description": "شرح",
+        "percent": "مالیات",
+        "create-title": "تعریف واحد جدید",
+        "edit-title": "ویرایش واحد",
+        "ok": "ایجاد",
+        "edit": "ویرایش",
+        "cancel": "لغو",
+        "validations": {
+          "name": "فیلد نام خالی است",
+          "description": "فیلد شرح خالی است",
+          "percent": "فیلد مالیات خالی است"
+        }
+      },
+      "table": {
+        "id": "شناسه",
+        "name": "نام",
+        "percent": "",
+        "datetime": "",
+        "description": "",
+        "operations": ""
+
+      }
+    },
+    "category": {
+      "create-and-update-dialog": {
+        "name": "نام",
+        "description": "شرح",
+        "percent": "مالیات",
+        "create-title": "تعریف دسته بندی جدید",
+        "edit-title": "ویرایش مالیات",
+        "ok": "ایجاد",
+        "edit": "ویرایش",
+        "cancel": "لغو",
+        "validations": {
+          "name": "فیلد نام خالی است",
+          "description": "فیلد شرح خالی است",
+          "percent": "فیلد مالیات خالی است"
+        }
+      },
+      "table": {
+        "id": "شناسه",
+        "name": "نام",
+        "percent": "",
+        "datetime": "",
+        "description": "",
+        "operations": ""
+
+      }
+    }
+  },
+  "excel-import": {
+    "products": {
+      "label": "ورود از اکسل",
+      "helper": "ستون‌ها: title, externalCode, isService, ignoreTax, unit, ratio"
+    },
+    "extra-accounts": {
+      "label": "ورود از اکسل",
+      "helper": "ستون‌ها: name, externalCode — برای نوع تفصیلی انتخاب‌شده"
+    }
+  },
+  "inventory": {
+    "generate-journals": {
+      "label": "صدور اسناد انبار",
+      "title": "صدور اسناد حسابداری انبار",
+      "confirm": "برای برگه‌های انبار این دوره مالی سند حسابداری صادر شود؟",
+      "ok": "صدور اسناد",
+      "cancel": "انصراف",
+      "success": "اسناد انبار با موفقیت صادر شد"
+    }
+  },
+  "extra-account-types": {
+    "create-title": "تعریف نوع تفصیلی",
+    "edit-title": "ویرایش نوع تفصیلی",
+    "validations": {
+      "required": "نام، کلید و کد الزامی است"
+    },
+    "fields": {
+      "name": "نام",
+      "key": "کلید",
+      "code": "کد",
+      "code-helper": "کد باید ۲ رقم باشد"
+    },
+    "meta": {
+      "heading": "فیلدهای اضافی",
+      "add": "افزودن فیلد",
+      "key": "کلید",
+      "title": "عنوان",
+      "placeholder": "متن راهنما",
+      "input_type": "نوع ورودی",
+      "required": "الزامی"
+    },
+    "list": {
+      "id": "شناسه",
+      "code": "کد",
+      "key": "کلید",
+      "name": "نام",
+      "created": "تاریخ ایجاد",
+      "operations": "عملیات"
+    },
+    "delete": {
+      "title": "حذف نوع تفصیلی",
+      "message": "شما قصد حذف نوع تفصیلی «%name%» را دارید، آیا مطمئن هستید؟"
+    },
+    "actions": {
+      "cancel": "انصراف",
+      "save": "ذخیره",
+      "edit": "ویرایش",
+      "delete": "حذف"
+    }
+  },
+  "person-groups": {
+    "title": "گروه‌های اشخاص",
+    "add": "گروه جدید",
+    "edit": "ویرایش گروه",
+    "delete": "حذف گروه",
+    "delete-confirm": "گروه «{{name}}» حذف شود؟",
+    "name": "نام",
+    "code": "کد",
+    "parent": "گروه والد",
+    "actions": "عملیات",
+    "save": "ذخیره",
+    "cancel": "انصراف"
+  },
+  "price-levels": {
+    "title": "سطوح قیمت",
+    "name": "نام سطح",
+    "sale": "فروش",
+    "purchase": "خرید",
+    "default-sale": "پیش‌فرض فروش",
+    "default-purchase": "پیش‌فرض خرید",
+    "default": "پیش‌فرض",
+    "rounding": "گرد کردن",
+    "actions": "عملیات",
+    "add": "افزودن سطح",
+    "edit": "ویرایش",
+    "delete": "حذف",
+    "delete-confirm": "سطح قیمت «{{name}}» حذف شود؟",
+    "save": "ذخیره",
+    "cancel": "انصراف",
+    "product-prices": "قیمت‌های کالا بر اساس سطح",
+    "product-id": "شناسه کالا",
+    "load": "بارگذاری قیمت‌ها",
+    "save-prices": "ذخیره قیمت‌ها",
+    "price": "قیمت واحد",
+    "big-unit-price": "قیمت واحد بزرگ",
+    "min-price": "حداقل قیمت",
+    "max-price": "حداکثر قیمت"
+  },
+  "cheque-books": {
+    "title": "دسته‌چک‌ها",
+    "add": "تعریف دسته‌چک",
+    "bank_extra_account_id": "شناسه تفصیلی بانک",
+    "series": "سری",
+    "start_number": "شماره شروع",
+    "end_number": "شماره پایان",
+    "range": "بازه شماره",
+    "status": "وضعیت",
+    "actions": "عملیات",
+    "leaves": "برگه‌ها",
+    "number": "شماره برگه",
+    "cheque_id": "شناسه چک",
+    "issue": "اختصاص به چک",
+    "void": "ابطال برگه"
+  },
+  "opening-period": {
+    "title": "راه‌اندازی اول دوره",
+    "book": "دفتر",
+    "state": "وضعیت دوره",
+    "states": { "opening": "اول دوره", "running": "طی دوره" },
+    "line-count": "تعداد ردیف‌های افتتاحیه",
+    "debit": "جمع بدهکار",
+    "credit": "جمع بستانکار",
+    "date": "تاریخ افتتاحیه",
+    "edit-journal": "ویرایش سند افتتاحیه",
+    "finalize": "تأیید و شروع طی دوره",
+    "completed": "اول دوره بسته شده و دفتر در وضعیت طی دوره است.",
+    "no-book": "ابتدا یک دفتر مالی انتخاب کنید.",
+    "loading": "در حال دریافت خلاصه افتتاحیه…",
+    "refresh": "بارگذاری دوباره"
+  },
+  "person-details": {
+    "title": "نقش‌ها و اطلاعات تماس شخص",
+    "roles": "نقش‌های شخص",
+    "role-options": { "customer": "مشتری", "supplier": "تأمین‌کننده", "intermediary": "واسط", "employee": "کارمند" },
+    "addresses": "نشانی‌ها",
+    "add-address": "افزودن نشانی",
+    "bank-accounts": "حساب‌های بانکی",
+    "add-bank": "افزودن حساب بانکی",
+    "remove": "حذف",
+    "save": "ذخیره اطلاعات",
+    "cancel": "انصراف",
+    "fields": {
+      "kind": "نوع نشانی", "title": "عنوان", "province": "استان", "city": "شهر", "county": "شهرستان", "address": "نشانی", "postal_code": "کد پستی", "phone_number": "تلفن",
+      "bank_name": "نام بانک", "branch": "شعبه", "account_type": "نوع حساب", "account_number": "شماره حساب", "sheba": "شبا", "card_number": "شماره کارت", "pos_terminal": "شناسه دستگاه POS"
+    }
+  },
+  "account-groups": {
+    "create-title": "تعریف گروه حساب",
+    "edit-title": "ویرایش گروه حساب",
+    "validations": {
+      "required": "نام، کد و نوع الزامی است"
+    },
+    "fields": {
+      "name": "نام",
+      "code": "کد",
+      "type": "نوع",
+      "nature": "ماهیت",
+      "group_type": "طبقه‌بندی"
+    },
+    "types": {
+      "Asset": "دارایی",
+      "Liability": "بدهی",
+      "Equity": "حقوق صاحبان سهام",
+      "Income": "درآمد",
+      "Expense": "هزینه",
+      "Other": "سایر",
+      "OpenEnd": "افتتاحیه/اختتامیه"
+    },
+    "natures": {
+      "debit": "بدهکار",
+      "credit": "بستانکار",
+      "both": "هر دو"
+    },
+    "group-types": {
+      "balance": "ترازنامه‌ای",
+      "cost-benefit": "سود و زیانی",
+      "control": "کنترلی",
+      "none": "هیچکدام"
+    },
+    "list": {
+      "id": "شناسه",
+      "code": "کد",
+      "name": "نام",
+      "type": "نوع",
+      "nature": "ماهیت"
+    },
+    "delete": {
+      "title": "حذف گروه حساب",
+      "message": "شما قصد حذف گروه حساب «%name%» را دارید، آیا مطمئن هستید؟"
+    },
+    "actions": {
+      "cancel": "انصراف",
+      "save": "ذخیره"
+    }
+  },
+  "permissions": {
+    "title": "مجوزهای نقش",
+    "helper": "برای هر نقش مسیر و عملیات مجاز را مشخص کنید. مسیرها معمولاً با /v1 شروع می‌شوند.",
+    "fields": {
+      "role": "نقش",
+      "object": "مسیر",
+      "action": "عملیات"
+    },
+    "list-title": "سیاست‌ها",
+    "add": "افزودن",
+    "save": "ذخیره مجوزها",
+    "saved": "مجوزها ذخیره شد"
+  },
+  "roles": {
+    "create-title": "تعریف نقش",
+    "edit-title": "ویرایش نقش",
+    "validations": {
+      "required": "عنوان و کلید الزامی است"
+    },
+    "fields": {
+      "title": "عنوان",
+      "key": "کلید",
+      "key-helper": "کلید یکتا است و پس از ایجاد قابل تغییر نیست"
+    },
+    "list": {
+      "id": "شناسه",
+      "title": "عنوان",
+      "key": "کلید"
+    },
+    "delete": {
+      "title": "حذف نقش",
+      "message": "شما قصد حذف نقش «%name%» را دارید، آیا مطمئن هستید؟"
+    },
+    "actions": {
+      "cancel": "انصراف",
+      "save": "ذخیره"
+    }
+  }
+}
+

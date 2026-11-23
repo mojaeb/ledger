@@ -1,0 +1,65 @@
+syntax = "proto3";
+option csharp_namespace = "ReportLedger.journaldetails";
+package journaldetails;
+
+
+message JournalDetails{
+  Journal journal = 1;
+  repeated Transaction transactions = 2;
+  string company_name = 3;
+  string limit_message = 4;
+  string currency = 5;
+  string datetime = 6;
+  string memo = 7;
+}
+
+message Journal{
+  int32  seq = 1;
+  string status = 2;
+  bool   approved = 3;
+  string datetime = 4;
+  string memo = 5;
+  bool   voided = 6;
+  string voided_reason = 7;
+  int32  type = 8;
+  int64 id = 9;
+  string created_at = 10;
+}
+
+message Account{
+  string name = 1;
+  int32  code = 2;
+  string nature = 3;
+  string description = 4;
+}
+
+message  Transaction {
+  double  credit = 1;
+  double  debit = 2;
+  string dateTime = 3;
+
+  string default_account_name = 4;
+  int64  default_account_code = 5;
+  int64  default_account_id = 6;
+
+  string general_account_name = 7;
+  int32 general_account_code = 8;
+  int32 general_account_id = 9;
+
+  string extra_account_name = 10;
+  string extra_account_code = 11;
+  int32 extra_account_id = 12;
+
+  string memo = 13;
+  double balance = 14;
+}
+
+message Response{
+  string file_name = 1;
+  int64 file_size = 2;
+  bytes chunk = 3;
+}
+
+service JournalDetailser{
+  rpc GetJournalDetailsRender(JournalDetails) returns (stream Response) {}
+}

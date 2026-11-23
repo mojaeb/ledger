@@ -1,0 +1,10 @@
+
+@font-face {
+    font-family: vazir;
+    src: url("../static/fonts/Vazir-Thin.woff");
+}
+* {
+    margin: 0;
+    padding: 0;
+
+}

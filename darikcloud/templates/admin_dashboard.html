@@ -1,0 +1,12 @@
+{{define "admin_dashboard.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow mb-4">
+  <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Dashboard</h6></div>
+  <div class="card-body">
+    <p>Welcome to DarikCloud admin (Go).</p>
+    <a class="btn btn-primary" href="/admin/businesses">Manage Businesses</a>
+    <a class="btn btn-secondary" href="/admin/plans">Manage Plans</a>
+  </div>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

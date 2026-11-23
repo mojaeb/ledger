@@ -1,0 +1,56 @@
+[
+  {
+    "code": 1,
+    "type": "Asset",
+    "nature": "debit",
+    "name": "دارایی های جاری"
+  },
+  {
+    "code": 2,
+    "type": "Asset",
+    "nature": "debit",
+    "name": "دارایی های غیر جاری"
+  },
+  {
+    "code": 3,
+    "type": "Liability",
+    "nature": "credit",
+    "name": "بدهی های جاری"
+  },
+  {
+    "code": 4,
+    "type": "Liability",
+    "nature": "credit",
+    "name": "بدهی های غیر جاری"
+  },
+  {
+    "code": 5,
+    "type": "Equity",
+    "nature": "credit",
+    "name": "سرمایه"
+  },
+  {
+    "code": 6,
+    "type": "Income",
+    "nature": "credit",
+    "name": "درآمد"
+  },
+  {
+    "code": 7,
+    "type": "Expense",
+    "nature": "debit",
+    "name": "هزینه"
+  },
+  {
+    "code": 8,
+    "type": "Other",
+    "nature": "both",
+    "name": "انتظامی"
+  },
+  {
+    "code": 9,
+    "type": "OpenClose",
+    "nature": "both",
+    "name": "افتتاحیه و اختتامیه"
+  }
+]

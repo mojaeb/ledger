@@ -1,0 +1,51 @@
+[
+  {
+    "extra_data": {
+      "office": {
+        "name": "",
+        "description": "",
+        "logo": {
+          "url": "",
+          "path": ""
+        },
+        "contact": {
+          "phones": [],
+          "emails": [
+            "",
+            ""
+          ],
+          "faxes": [],
+          "address": "",
+          "country": "",
+          "province": "",
+          "city": "",
+          "location": {
+            "Type": "",
+            "coordinates": [
+              0,
+              0
+            ]
+          }
+        },
+        "social": {
+          "instagram": "",
+          "twitter": "",
+          "whatsapp": "",
+          "telegram": "",
+          "facebook": ""
+        },
+        "registerCode": "",
+        "economyCode": ""
+      }
+    },
+    "business_currency": "ریال",
+    "receivable_account_code": 1020002,
+    "payable_account_code": 3010002,
+    "tax_account_code": 303,
+    "cash_account_code": 1010002,
+    "bank_account_code": 1010001,
+    "receivable_docs_account_code": 1020001,
+    "passing_docs_account_code": 1020004,
+    "payable_docs_account_code": 3010001
+  }
+]

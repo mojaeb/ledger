@@ -1,0 +1,30 @@
+{{define "businesses_details.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow">
+  <div class="card-header d-flex justify-content-between">
+    <strong>{{.Item.Name}}</strong>
+    <div>
+      <a class="btn btn-sm btn-primary" href="/admin/businesses/{{.Item.ID}}/edit">Edit</a>
+      <a class="btn btn-sm btn-secondary" href="/admin/businesses">Back</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <p><strong>Server Path:</strong> {{.Item.ServerPath}}</p>
+    <p><strong>Description:</strong> {{.Item.Description}}</p>
+    <p><strong>Status:</strong> {{statusName .Item.Status}}</p>
+    <p><strong>Plan:</strong> {{if .Item.Plan}}{{.Item.Plan.Name}}{{end}}</p>
+    <p><strong>Type:</strong> {{if .Item.BusinessType}}{{.Item.BusinessType.Name}}{{end}}</p>
+    <p><strong>Start:</strong> {{formatTime .Item.StartDate}}</p>
+    <p><strong>Expire:</strong> {{formatTime .Item.ExpireDate}}</p>
+    <h5>Members</h5>
+    <ul>
+      {{range .Item.Members}}
+        <li>{{.GivenName}} ({{.Username}}) — {{.Email}}</li>
+      {{else}}
+        <li class="text-muted">No members</li>
+      {{end}}
+    </ul>
+  </div>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

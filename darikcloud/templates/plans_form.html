@@ -1,0 +1,25 @@
+{{define "plans_form.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow col-md-6 p-0">
+  <div class="card-header">{{.Title}}</div>
+  <div class="card-body">
+    <form method="post" action="{{.Action}}">
+      <div class="form-group"><label>Name</label><input name="name" class="form-control" value="{{.Item.Name}}" required></div>
+      <div class="form-group"><label>Description</label><textarea name="description" class="form-control" rows="4">{{.Item.Description}}</textarea></div>
+      <div class="form-group"><label>Price</label><input name="price" type="number" class="form-control" value="{{.Item.Price}}"></div>
+      <div class="form-group"><label>Month Credit</label><input name="monthCredit" type="number" class="form-control" value="{{.Item.MonthCredit}}"></div>
+      <div class="form-group"><label>Max User Allowed</label><input name="maxUserAllowed" type="number" class="form-control" value="{{.Item.MaxUserAllowed}}"></div>
+      <div class="form-group">
+        <label>Plan Type</label>
+        <select name="planType" class="form-control">
+          <option value="1" {{if eq .Item.PLanType 1}}selected{{end}}>NORMAL</option>
+          <option value="2" {{if eq .Item.PLanType 2}}selected{{end}}>FEATURED</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-link" href="/admin/plans">Back</a>
+    </form>
+  </div>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

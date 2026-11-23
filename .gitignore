@@ -1,0 +1,54 @@
+# Dependencies and caches
+node_modules/
+.npm/
+.yarn/cache/
+.cache/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Build output
+dist/
+build/
+bin/
+obj/
+coverage/
+*.tsbuildinfo
+*.exe
+*.exe~
+*.dll
+*.pdb
+*.test
+*.out
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Runtime data and logs
+logs/
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+
+# Editor and operating system files
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Local graphify runtime state
+graphify-out/.graphify_*
+graphify-out/.needs_update

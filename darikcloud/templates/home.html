@@ -1,0 +1,44 @@
+{{define "home.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} - DarikCloud</title>
+  <link href="/sp-admin2/css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <a class="navbar-brand" href="/">DarikCloud</a>
+  <div class="ml-auto">
+    {{if .Username}}
+      <a class="btn btn-light btn-sm" href="/client">کسب‌وکارها</a>
+      <a class="btn btn-outline-light btn-sm" href="/admin">Admin</a>
+      <a class="btn btn-outline-light btn-sm" href="/logout">Logout</a>
+    {{else}}
+      <a class="btn btn-light btn-sm" href="/login">Login</a>
+    {{end}}
+  </div>
+</nav>
+<div class="container mt-5 text-center">
+  <h1 class="display-4">Darik Cloud Accounting</h1>
+  <p>Go rewrite of darikcloud-web</p>
+  <hr>
+  <h3>Available Plans</h3>
+  <div class="row justify-content-center mt-4">
+    {{range .Plans}}
+    <div class="col-md-4 mb-3">
+      <div class="card {{if eq .PLanType 2}}text-white bg-primary{{else}}bg-light{{end}}">
+        <div class="card-header">{{.Name}}</div>
+        <div class="card-body">
+          <h5>{{formatPrice .Price}}</h5>
+          <p>{{.Description}}</p>
+        </div>
+      </div>
+    </div>
+    {{end}}
+  </div>
+</div>
+</body>
+</html>
+{{end}}

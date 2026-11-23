@@ -1,0 +1,14 @@
+{{define "businesses_delete.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow col-md-6 p-0">
+  <div class="card-header text-danger">Delete Business</div>
+  <div class="card-body">
+    <p>Delete <strong>{{.Item.Name}}</strong>?</p>
+    <form method="post" action="/admin/businesses/{{.Item.ID}}/delete">
+      <button class="btn btn-danger" type="submit">Delete</button>
+      <a class="btn btn-secondary" href="/admin/businesses">Cancel</a>
+    </form>
+  </div>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

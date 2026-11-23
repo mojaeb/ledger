@@ -1,0 +1,288 @@
+package controllers
+
+import (
+	"github.com/labstack/echo/v4"
+	"goledger/commons"
+	"goledger/goledger-api/localization"
+	"goledger/goledger-api/middlewares"
+	"goledger/goledger-api/response"
+	"goledger/goledger-core/models"
+	"goledger/goledger-core/services"
+	"goledger/utils"
+	"gorm.io/gorm"
+	"net/http"
+)
+
+type TaxController struct {
+	service      *services.TaxService
+	logService   *services.UserLogService
+	localization *localization.Localization
+}
+
+/*
+* Initialize the Controller
+* It will create new instance of AccountService and then
+* will create routes for CRUD
+ */
+func (controller *TaxController) Initialize(router *echo.Group, db *gorm.DB) {
+	controller.service = services.NewTaxService(db)
+	controller.logService = services.NewUserLogService(db)
+
+	controller.localization = localization.NewLocalization()
+
+	router.POST("", controller.create)
+	router.GET("", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
+	router.GET("/:id", controller.find)
+	router.PUT("/:id", controller.update)
+	router.DELETE("/:id", controller.delete)
+	router.POST("/search", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
+
+}
+
+// @Summary create Payment
+// @Tags Payment
+// @Payment
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Payment body Payment true "Payment"
+// @Accept json
+// @Produce json
+// @Schema Payment
+// @Success 200 {object} Payment
+// @Router /Receives [post]
+// @Security OAuth2Password
+func (controller *TaxController) create(ctx echo.Context) error {
+	model := models.Tax{}
+
+	tenantId, tIdErr := utils.ConvertInterfaceToInt(ctx.Get(tenantIdHeader))
+	if err := ctx.Bind(&model); err != nil || (tIdErr != nil) {
+		utils.Log("error", err)
+		return ctx.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(ctx, localization.BadRequest),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+			})
+	}
+	model.TenantId = tenantId
+
+	result, err := controller.service.Create(&model, tenantId)
+
+	if err != nil {
+		return response.NewBadRequestWithDatabaseLocalizeError(ctx, "", err)
+	}
+
+	if result != nil && result.ID != 0 {
+		//go controller.logService.CreateLog(int(tenantId), ctx.Get(authenticatedUser), actionTypes.CREATE, "created model .", result)
+		return ctx.JSON(
+			http.StatusCreated,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(ctx, localization.SuccessCreated),
+				ResponseCode: commons.RESP_CODE_OK,
+				Data:         result,
+			})
+
+	} else {
+		msg := localization.GetLocalizedDatabaseError(ctx, err, "taxes_")
+		utils.Log("error", msg)
+		return ctx.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(ctx, localization.BadRequest),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+				Data:         msg,
+			})
+	}
+
+}
+
+// @Summary find receive by id
+// @Tags Payment
+// @Payment
+// @Accept json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Id path int true "Id"
+// @Param output query string false "pdf"
+// @Produce json
+// @Schema Payment
+// @Success 200 {object} Payment
+// @Router /receives/{id} [get]
+// @Security OAuth2Password
+func (controller *TaxController) find(c echo.Context) error {
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+
+	tenantId, tenantIdParseErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil || (tenantIdParseErr != nil) {
+		return c.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Data:         nil,
+				Message:      controller.localization.LoadMessage(c, localization.BadRequest),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+			})
+	}
+	model, err := controller.service.FindById(uint(id), int(tenantId))
+	if model.ID != uint64(id) || err != nil {
+		return c.JSON(
+			http.StatusNotFound,
+			commons.ApiResponse{
+				Data:         nil,
+				Message:      controller.localization.LoadMessage(c, localization.NotFound),
+				ResponseCode: commons.RESP_CODE_NOTFOUND,
+			})
+	}
+
+	return c.JSON(
+		http.StatusOK,
+		commons.ApiResponse{
+			Data:         model,
+			Message:      controller.localization.LoadMessage(c, localization.ObjectFound),
+			ResponseCode: commons.RESP_CODE_OK,
+		})
+}
+
+// @Summary update receive
+// @Tags Payment
+// @Payment
+// @Accept json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Id path int true "Id"
+// @Param Payment body Payment true "Payment"
+// @Produce json
+// @Schema Payment
+// @Success 200 {object} Payment
+// @Router /receives/{id} [put]
+// @Security OAuth2Password
+func (controller *TaxController) update(c echo.Context) error {
+
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+
+	tenantId, tenantIdParseErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil || (tenantIdParseErr != nil) {
+		return c.JSON(400, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+
+	j, _ := controller.service.FindById(uint(id), int(tenantId))
+
+	if j == nil || j.ID == 0 {
+		return response.NewNotFoundError(c)
+	}
+
+	model := models.Tax{}
+	model.CreatedAt = j.CreatedAt
+	tenantId, tIdErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err := c.Bind(&model); err != nil || (tIdErr != nil) {
+		utils.Log("error", err)
+		return c.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(c, localization.BadRequest),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+			})
+	}
+	model.TenantId = tenantId
+
+	model.ID = uint64(id)
+	updated, err := controller.service.Update(&model, tenantId)
+
+	if err != nil {
+		return response.NewBadRequestWithDatabaseLocalizeError(c, "taxes_", err)
+	} else {
+
+		return c.JSON(
+			http.StatusOK,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(c, localization.SuccessUpdated),
+				ResponseCode: commons.RESP_CODE_OK,
+				Data:         updated,
+			})
+	}
+
+}
+
+// @Summary delete journal
+// @Tags Journal
+// @Journal
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Id path int true "Id"
+// @Schema Journal
+// @Success 200 {object} Journal
+// @Router /journals/{id} [delete]
+// @Security OAuth2Password
+func (controller *TaxController) delete(c echo.Context) error {
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+
+	tenantId, tenantIdParseErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil || (tenantIdParseErr != nil) {
+		return c.JSON(400, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+	err = controller.service.DeleteById(uint(id), int(tenantId))
+	if err != nil {
+		return c.JSON(
+			http.StatusBadRequest,
+			commons.ApiResponse{
+				Message:      controller.localization.LoadMessage(c, err.Error()),
+				ResponseCode: commons.RESP_CODE_OK,
+				Data:         nil,
+			})
+	}
+
+	go controller.logService.CreateLog(int(tenantId), c.Get(authenticatedUser), actionTypes.DELETE, "delete tax", nil)
+	return c.JSON(
+		http.StatusOK,
+		commons.ApiResponse{Message: controller.localization.LoadMessage(c, localization.SuccessDeleted)})
+
+}
+
+// @Summary get all receives
+// @Tags Payment
+// @Payment
+// @Accept json
+// @Produce json
+// @Schema Payment
+// @Param X-TenantID header int true "X-TenantID"
+// @Param page query int false "page"
+// @Param perPage query int false "perPage"
+// @Param orderBy query string false "orderBy"
+// @Param filters query string false "filters"
+// @Param output query string false "pdf"
+// @Success 200 {array} Payment
+// @Router /receives [get]
+// @Security OAuth2Password
+func (controller *TaxController) findAll(c echo.Context) error {
+
+	tenantId, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil {
+		return c.JSON(400, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+
+	//tenant := services.NewTenantService(controller.service.DB).FindById(uint(tenantId))
+	orderBy := c.Get("orderBy").(*commons.Ordering)
+	filtering := c.Get("filters").(*[]commons.Filtering)
+
+	result := controller.service.FindAll(
+		int(tenantId),
+		c.Get("page").(uint),
+		c.Get("perPage").(uint),
+		orderBy,
+		filtering,
+	)
+
+	message := controller.localization.LoadMessage(c, localization.ObjectFound)
+	data := result.Data.(*[]models.Tax)
+	if len(*data) == 0 {
+		message = controller.localization.LoadMessage(c, localization.ObjectListIsEmpty)
+	}
+
+	return c.JSON(http.StatusOK, commons.ApiResponse{
+		Data:         result.Data,
+		Pagination:   result.Pagination,
+		OrderBy:      result.OrderBy,
+		Filters:      result.Filters,
+		ResponseCode: commons.RESP_CODE_OK,
+		Message:      message})
+}

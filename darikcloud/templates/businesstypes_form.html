@@ -1,0 +1,15 @@
+{{define "businesstypes_form.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow col-md-6 p-0">
+  <div class="card-header">{{.Title}}</div>
+  <div class="card-body">
+    <form method="post" action="{{.Action}}">
+      <div class="form-group"><label>Name</label><input name="name" class="form-control" value="{{.Item.Name}}" required></div>
+      <div class="form-group"><label>Description</label><textarea name="description" class="form-control" rows="4">{{.Item.Description}}</textarea></div>
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-link" href="/admin/business-types">Back</a>
+    </form>
+  </div>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

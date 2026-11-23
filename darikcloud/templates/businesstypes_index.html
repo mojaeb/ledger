@@ -1,0 +1,25 @@
+{{define "businesstypes_index.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow">
+  <div class="card-header d-flex justify-content-between">
+    <strong>Business Types</strong>
+    <a class="btn btn-sm btn-primary" href="/admin/business-types/create">Create New</a>
+  </div>
+  <table class="table table-bordered mb-0">
+    <thead><tr><th>Name</th><th>Description</th><th></th></tr></thead>
+    <tbody>
+    {{range .Items}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td>{{.Description}}</td>
+        <td>
+          <a href="/admin/business-types/{{.ID}}/edit">Edit</a> |
+          <a href="/admin/business-types/{{.ID}}/delete">Delete</a>
+        </td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

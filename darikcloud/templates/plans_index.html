@@ -1,0 +1,30 @@
+{{define "plans_index.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow">
+  <div class="card-header d-flex justify-content-between">
+    <strong>Plans</strong>
+    <a class="btn btn-sm btn-primary" href="/admin/plans/create">Create New</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-bordered mb-0">
+      <thead><tr><th>Name</th><th>Price</th><th>Months</th><th>Max Users</th><th>Type</th><th></th></tr></thead>
+      <tbody>
+      {{range .Items}}
+        <tr>
+          <td>{{.Name}}</td>
+          <td>{{.Price}}</td>
+          <td>{{.MonthCredit}}</td>
+          <td>{{.MaxUserAllowed}}</td>
+          <td>{{planTypeName .PLanType}}</td>
+          <td>
+            <a href="/admin/plans/{{.ID}}/edit">Edit</a> |
+            <a href="/admin/plans/{{.ID}}/delete">Delete</a>
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

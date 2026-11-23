@@ -1,0 +1,43 @@
+{{define "client_home.html"}}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} - DarikCloud</title>
+  <link href="/sp-admin2/css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
+  <a class="navbar-brand" href="/">DarikCloud</a>
+  <div class="ml-auto text-white">
+    <span class="mr-3">{{.Username}}</span>
+    <a class="btn btn-sm btn-light" href="/logout">خروج</a>
+  </div>
+</nav>
+<div class="container">
+  <h3 class="mb-4">کسب‌وکارهای من</h3>
+  {{if .Items}}
+  <div class="row">
+    {{range .Items}}
+    <div class="col-md-6 mb-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">{{.Name}}</h5>
+          <p class="card-text text-muted">{{.Description}}</p>
+          <p class="small mb-1"><strong>وضعیت:</strong> {{.Status}}</p>
+          <p class="small mb-3"><strong>مسیر سرور:</strong> {{.ServerPath}}</p>
+          <a class="btn btn-primary btn-sm" href="{{.AppURL}}" target="_blank" rel="noopener">ورود به Ledger</a>
+          <a class="btn btn-outline-secondary btn-sm" href="{{.ServerURL}}" target="_blank" rel="noopener">API</a>
+        </div>
+      </div>
+    </div>
+    {{end}}
+  </div>
+  {{else}}
+  <div class="alert alert-info">هنوز کسب‌وکاری به حساب شما وصل نشده است.</div>
+  {{end}}
+</div>
+</body>
+</html>
+{{end}}

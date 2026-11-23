@@ -1,0 +1,39 @@
+{{define "businesses_index.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow">
+  <div class="card-header d-flex justify-content-between">
+    <strong>Businesses</strong>
+    <a class="btn btn-sm btn-primary" href="/admin/businesses/create">Create New</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-bordered mb-0">
+      <thead>
+        <tr>
+          <th>Name</th><th>ServerPath</th><th>Description</th>
+          <th>Start</th><th>Expire</th><th>Plan</th><th>Status</th><th>Type</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {{range .Items}}
+        <tr>
+          <td>{{.Name}}</td>
+          <td>{{.ServerPath}}</td>
+          <td>{{.Description}}</td>
+          <td>{{formatTime .StartDate}}</td>
+          <td>{{formatTime .ExpireDate}}</td>
+          <td>{{if .Plan}}{{.Plan.Name}}{{else}}{{.PlanID}}{{end}}</td>
+          <td>{{statusName .Status}}</td>
+          <td>{{if .BusinessType}}{{.BusinessType.Name}}{{else}}{{.BusinessTypeID}}{{end}}</td>
+          <td>
+            <a href="/admin/businesses/{{.ID}}">Details</a> |
+            <a href="/admin/businesses/{{.ID}}/edit">Edit</a> |
+            <a href="/admin/businesses/{{.ID}}/delete">Delete</a>
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{template "admin_layout_bottom" .}}
+{{end}}

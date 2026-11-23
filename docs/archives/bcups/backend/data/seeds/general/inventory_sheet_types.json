@@ -1,0 +1,93 @@
+[
+  {
+    "id": 1,
+    "title": "حواله خروج فروش",
+    "effect": -1,
+    "is_default": true,
+    "debit_account_code": 18010001,
+    "credit_account_code": 12020001,
+    "insert_journal": true,
+    "category" : "general"
+  },
+  {
+    "id": 2,
+    "title": "رسید ورود خرید",
+    "effect": 1,
+    "is_default": true,
+    "debit_account_code": 12020001,
+    "credit_account_code": 18010001,
+    "insert_journal": false,
+    "category" : "general"
+  },
+  {
+    "id": 3,
+    "title": "حواله خروج برگشت از خرید",
+    "effect": -1,
+    "is_default": true,
+    "debit_account_code": 18010001,
+    "credit_account_code": 12020001,
+    "insert_journal": false,
+    "category" : "general"
+  },
+  {
+    "id": 4,
+    "title": "رسید ورود برگشت از فروش",
+    "effect": 1,
+    "is_default": true,
+    "debit_account_code": 12020001,
+    "credit_account_code": 18010001,
+    "insert_journal": true,
+    "category" : "general"
+  },
+  {
+    "id": 5,
+    "title": "حواله ضایعات",
+    "effect": -1,
+    "is_default": true,
+    "debit_account_code": 17040007,
+    "credit_account_code": 12020001,
+    "insert_journal": true,
+    "category" : "general"
+  },
+  {
+    "id": 6,
+    "title": "رسید ضایعات",
+    "effect": 1,
+    "is_default": true,
+    "debit_account_code": 12020001,
+    "credit_account_code": 16010006,
+    "insert_journal": true,
+    "category" : "general"
+  },
+  {
+    "id": 7,
+    "title": "رسید اضافات انبارگردانی",
+    "effect": 1,
+    "is_default": true,
+    "debit_account_code": 12020001,
+    "credit_account_code": 17040005,
+    "insert_journal": true,
+    "category" : "general"
+  }
+,
+  {
+    "id": 8,
+    "title": "حواله کسورات انبارگردانی",
+    "effect": -1,
+    "is_default": true,
+    "debit_account_code": 17040005,
+    "credit_account_code": 12020001,
+    "insert_journal": true,
+    "category" : "general"
+  },
+  {
+    "id": 9,
+    "title": "رسید ابتدای دوره",
+    "effect": 1,
+    "is_default": true,
+    "debit_account_code": 12020001,
+    "credit_account_code": 18010001,
+    "insert_journal": false,
+    "category" : "opening"
+  }
+]

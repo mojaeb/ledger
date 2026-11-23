@@ -1,0 +1,111 @@
+{{define "businesses_form.html"}}
+{{template "admin_layout_top" .}}
+<div class="card shadow">
+  <div class="card-header">{{.Title}}</div>
+  <div class="card-body">
+    <form method="post" action="{{.Action}}">
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Business</h5>
+          <div class="form-group"><label>Name</label><input name="name" class="form-control" value="{{.Item.Name}}" required></div>
+          <div class="form-group"><label>Server Path</label><input name="serverPath" class="form-control" value="{{.Item.ServerPath}}"></div>
+          <div class="form-group"><label>Description</label><input name="description" class="form-control" value="{{.Item.Description}}"></div>
+          <div class="form-group"><label>Start Date</label><input name="startDate" type="date" class="form-control" value="{{formatTime .Item.StartDate}}"></div>
+          <div class="form-group"><label>Expire Date</label><input name="expireDate" type="date" class="form-control" value="{{formatTime .Item.ExpireDate}}"></div>
+          <div class="form-group">
+            <label>Plan</label>
+            <select name="planId" class="form-control">
+              {{range .Plans}}
+                <option value="{{.ID}}" {{if eq $.Item.PlanID .ID}}selected{{end}}>{{.Name}}</option>
+              {{end}}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+              <option value="1" {{if eq .Item.Status 1}}selected{{end}}>PENDING</option>
+              <option value="2" {{if eq .Item.Status 2}}selected{{end}}>ACTIVE</option>
+              <option value="3" {{if eq .Item.Status 3}}selected{{end}}>SUSPEND</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Docker Compose Data</label><input name="dockerComposeData" class="form-control" value="{{.Item.DockerComposeData}}"></div>
+          <div class="form-group">
+            <label>Business Type</label>
+            <select name="businessTypeId" class="form-control">
+              {{range .Types}}
+                <option value="{{.ID}}" {{if eq $.Item.BusinessTypeID .ID}}selected{{end}}>{{.Name}}</option>
+              {{end}}
+            </select>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h5>Contact</h5>
+          <div class="form-group"><label>Name</label><input name="contactName" class="form-control" value="{{if .Item.Contacts}}{{(index .Item.Contacts 0).Name}}{{end}}"></div>
+          <div class="form-group"><label>Phone</label><input name="contactPhone" class="form-control" value="{{if .Item.Contacts}}{{(index .Item.Contacts 0).Phone}}{{end}}"></div>
+          <div class="form-group"><label>Mobile</label><input name="contactMobile" class="form-control" value="{{if .Item.Contacts}}{{(index .Item.Contacts 0).Mobile}}{{end}}"></div>
+          <div class="form-group"><label>Fax</label><input name="contactFax" class="form-control" value="{{if .Item.Contacts}}{{(index .Item.Contacts 0).Fax}}{{end}}"></div>
+          <div class="form-group"><label>Address</label><textarea name="contactAddress" class="form-control" rows="3">{{if .Item.Contacts}}{{(index .Item.Contacts 0).Address}}{{end}}</textarea></div>
+
+          <h5 class="mt-4">Members</h5>
+          <div class="form-inline mb-2">
+            <input id="searchUserInput" class="form-control form-control-sm mr-2" placeholder="Search user">
+            <button type="button" class="btn btn-sm btn-secondary" id="searchBtn">Search</button>
+          </div>
+          <div id="searchResults" class="list-group mb-3"></div>
+          <table class="table table-sm" id="membersTable">
+            <thead><tr><th>Name</th><th>Username</th><th>Email</th><th></th></tr></thead>
+            <tbody>
+            {{range .Item.Members}}
+              <tr>
+                <td>{{.GivenName}}<input type="hidden" name="memberName" value="{{.GivenName}}"></td>
+                <td>{{.Username}}<input type="hidden" name="memberUsername" value="{{.Username}}"></td>
+                <td>{{.Email}}<input type="hidden" name="memberEmail" value="{{.Email}}"></td>
+                <td><a href="#" class="text-danger remove-member">Remove</a></td>
+              </tr>
+            {{end}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-link" href="/admin/businesses">Back</a>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('searchBtn').addEventListener('click', function () {
+  var q = document.getElementById('searchUserInput').value;
+  fetch('/api/identity?filter=' + encodeURIComponent(q), {credentials: 'include'})
+    .then(r => r.json())
+    .then(data => {
+      var box = document.getElementById('searchResults');
+      box.innerHTML = '';
+      (data.collection || []).forEach(function (u) {
+        var a = document.createElement('a');
+        a.href = '#';
+        a.className = 'list-group-item list-group-item-action';
+        a.textContent = u.userName + ' - ' + u.name;
+        a.onclick = function (e) {
+          e.preventDefault();
+          var tbody = document.querySelector('#membersTable tbody');
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + u.name + '<input type="hidden" name="memberName" value="' + u.name + '"></td>' +
+            '<td>' + u.userName + '<input type="hidden" name="memberUsername" value="' + u.userName + '"></td>' +
+            '<td>' + (u.email || '') + '<input type="hidden" name="memberEmail" value="' + (u.email || '') + '"></td>' +
+            '<td><a href="#" class="text-danger remove-member">Remove</a></td>';
+          tbody.appendChild(tr);
+          box.innerHTML = '';
+        };
+        box.appendChild(a);
+      });
+    });
+});
+document.addEventListener('click', function (e) {
+  if (e.target.classList.contains('remove-member')) {
+    e.preventDefault();
+    e.target.closest('tr').remove();
+  }
+});
+</script>
+{{template "admin_layout_bottom" .}}
+{{end}}

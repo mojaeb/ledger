@@ -1,0 +1,15 @@
+[
+  {
+    "name": "صندوق اصلی",
+    "code": 1200001,
+    "status": "active"
+  },
+  {
+    "name": "مشتری عمومی",
+    "code": 1000001,
+    "status": "active",
+    "meta": {
+      "person_type": "p"
+    }
+  }
+]
