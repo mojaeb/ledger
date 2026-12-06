@@ -48,7 +48,7 @@ export default function LeftBarchartOverview() {
                 {[...new Array(3)].map(() => (
                     <Grid item sm={6} style={{padding: '5px 10px'}}>
                         <div style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-                            <div style={{width: 12, height: 12, borderRadius: '50%', border: `3px solid ${teal['400']}`}}/>
+                            <div style={{width: 12, height: 12, borderRadius: 0, border: `3px solid ${teal['400']}`}}/>
                             &nbsp;
                             <Typography variant={'body1'} style={{fontSize: 20, fontWeight: 'bold'}}>
                                 4,643,200

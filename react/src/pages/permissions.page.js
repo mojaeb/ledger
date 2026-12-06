@@ -14,6 +14,7 @@ import HelperDivision from '../components/shared/HelperDivision'
 import ShieldIcon from '../components/icons/ShieldIcon'
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
+import ActionDialog from '../components/modal/ActionDialog'
 
 
 const PRESETS = [
@@ -43,6 +44,7 @@ export default function PermissionsPage() {
     const [roles, setRoles] = useState([])
     const [roleKey, setRoleKey] = useState('')
     const [policies, setPolicies] = useState([{ object: '', action: '*' }])
+    const [seedDialogOpen, setSeedDialogOpen] = useState(false)
     useRouteName({ route: 'access.permissions', translation: true })
 
     useEffect(() => {
@@ -96,6 +98,22 @@ export default function PermissionsPage() {
             .catch(() => stopLoading())
     }
 
+    const handleSeedDefaultRoles = () => {
+        playLoading()
+        req('permissions/seed-default-roles', 'post', {})
+            .then(res => {
+                stopLoading()
+                setSeedDialogOpen(false)
+                const added = res.data || {}
+                enqueueSnackbar(t('permissions.seed-result', {
+                    accountant: added.accountant || 0,
+                    storekeeper: added.storekeeper || 0,
+                    seller: added.seller || 0,
+                }), { variant: 'success' })
+            })
+            .catch(() => stopLoading())
+    }
+
     const addPreset = (preset) => {
         setPolicies(prev => {
             if (prev.some(p => p.object === preset.object && p.action === preset.action)) {
@@ -112,6 +130,10 @@ export default function PermissionsPage() {
                 <LoadingView loading={loading} />
                 <Paper style={{ padding: 16, marginBottom: 10 }}>
                     <HelperDivision icon={<ShieldIcon />} title={t('permissions.title')} description={t('permissions.helper')} />
+                    <Button size="small" variant="outlined" disabled={loading}
+                        onClick={() => setSeedDialogOpen(true)} style={{ marginTop: 12 }}>
+                        {t('permissions.seed-default-roles')}
+                    </Button>
                     <TextField
                         select
                         size="small"
@@ -162,6 +184,15 @@ export default function PermissionsPage() {
                     </Button>
                 </FooterPaper>
             </GridView>
+            <ActionDialog
+                open={seedDialogOpen}
+                loading={loading}
+                onClick={handleSeedDefaultRoles}
+                onClose={() => setSeedDialogOpen(false)}
+                title={t('permissions.seed-title')}
+                content={t('permissions.seed-confirm')}
+                actions={{ click: t('permissions.seed-default-roles'), close: t('permissions.cancel'), color: 'primary' }}
+            />
         </Layout>
     )
 }

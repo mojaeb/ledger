@@ -171,7 +171,7 @@ function ProductGeneralProperties({ form, setForm }) {
 const useImageBoxStyles = makeStyles()(theme => ({
     picContainer: {
         width: '100%',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         borderWidth: 2,
         borderStyle: 'dashed',
         borderColor: theme.palette.primary.light,

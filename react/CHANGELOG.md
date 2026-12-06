@@ -1,4 +1,9 @@
 
+## Unreleased
+
+### Phase 1
+- Add a person-group column and filter to the people list.
+
 <a name="v0.3.0"></a>
 ## [v0.3.0](https://gitlab.dariksoft.com/cloud-ledger/ledger-react/compare/v0.2.0...v0.3.0) (2019-11-23)
 

@@ -48,7 +48,7 @@ const useBalanceSheetStyles = makeStyles()(theme => ({
     footerNumber: {
         backgroundColor: theme.palette.lightPrimary,
         padding: '4px 10px',
-        borderRadius: theme.shape.borderRadius
+        borderRadius: 0
     },
     verticalDivider: {
         height: 25,

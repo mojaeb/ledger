@@ -15,7 +15,7 @@ const useStyles = makeStyles()(theme => ({
         backgroundColor: theme.palette.lightPrimary,
         padding: '4px 10px',
         display: 'inline-block',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         transition: '0.5s',
         marginRight: 10,
         fontSize: 15,

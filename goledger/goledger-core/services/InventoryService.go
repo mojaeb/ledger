@@ -105,9 +105,14 @@ func (s *InventoryService) Create(sheet *models.InventorySheet, tenantId int64, 
 
 			countCalculatedAfter := int64(0)
 
-			err = tx.Model(&models.InventoryRecord{}).
-				Where("cost_calculated = true and product_id= ? and book_id = ? and date_time >= ?", record.ProductId, sheet.BookId, sheet.DateTime).
-				Count(&countCalculatedAfter).Error
+			prior := tx.Model(&models.InventoryRecord{}).
+				Where("cost_calculated = true and product_id= ? and book_id = ? and date_time >= ?", record.ProductId, sheet.BookId, sheet.DateTime)
+			if ignoreJournal && config.Category == models.InventorySheetTypeOpening && sheet.JournalId != 0 {
+				ownOpeningSheets := tx.Model(&models.InventorySheet{}).Select("id").
+					Where("journal_id = ? AND sheet_type_id = ?", sheet.JournalId, sheet.SheetTypeId)
+				prior = prior.Where("inventory_sheet_id NOT IN (?)", ownOpeningSheets)
+			}
+			err = prior.Count(&countCalculatedAfter).Error
 			if err != nil {
 				utils.Log("error", err)
 				if db == nil {

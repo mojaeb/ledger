@@ -294,12 +294,14 @@ func (ac *ExtraAccountsController) findAll(c echo.Context) error {
 	orderBy := c.Get("orderBy").(*commons.Ordering)
 	filtering := c.Get("filters").(*[]commons.Filtering)
 
+	output := c.QueryParam("output")
 	result := ac.service.FindAll(
 		int(tenantId),
 		c.Get("page").(uint),
 		c.Get("perPage").(uint),
 		orderBy,
 		filtering,
+		output == excelFile,
 	)
 
 	message := ""
@@ -309,8 +311,6 @@ func (ac *ExtraAccountsController) findAll(c echo.Context) error {
 	} else {
 		message = ac.localization.LoadMessage(c, localization.ObjectFound)
 	}
-
-	output := c.QueryParam("output")
 
 	if output != "" {
 
@@ -384,7 +384,9 @@ func (ac *ExtraAccountsController) createByExcel(c echo.Context) error {
 	file, err := c.FormFile("accountsFile")
 
 	if err != nil {
-		utils.Log("error", err.Error())
+		return c.JSON(http.StatusBadRequest, commons.ApiResponse{
+			Message: ac.localization.LoadMessage(c, error_messages.FileIsEmpty),
+		})
 	}
 
 	tenantId, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
@@ -406,6 +408,16 @@ func (ac *ExtraAccountsController) createByExcel(c echo.Context) error {
 			Message:      ac.localization.LoadMessage(c, error_messages.ExtraAccountKeyIsRequired),
 			ResponseCode: http.StatusBadRequest,
 		})
+	}
+
+	if c.QueryParam("preview") == "true" {
+		accounts, err := ac.service.PreviewExcelFile(file, keyStr, tenantId)
+		if err != nil {
+			return c.JSON(http.StatusBadRequest, commons.ApiResponse{
+				Message: ac.localization.LoadMessage(c, err.Error()),
+			})
+		}
+		return c.JSON(http.StatusOK, commons.ApiResponse{Data: accounts})
 	}
 
 	err = ac.service.CreateByExcelFile(file, keyStr, tenantId)

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import CssBaseline from '@mui/material/CssBaseline'
 import { makeStyles } from 'tss-react/mui'
@@ -65,6 +65,7 @@ import FiscalClosePage from './fiscal-close.page'
 import { SixColumnTrialBalancePage } from './trial-balance.page'
 import SummaryJournalPage from './summary-journal.page'
 import ExtraAccountSummaryPage from './extra-account-summary.page'
+import useReq from '../utils/services/journals/useReq'
 
 const drawerWidth = 240
 const useStyles = makeStyles()(theme => ({
@@ -133,10 +134,10 @@ const routes = [
     {path: "/panel/extra-accounts", component: ExtraAccounts},
     {path: "/panel/extra-account-types", component: ExtraAccountTypesPage},
     {path: "/panel/account-groups", component: AccountGroupsPage},
-    {path: "/panel/person-groups", component: PersonGroupsPage},
-    {path: "/panel/price-levels", component: PriceLevelsPage},
-    {path: "/panel/cheque-books", component: ChequeBooksPage},
-    {path: "/panel/opening-period", component: OpeningPeriodPage},
+    {path: "/panel/person-groups", component: PersonGroupsPage, permissionRoute: 'person-groups'},
+    {path: "/panel/price-levels", component: PriceLevelsPage, permissionRoute: 'price-levels'},
+    {path: "/panel/cheque-books", component: ChequeBooksPage, permissionRoute: 'cheque-books'},
+    {path: "/panel/opening-period", component: OpeningPeriodPage, permissionRoute: 'opening-period'},
     {path: "/panel/reports/general-journal", component: GeneralJournalsPage},
     {path: "/panel/reports/turnover", component: TurnoverPage},
     {path: "/panel/reports/balance-sheet", component: BalanceSheetPage},
@@ -183,15 +184,30 @@ const routes = [
 ]
 export default function Dashboard(props) {
     const { classes } = useStyles();
+    const [req] = useReq()
+    const [phase1Policies, setPhase1Policies] = useState(null)
+    const [phase1PolicyError, setPhase1PolicyError] = useState(false)
+
+    useEffect(() => {
+        let active = true
+        req('policies', 'get')
+            .then(response => {
+                if (active) setPhase1Policies(response.data?.data?.policies || [])
+            })
+            .catch(() => {
+                if (active) setPhase1PolicyError(true)
+            })
+        return () => { active = false }
+    }, [])
 
     return (
         <div className={classes.root}>
                 <CssBaseline />
                 <TopNavigation name="panel" position="fixed" hasDrawer={true} />
-                <CustomNav container={props.container} location={props.history.location.pathname} />
+                <CustomNav container={props.container} location={props.history.location.pathname} phase1Policies={phase1Policies} />
                 <ErrorBoundary>
                     {routes.map((route, key) => (
-                        <ProtectedRoute {...route} key={key} />
+                        <ProtectedRoute {...route} key={key} phase1Policies={phase1Policies} phase1PolicyError={phase1PolicyError} />
                     ))}
                 </ErrorBoundary>
         </div>

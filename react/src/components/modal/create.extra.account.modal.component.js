@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Button, Grid, Input, InputAdornment, Typography, MenuItem } from '@mui/material'
+import { Button, Checkbox, Grid, Input, InputAdornment, Typography } from '@mui/material'
 import useEnv from '../../utils/useEnv'
 import SearchableList from '../searchableList.component'
 import { getExtraAccountTypeById, getExtraAccountTypes, postExtraAccount } from '../../utils/urls'
@@ -30,6 +30,8 @@ const INITIAL_FORM_STATE = {
     code: '',
     person_group_id: '',
     credit_limit: '',
+    credit_mode: 'warn',
+    is_blacklisted: false,
     default_sale_price_level_id: '',
     default_buy_price_level_id: '',
     commission_percent: '',
@@ -68,6 +70,8 @@ export default function CreateExtraAccountModal({ onClose, open, loading, onSucc
             Object.assign(data, {
                 person_group_id: state.person_group_id ? Number(state.person_group_id) : null,
                 credit_limit: Number(state.credit_limit) || 0,
+                credit_mode: state.credit_mode,
+                is_blacklisted: Boolean(state.is_blacklisted),
                 default_sale_price_level_id: state.default_sale_price_level_id ? Number(state.default_sale_price_level_id) : null,
                 default_buy_price_level_id: state.default_buy_price_level_id ? Number(state.default_buy_price_level_id) : null,
                 commission_percent: Number(state.commission_percent) || 0,
@@ -115,6 +119,8 @@ export default function CreateExtraAccountModal({ onClose, open, loading, onSucc
                         code: datas.extra.code.toString().substr(2, 5),
                         person_group_id: datas.extra.person_group_id || '',
                         credit_limit: datas.extra.credit_limit || '',
+                        credit_mode: datas.extra.credit_mode || 'warn',
+                        is_blacklisted: Boolean(datas.extra.is_blacklisted),
                         default_sale_price_level_id: datas.extra.default_sale_price_level_id || '',
                         default_buy_price_level_id: datas.extra.default_buy_price_level_id || '',
                         commission_percent: datas.extra.commission_percent || '',
@@ -156,6 +162,11 @@ export default function CreateExtraAccountModal({ onClose, open, loading, onSucc
                         <MenuItem value="">—</MenuItem>{personGroups.map(group => <MenuItem key={group.id} value={group.id}>{group.name}</MenuItem>)}
                     </TextField></Grid>
                     <Grid item sm={6} xs={12}><TextField fullWidth size="small" type="number" label={t('extra-accounts.person.credit-limit')} value={state.credit_limit} onChange={setState.credit_limit.setText} /></Grid>
+                    <Grid item sm={6} xs={12}><TextField select fullWidth size="small" label={t('extra-accounts.person.credit-mode')} value={state.credit_mode} onChange={e => setState.credit_mode.set(e.target.value)}>
+                        <MenuItem value="warn">{t('extra-accounts.person.credit-mode-warn')}</MenuItem>
+                        <MenuItem value="block">{t('extra-accounts.person.credit-mode-block')}</MenuItem>
+                    </TextField></Grid>
+                    <Grid item sm={6} xs={12}><FormControlLabel control={<Checkbox checked={state.is_blacklisted} onChange={e => setState.is_blacklisted.set(e.target.checked)} />} label={t('extra-accounts.person.blacklisted')} /></Grid>
                     <Grid item sm={6} xs={12}><TextField select fullWidth size="small" label={t('price-levels.default-sale')} value={state.default_sale_price_level_id} onChange={e => setState.default_sale_price_level_id.set(e.target.value)}>
                         <MenuItem value="">—</MenuItem>{priceLevels.filter(level => level.is_sale).map(level => <MenuItem key={level.id} value={level.id}>{level.name}</MenuItem>)}
                     </TextField></Grid>

@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"fmt"
 	"github.com/lib/pq"
 	"goledger/commons"
 	"goledger/goledger-core/database"
@@ -11,10 +12,22 @@ import (
 	"goledger/helpers"
 	"goledger/utils"
 	"gorm.io/gorm"
+	"time"
 )
 
 type ProductCategoryService struct {
 	DB *gorm.DB
+}
+
+type CloneProductCategoryRequest struct {
+	DestinationParentID uint64 `json:"destination_parent_id"`
+	Name                string `json:"name,omitempty"`
+}
+
+type CloneProductCategoryResult struct {
+	RootCategoryID uint64 `json:"root_category_id"`
+	Categories     int    `json:"categories_created"`
+	Products       int    `json:"products_created"`
 }
 
 func NewProductCategoryService(db *gorm.DB) *ProductCategoryService {
@@ -28,6 +41,129 @@ func NewProductCategoryService(db *gorm.DB) *ProductCategoryService {
 		}
 	}
 	return &ProductCategoryService{DB: db}
+}
+
+// CloneStructure duplicates a category subtree and its products without on-hand inventory or prices.
+func (s *ProductCategoryService) CloneStructure(categoryID uint64, tenantID int64, request CloneProductCategoryRequest) (*CloneProductCategoryResult, error) {
+	tx := schemaHelper.Start(s.DB, tenantID)
+	var sourceCategories []models.ProductCategory
+	rootPath := pq.Int64Array{int64(categoryID)}
+	if err := tx.Where("id = ? OR ? <@ ancestors", categoryID, rootPath).Order("id ASC").Find(&sourceCategories).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	if len(sourceCategories) == 0 {
+		schemaHelper.Rollback(tx)
+		return nil, errors.New(error_messages.ProductCategoryNotfound)
+	}
+	sourceByID := make(map[uint64]models.ProductCategory, len(sourceCategories))
+	for _, category := range sourceCategories {
+		sourceByID[category.ID] = category
+	}
+	if _, inSubtree := sourceByID[request.DestinationParentID]; request.DestinationParentID != 0 && inSubtree {
+		schemaHelper.Rollback(tx)
+		return nil, errors.New("destination parent cannot be inside the copied category tree")
+	}
+	var destinationParent models.ProductCategory
+	if request.DestinationParentID > 0 {
+		if err := tx.First(&destinationParent, request.DestinationParentID).Error; err != nil {
+			schemaHelper.Rollback(tx)
+			return nil, errors.New(error_messages.ParentNotFound)
+		}
+	}
+	cloneIDs := make(map[uint64]uint64, len(sourceCategories))
+	clonedCategories := make(map[uint64]models.ProductCategory, len(sourceCategories))
+	createdCategories := 0
+	for len(cloneIDs) < len(sourceCategories) {
+		progress := false
+		for _, source := range sourceCategories {
+			if _, done := cloneIDs[source.ID]; done {
+				continue
+			}
+			newParentID := source.ParentId
+			var newParent models.ProductCategory
+			if source.ID == categoryID {
+				newParentID = request.DestinationParentID
+				newParent = destinationParent
+			} else {
+				var mapped bool
+				newParentID, mapped = cloneIDs[source.ParentId]
+				if !mapped {
+					continue
+				}
+				newParent = clonedCategories[source.ParentId]
+			}
+			name := source.Name
+			if source.ID == categoryID {
+				name = request.Name
+				if name == "" {
+					name = source.Name + " (کپی)"
+				}
+			}
+			clone := models.ProductCategory{
+				Name: name, Description: source.Description, ParentId: newParentID,
+				IsRoot: newParentID == 0, HasChildren: source.HasChildren,
+			}
+			if newParentID > 0 {
+				clone.Ancestors = append(pq.Int64Array{}, newParent.Ancestors...)
+				clone.Ancestors = append(clone.Ancestors, int64(newParent.ID))
+			}
+			if err := tx.Omit("Parent", "Children", "Products").Create(&clone).Error; err != nil {
+				schemaHelper.Rollback(tx)
+				return nil, err
+			}
+			cloneIDs[source.ID] = clone.ID
+			clonedCategories[source.ID] = clone
+			createdCategories++
+			if newParentID > 0 {
+				if err := tx.Model(&models.ProductCategory{}).Where("id = ?", newParentID).Update("has_children", true).Error; err != nil {
+					schemaHelper.Rollback(tx)
+					return nil, err
+				}
+			}
+			progress = true
+		}
+		if !progress {
+			schemaHelper.Rollback(tx)
+			return nil, errors.New("category tree contains an invalid parent relationship")
+		}
+	}
+	var products []models.Product
+	if err := tx.Preload("Taxes").Where("category_id IN ?", categoryIDs(sourceCategories)).Find(&products).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	productService := NewProductService(tx)
+	for _, source := range products {
+		copyProduct := models.Product{
+			Title: source.Title, Description: source.Description,
+			Code:       fmt.Sprintf("COPY-%d-%d", source.ID, time.Now().UnixNano()),
+			CategoryId: cloneIDs[source.CategoryId], IsService: source.IsService,
+			UnitId: source.UnitId, BigUnitId: source.BigUnitId, UnitRatio: source.UnitRatio,
+			Availability: source.Availability, MinimumInventory: source.MinimumInventory,
+			Brand: source.Brand, Adult: source.Adult, Condition: source.Condition,
+			EnergyEfficiencyClass: source.EnergyEfficiencyClass, AgeGroup: source.AgeGroup,
+			Color: source.Color, Gender: source.Gender, Material: source.Material,
+			Size: source.Size, SizeType: source.SizeType, SizeSystem: source.SizeSystem,
+			Taxes: source.Taxes,
+		}
+		if err := productService.createProductInTx(&copyProduct, tenantID, tx); err != nil {
+			schemaHelper.Rollback(tx)
+			return nil, err
+		}
+	}
+	schemaHelper.Commit(tx)
+	return &CloneProductCategoryResult{
+		RootCategoryID: cloneIDs[categoryID], Categories: createdCategories, Products: len(products),
+	}, nil
+}
+
+func categoryIDs(categories []models.ProductCategory) []uint64 {
+	ids := make([]uint64, 0, len(categories))
+	for _, category := range categories {
+		ids = append(ids, category.ID)
+	}
+	return ids
 }
 
 // save given product into database .

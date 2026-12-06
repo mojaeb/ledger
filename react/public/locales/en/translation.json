@@ -271,6 +271,10 @@
   "extra-accounts": {
     "person": {
       "credit-limit": "Credit limit",
+      "credit-mode": "When the limit is exceeded",
+      "credit-mode-warn": "Warn and allow saving",
+      "credit-mode-block": "Block saving",
+      "blacklisted": "On the blacklist",
       "commission-percent": "Commission percent"
     },
     "create": "Create",
@@ -794,9 +798,33 @@
     "parent": "Parent group",
     "actions": "Actions",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "empty": "No person groups have been created yet.",
+    "errors": {
+      "generic": "Could not save the person group.",
+      "not-found": "The person group was not found.",
+      "in-use": "This group has child groups or people and cannot be deleted.",
+      "invalid": "A group name and code are required.",
+      "cycle": "This parent selection would create a group cycle.",
+      "only-people": "Groups can only be assigned to person accounts.",
+      "invalid-settings": "The credit, commission, or price-level settings are invalid."
+    }
+  },
+  "invoice-guards": {
+    "person-blacklisted": "This person is on the blacklist.",
+    "credit-limit-blocked": "This invoice exceeds the person's credit limit.",
+    "credit-limit-warning": "This invoice will exceed the person's credit limit.",
+    "stock-blocked": "There is not enough stock to save this invoice.",
+    "stock-warning": "One or more items have insufficient stock; the invoice will save with a warning."
+  },
+  "invoices": {
+    "counterparty-name": "Printed counterparty name",
+    "shipping-amount": "Shipping amount",
+    "extra-cost-amount": "Purchase extra cost"
   },
   "price-levels": {
+    "invoice-level": "Price level",
+    "load-prices-error": "Could not load prices for the selected level.",
     "title": "Price levels",
     "name": "Level name",
     "sale": "Sale",
@@ -816,10 +844,22 @@
     "product-id": "Product ID",
     "load": "Load prices",
     "save-prices": "Save prices",
+    "prices-saved": "Prices saved.",
+    "no-sale-levels": "No sale price levels have been configured.",
+    "empty": "No price levels have been created yet.",
     "price": "Unit price",
     "big-unit-price": "Large unit price",
     "min-price": "Minimum price",
-    "max-price": "Maximum price"
+    "max-price": "Maximum price",
+    "errors": {
+      "generic": "The price request failed.",
+      "invalid-level": "A level name and at least one pricing purpose are required.",
+      "invalid-product-price": "The product price or price range is invalid.",
+      "too-many": "At most ten price levels are allowed for each purpose.",
+      "assigned-products": "This level is assigned to products and cannot be deleted.",
+      "assigned-people": "This level is a person's default and cannot be deleted.",
+      "outside-range": "The invoice price is outside this level's allowed range."
+    }
   },
   "cheque-books": {
     "title": "Cheque books",
@@ -832,10 +872,22 @@
     "status": "Status",
     "actions": "Actions",
     "leaves": "Leaves",
+    "empty": "No cheque books have been created yet.",
+    "leaves-empty": "This cheque book has no leaves.",
     "number": "Leaf number",
     "cheque_id": "Cheque ID",
     "issue": "Assign to cheque",
-    "void": "Void leaf"
+    "void": "Void leaf",
+    "delete": "Delete cheque book",
+    "delete-confirm": "Delete cheque book {{series}} and its unused leaves?",
+    "errors": {
+      "generic": "The cheque book request failed.",
+      "invalid-book": "The bank account or cheque number range is invalid.",
+      "overlap": "This range overlaps another book with the same bank account and series.",
+      "leaf-not-available": "This leaf is not unused and cannot be assigned.",
+      "invalid-leaf": "The selected leaf is unavailable or its cheque book is closed.",
+      "book-in-use": "This cheque book has issued leaves and cannot be deleted."
+    }
   },
   "opening-period": {
     "title": "Opening setup",
@@ -851,7 +903,18 @@
     "completed": "Opening is finalized and the book is running.",
     "no-book": "Select a fiscal book first.",
     "loading": "Loading opening summary…",
-    "refresh": "Refresh"
+    "empty": "No opening balances have been entered yet. Edit the opening journal to get started.",
+    "refresh": "Refresh",
+    "errors": {
+      "generic": "Opening setup could not be loaded or finalized.",
+      "not-finalized": "Finalize the opening period before regular operations.",
+      "journal-not-found": "The opening journal was not found.",
+      "unbalanced": "The opening journal is empty or unbalanced.",
+      "invalid-date": "The opening date must be within the fiscal book dates.",
+      "not-opening": "This book is not in the opening state.",
+      "locked": "The opening journal cannot be changed after the period starts.",
+      "before-opening": "A journal date cannot be before the opening date."
+    }
   },
   "person-details": {
     "title": "Person roles and contact details",
@@ -918,6 +981,11 @@
       "save": "Save"
     }
   },
+  "phase1-ui": { "retry": "Retry" },
+  "phase1-access": {
+    "load-error": "Access permissions could not be loaded. Refresh the page to try again.",
+    "denied": "Your role does not allow access to this page."
+  },
   "permissions": {
     "title": "Role permissions",
     "helper": "Set allowed paths and actions for each role. Paths usually start with /v1.",
@@ -929,7 +997,12 @@
     "list-title": "Policies",
     "add": "Add",
     "save": "Save permissions",
-    "saved": "Permissions saved"
+    "saved": "Permissions saved",
+    "seed-default-roles": "Add default role permissions",
+    "seed-title": "Complete standard role permissions",
+    "seed-confirm": "Missing default policies will be added to accountant, storekeeper, and seller in the current company. Custom policies will not be removed or replaced.",
+    "seed-result": "Default policies added; accountant: {{accountant}}, storekeeper: {{storekeeper}}, seller: {{seller}}",
+    "cancel": "Cancel"
   },
   "roles": {
     "create-title": "Create role",

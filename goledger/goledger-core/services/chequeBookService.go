@@ -13,6 +13,7 @@ var ErrInvalidChequeBook = errors.New("invalid cheque book range or bank account
 var ErrChequeLeafNotAvailable = errors.New("cheque leaf is not unused")
 var ErrInvalidChequeLeaf = errors.New("selected cheque leaf is unavailable or belongs to a closed cheque book")
 var ErrChequeBookInUse = errors.New("cheque book contains issued cheque leaves")
+var ErrChequeRangeOverlap = errors.New("cheque number range overlaps an existing cheque book of the same bank account and series")
 
 type ChequeBookService struct {
 	DB *gorm.DB
@@ -34,8 +35,8 @@ func (s *ChequeBookService) List(tenantID int64) ([]models.ChequeBook, error) {
 }
 
 func (s *ChequeBookService) Create(tenantID int64, book *models.ChequeBook) error {
-	if book.BankExtraAccountID == 0 || book.Series == "" || book.StartNumber <= 0 || book.EndNumber < book.StartNumber || book.EndNumber-book.StartNumber > 9999 {
-		return ErrInvalidChequeBook
+	if err := validateChequeBookRange(book); err != nil {
+		return err
 	}
 	tx := schemaHelper.Start(s.DB, tenantID)
 	var bank models.ExtraAccount
@@ -47,6 +48,20 @@ func (s *ChequeBookService) Create(tenantID int64, book *models.ChequeBook) erro
 	if err := tx.First(&accountType, bank.ExtraAccountTypeId).Error; err != nil || accountType.Key != "bank" {
 		schemaHelper.Rollback(tx)
 		return ErrInvalidChequeBook
+	}
+	// leaf numbers are only unique per cheque book, so two books of the same bank account and
+	// series must never cover the same numbers (that would let one cheque number be issued twice)
+	var overlapping int64
+	if err := tx.Model(&models.ChequeBook{}).
+		Where("bank_extra_account_id = ? AND series = ? AND start_number <= ? AND end_number >= ?",
+			book.BankExtraAccountID, book.Series, book.EndNumber, book.StartNumber).
+		Count(&overlapping).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return err
+	}
+	if overlapping > 0 {
+		schemaHelper.Rollback(tx)
+		return ErrChequeRangeOverlap
 	}
 	book.LeavesCount = int(book.EndNumber - book.StartNumber + 1)
 	if book.Status == "" {
@@ -206,4 +221,29 @@ func (s *ChequeBookService) Delete(tenantID int64, bookID uint64) error {
 	}
 	schemaHelper.Commit(tx)
 	return nil
+}
+
+// validateChequeBookRange validates the structural fields of a new cheque book:
+// a bank account and a series are required and the leaf range must be a positive,
+// ascending range of at most 10000 leaves.
+func validateChequeBookRange(book *models.ChequeBook) error {
+	if book.BankExtraAccountID == 0 || book.Series == "" || book.StartNumber <= 0 ||
+		book.EndNumber < book.StartNumber || book.EndNumber-book.StartNumber > 9999 {
+		return ErrInvalidChequeBook
+	}
+	return nil
+}
+
+// chequeLeafNumbers returns every leaf number of a cheque book range; numbers are unique by construction.
+func chequeLeafNumbers(start, end int64) []int64 {
+	numbers := make([]int64, 0, end-start+1)
+	for n := start; n <= end; n++ {
+		numbers = append(numbers, n)
+	}
+	return numbers
+}
+
+// chequeRangesOverlap reports whether two inclusive number ranges share at least one number.
+func chequeRangesOverlap(aStart, aEnd, bStart, bEnd int64) bool {
+	return aStart <= bEnd && bStart <= aEnd
 }

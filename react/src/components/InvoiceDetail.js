@@ -40,7 +40,7 @@ const useStyles = makeStyles()((theme) => {
         description: {
             paddingBottom: 0,
             padding: '10px !important',
-            borderRadius: theme.shape.borderRadius,
+            borderRadius: 0,
         },
         descriptionBackgroundGrey: {
             backgroundColor: '#00000022',

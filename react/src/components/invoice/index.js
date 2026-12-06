@@ -31,6 +31,7 @@ import InvoiceFooter from './components/InvoiceFooter'
 import GeneralModals from '../shared/GeneralModals'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Checkbox from '@mui/material/Checkbox'
+import useHotkeys from '../../hooks/useHotkeys'
 // import Header tabs as lazy
 const HeaderTabs = React.lazy(() => import('../../components/HeaderTabs'))
 // import Create Receive page as lazy
@@ -79,6 +80,7 @@ export default function Invoice({
         selectedUnitType,
         handleChangeDiscount,
         handleChangeQuantity,
+        handlePriceLevelChange,
         handleChangeDiscountWithPercent,
         handleOpenPayModal,
         payModalStatus,
@@ -124,6 +126,14 @@ export default function Invoice({
         notEqualPaymentAndInvoiceMoneyModal,
     } = useInvoice({ type, paymentType, showTab, label })
 
+    // keyboard shortcuts: F2 / Ctrl+S = validate & save, F7 / Alt+N = add item row
+    useHotkeys({
+        F2: () => handleValidation(),
+        'Ctrl+S': () => handleValidation(),
+        F7: () => handleAddRecord(),
+        'Alt+N': () => handleAddRecord(),
+    })
+
 
     return (
         <GeneralModals
@@ -157,6 +167,8 @@ export default function Invoice({
                         onSave={handleValidation}
                         style={{ margin: 10 }}
                         form={form}
+                        type={type}
+                        onPriceLevelChange={handlePriceLevelChange}
                         onNewPerson={handleOpenPersonModal}
                         onNewWarehouse={handleOpenWarehouseModal}
                         setForm={setForm}

@@ -45,13 +45,13 @@ export default function useReq() {
                 data,
             })
                 .then(res => {
-                    if (res.status === HTTP_RESPONSE_STATUS.create) {
+                    if (res.status === HTTP_RESPONSE_STATUS.create && typeof res.data?.message === 'string' && res.data.message.trim()) {
                         enqueueSnackbar(
                             res.data.message,
                             { variant: 'success' },
                         )
                     }
-                    if (method.toUpperCase() === METHODS.delete) {
+                    if (method.toUpperCase() === METHODS.delete && typeof res.data?.message === 'string' && res.data.message.trim()) {
                         enqueueSnackbar(
                             res.data.message,
                             { variant: 'success' },

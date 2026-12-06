@@ -22,7 +22,7 @@ const lightTheme = direction => {
             help: green[200],
         },
         // shape: {
-        //     borderRadius: 1
+        //     borderRadius: 0
         // },
         direction: direction ? 'ltr' : 'rtl',
         typography: {

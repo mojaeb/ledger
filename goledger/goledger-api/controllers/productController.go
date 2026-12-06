@@ -43,7 +43,36 @@ func (controller *ProductController) Initialize(router *echo.Group, db *gorm.DB)
 	router.POST("/search", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
 	router.GET("/fast-search", controller.FastSearch)
 	router.POST("/create-by-excel", controller.createByExcel, middlewares.ExcelUploadMiddleware)
+	router.POST("/bulk-update", controller.bulkUpdate)
 
+}
+
+// @Summary bulk update Products
+// @Tags Product
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param input body services.BulkProductUpdate true "Product IDs and fields to update"
+// @Success 200 {object} commons.ApiResponse
+// @Router /products/bulk-update [post]
+// @Security OAuth2Password
+func (controller *ProductController) bulkUpdate(c echo.Context) error {
+	tenantID, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, commons.ApiResponse{Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+	var input services.BulkProductUpdate
+	if err := c.Bind(&input); err != nil {
+		return c.JSON(http.StatusBadRequest, commons.ApiResponse{Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+	if err := controller.service.BulkUpdate(tenantID, input); err != nil {
+		return response.NewBadRequestWithDatabaseLocalizeError(c, "products_", err)
+	}
+	return c.JSON(http.StatusOK, commons.ApiResponse{
+		Message:      controller.localization.LoadMessage(c, localization.SuccessUpdated),
+		ResponseCode: commons.RESP_CODE_OK,
+		Data:         map[string]int{"updated": len(input.IDs)},
+	})
 }
 
 // @Summary create Product

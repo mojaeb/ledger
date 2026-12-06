@@ -23,9 +23,148 @@ type ProductService struct {
 	DB *gorm.DB
 }
 
+type BulkProductUpdate struct {
+	IDs              []uint64                    `json:"ids"`
+	CategoryID       *uint64                     `json:"category_id,omitempty"`
+	MinimumInventory *float64                    `json:"minimum_inventory,omitempty"`
+	Brand            *string                     `json:"brand,omitempty"`
+	Availability     *models.ProductAvailability `json:"availability,omitempty"`
+	PriceLevelID     *uint64                     `json:"price_level_id,omitempty"`
+	Price            *float64                    `json:"price,omitempty"`
+	BigUnitPrice     *float64                    `json:"big_unit_price,omitempty"`
+	MinPrice         *float64                    `json:"min_price,omitempty"`
+	MaxPrice         *float64                    `json:"max_price,omitempty"`
+}
+
 func NewProductService(db *gorm.DB) *ProductService {
 
 	return &ProductService{DB: db}
+}
+
+func (s *ProductService) BulkUpdate(tenantID int64, input BulkProductUpdate) error {
+	hasPriceChanges := input.Price != nil || input.BigUnitPrice != nil || input.MinPrice != nil || input.MaxPrice != nil
+	if len(input.IDs) == 0 || (input.CategoryID == nil && input.MinimumInventory == nil && input.Brand == nil && input.Availability == nil && !hasPriceChanges) {
+		return errors.New("product ids and at least one update field are required")
+	}
+	if hasPriceChanges && (input.PriceLevelID == nil || *input.PriceLevelID == 0) {
+		return errors.New("price level is required for price updates")
+	}
+	for _, value := range []*float64{input.Price, input.BigUnitPrice, input.MinPrice, input.MaxPrice} {
+		if value != nil && *value < 0 {
+			return errors.New("product prices cannot be negative")
+		}
+	}
+	if input.MinPrice != nil && input.MaxPrice != nil && *input.MaxPrice > 0 && *input.MinPrice > *input.MaxPrice {
+		return ErrInvalidProductPrice
+	}
+	if input.MinimumInventory != nil && *input.MinimumInventory < 0 {
+		return errors.New("minimum inventory cannot be negative")
+	}
+	if input.Availability != nil && *input.Availability != models.ProductInStock && *input.Availability != models.ProductOutOfStock && *input.Availability != models.ProductPreOrder {
+		return errors.New("invalid product availability")
+	}
+	updates := map[string]interface{}{}
+	if input.CategoryID != nil {
+		updates["category_id"] = *input.CategoryID
+	}
+	if input.MinimumInventory != nil {
+		updates["minimum_inventory"] = *input.MinimumInventory
+	}
+	if input.Brand != nil {
+		updates["brand"] = strings.TrimSpace(*input.Brand)
+	}
+	if input.Availability != nil {
+		updates["availability"] = *input.Availability
+	}
+	ids := make([]uint64, 0, len(input.IDs))
+	seen := make(map[uint64]bool, len(input.IDs))
+	for _, id := range input.IDs {
+		if id == 0 {
+			return errors.New("invalid product id")
+		}
+		if !seen[id] {
+			seen[id] = true
+			ids = append(ids, id)
+		}
+	}
+	tx := schemaHelper.Start(s.DB, tenantID)
+	if hasPriceChanges {
+		var level models.PriceLevel
+		if err := tx.First(&level, *input.PriceLevelID).Error; err != nil {
+			schemaHelper.Rollback(tx)
+			return ErrInvalidPriceLevel
+		}
+	}
+	if input.CategoryID != nil && *input.CategoryID > 0 {
+		var categoryCount int64
+		if err := tx.Model(&models.ProductCategory{}).Where("id = ?", *input.CategoryID).Count(&categoryCount).Error; err != nil {
+			schemaHelper.Rollback(tx)
+			return err
+		} else if categoryCount == 0 {
+			schemaHelper.Rollback(tx)
+			return errors.New("product category not found")
+		}
+	}
+	var count int64
+	if err := tx.Model(&models.Product{}).Where("id IN ?", ids).Count(&count).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return err
+	}
+	if count != int64(len(ids)) {
+		schemaHelper.Rollback(tx)
+		return errors.New("one or more products were not found")
+	}
+	if err := tx.Model(&models.Product{}).Where("id IN ?", ids).Updates(updates).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return err
+	}
+	if hasPriceChanges {
+		var products []models.Product
+		if err := tx.Select("id").Where("id IN ?", ids).Find(&products).Error; err != nil {
+			schemaHelper.Rollback(tx)
+			return err
+		}
+		for _, product := range products {
+			var price models.ProductPrice
+			err := tx.Where("product_id = ? AND price_level_id = ?", product.ID, *input.PriceLevelID).First(&price).Error
+			if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+				schemaHelper.Rollback(tx)
+				return err
+			}
+			price.ProductID = product.ID
+			price.PriceLevelID = *input.PriceLevelID
+			if input.Price != nil {
+				price.Price = *input.Price
+			}
+			if input.BigUnitPrice != nil {
+				price.BigUnitPrice = *input.BigUnitPrice
+			}
+			if input.MinPrice != nil {
+				price.MinPrice = *input.MinPrice
+			}
+			if input.MaxPrice != nil {
+				price.MaxPrice = *input.MaxPrice
+			}
+			if price.MaxPrice > 0 && price.MinPrice > price.MaxPrice {
+				schemaHelper.Rollback(tx)
+				return ErrInvalidProductPrice
+			}
+			if price.ID == 0 {
+				if err := tx.Create(&price).Error; err != nil {
+					schemaHelper.Rollback(tx)
+					return err
+				}
+			} else if err := tx.Model(&price).Updates(map[string]interface{}{
+				"price": price.Price, "big_unit_price": price.BigUnitPrice,
+				"min_price": price.MinPrice, "max_price": price.MaxPrice,
+			}).Error; err != nil {
+				schemaHelper.Rollback(tx)
+				return err
+			}
+		}
+	}
+	schemaHelper.Commit(tx)
+	return nil
 }
 
 func (s *ProductService) GetNextCode(db *gorm.DB) (string, error) {
@@ -44,15 +183,25 @@ func (s *ProductService) GetNextCode(db *gorm.DB) (string, error) {
 
 // save given product into database .
 func (s *ProductService) Create(product *models.Product, tenantId int64) (*models.Product, error) {
-
 	tx := schemaHelper.Start(s.DB, tenantId)
+	if err := s.createProductInTx(product, tenantId, tx); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	schemaHelper.Commit(tx)
+	savedProduct, err := s.FindById(uint(product.ID), int(tenantId))
+	if err != nil {
+		return nil, err
+	}
+	return savedProduct, nil
+}
+
+func (s *ProductService) createProductInTx(product *models.Product, tenantId int64, tx *gorm.DB) error {
 	extraAccountService := NewExtraAccountService(tx)
 	if strings.Trim(product.Code, " ") == "" {
 		code, err := s.GetNextCode(tx)
 		if err != nil {
-			utils.Log("error", err.Error())
-			schemaHelper.Rollback(tx)
-			return nil, err
+			return err
 		}
 
 		product.Code = code
@@ -60,17 +209,12 @@ func (s *ProductService) Create(product *models.Product, tenantId int64) (*model
 	}
 	err := product.Validate()
 	if err != nil {
-		utils.Log("error", err.Error())
-		schemaHelper.Rollback(tx)
-		return nil, err
+		return err
 	}
 
 	err = tx.Model(&models.Product{}).Create(&product).Error
-	// check response .
 	if err != nil {
-		utils.Log("error", err.Error())
-		schemaHelper.Rollback(tx)
-		return nil, err
+		return err
 	}
 
 	exType := getExtraAccountType(product)
@@ -81,9 +225,7 @@ func (s *ProductService) Create(product *models.Product, tenantId int64) (*model
 		uint64(tenantId),
 		tx)
 	if err != nil {
-		utils.Log("error", err.Error())
-		schemaHelper.Rollback(tx)
-		return nil, err
+		return err
 	}
 
 	product.ExtraAccountID = extraAccount.ID
@@ -92,9 +234,7 @@ func (s *ProductService) Create(product *models.Product, tenantId int64) (*model
 		Select("ExtraAccountID").
 		Update("ExtraAccountID", extraAccount.ID).Error
 	if err != nil {
-		utils.Log("error", err.Error())
-		schemaHelper.Rollback(tx)
-		return nil, err
+		return err
 	}
 
 	if product.Taxes != nil {
@@ -106,18 +246,11 @@ func (s *ProductService) Create(product *models.Product, tenantId int64) (*model
 		product.Taxes = nil
 		err = tx.Model(&product).Association("Taxes").Append(taxes)
 		if err != nil {
-			utils.Log("error", err.Error())
-			schemaHelper.Rollback(tx)
-			return nil, err
+			return err
 		}
 		product.Taxes = taxes
 	}
-	schemaHelper.Commit(tx)
-	savedProduct, err := s.FindById(uint(product.ID), int(tenantId))
-	if err != nil {
-		return nil, err
-	}
-	return savedProduct, err
+	return nil
 }
 
 func (s *ProductService) FindByExternalCode(code string, tenantId int64) (*models.Product, error) {

@@ -78,7 +78,7 @@ const useStyles = makeStyles()(theme => {
                 display: 'inline-block',
                 fontWeight: 'bold',
                 backgroundColor: '#00000014',
-                borderRadius: 5
+                borderRadius: 0
             },
         },
         listItem: {
@@ -94,7 +94,7 @@ const useStyles = makeStyles()(theme => {
             background: theme.palette.lightPrimary,
             padding: 10,
             marginTop: 10,
-            borderRadius: theme.shape.borderRadius
+            borderRadius: 0
         },
         paperSheet: {
             width: 400,

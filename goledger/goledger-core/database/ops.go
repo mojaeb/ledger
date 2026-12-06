@@ -10,6 +10,7 @@ func MigratePublicTables(db *gorm.DB) error {
 		&models.Tenant{},
 		&models.Member{},
 		&models.TenantMember{},
+		&models.LoginLog{},
 	)
 }
 

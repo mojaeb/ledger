@@ -275,6 +275,8 @@ func (a *App) setRouters() {
 
 	infoController := controllers.InfoController{}
 	infoController.Initialize(a.router, a.Db)
+	authController := controllers.AuthController{}
+	authController.Initialize(a.router, a.Db)
 
 	adminRouter := a.router.Group("/admin", middleware.BasicAuth(middlewares.BasicAuthValidator))
 
@@ -286,6 +288,8 @@ func (a *App) setRouters() {
 	// CREATE new route for API Version 1
 
 	v1Router := a.router.Group("/v1", middlewares.JWTMiddleware)
+	// audit trail of every state-changing call (must be registered before the sub-groups below are created)
+	v1Router.Use(middlewares.AuditMiddleware(a.Db))
 	//v1Router := a.router.Group("/v1")
 
 	// Policy Route
@@ -344,6 +348,9 @@ func (a *App) setRouters() {
 	reportsRouter := v1Router.Group("/reports", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
 	reportsController := controllers.ReportsController{}
 	reportsController.Initialize(reportsRouter, a.Db) // Reports Routes
+	// sales, profit, price list, stock valuation and saved reports share the /reports group
+	advancedReportsController := controllers.AdvancedReportsController{}
+	advancedReportsController.Initialize(reportsRouter, a.Db)
 
 	// dashboard reports routes .
 	dashboardReportsControllerRouter := v1Router.Group("/dashboard-reports", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
@@ -431,6 +438,96 @@ func (a *App) setRouters() {
 	priceLevelsController := controllers.PriceLevelsController{}
 	priceLevelsController.Initialize(priceLevelRouter, productRouter, a.Db)
 
+	// orders Route
+	ordersRouter := v1Router.Group("/orders", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	ordersController := controllers.OrdersController{}
+	ordersController.Initialize(ordersRouter, a.Db)
+
+	// invoice guards Route (read only credit/stock checks)
+	invoiceGuardsRouter := v1Router.Group("/invoice-guards", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	invoiceGuardsController := controllers.InvoiceGuardController{}
+	invoiceGuardsController.Initialize(invoiceGuardsRouter, a.Db)
+
+	// payment allocations Route
+	paymentAllocationsRouter := v1Router.Group("/payment-allocations", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	paymentAllocationsController := controllers.PaymentAllocationController{}
+	paymentAllocationsController.Initialize(paymentAllocationsRouter, a.Db)
+
+	// treasury Route (bank fees, POS)
+	treasuryRouter := v1Router.Group("/treasury", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	treasuryController := controllers.TreasuryController{}
+	treasuryController.Initialize(treasuryRouter, a.Db)
+
+	// cheque print templates Route
+	chequePrintRouter := v1Router.Group("/cheque-print-templates", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware)
+	chequePrintController := controllers.ChequePrintController{}
+	chequePrintController.Initialize(chequePrintRouter, a.Db)
+
+	// advanced inventory operations Route
+	inventoryOpsRouter := v1Router.Group("/inventory-ops", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	inventoryOpsController := controllers.InventoryOpsController{}
+	inventoryOpsController.Initialize(inventoryOpsRouter, a.Db)
+
+	// installments Route
+	installmentContractsRouter := v1Router.Group("/installment-contracts", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	installmentItemsRouter := v1Router.Group("/installment-items", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	installmentController := controllers.InstallmentController{}
+	installmentController.Initialize(installmentContractsRouter, installmentItemsRouter, a.Db)
+
+	// accounting operations Route (period locks, reconciliation, finalize)
+	periodLocksRouter := v1Router.Group("/period-locks", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	reconciliationRouter := v1Router.Group("/reconciliation", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	journalOpsRouter := v1Router.Group("/journal-ops", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	accountingOpsController := controllers.AccountingOpsController{}
+	accountingOpsController.Initialize(periodLocksRouter, reconciliationRouter, journalOpsRouter, a.Db)
+
+	// utilities Route (reminders, notes, user settings, dashboard, backups)
+	remindersRouter := v1Router.Group("/reminders", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	notesRouter := v1Router.Group("/notes", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	userSettingsRouter := v1Router.Group("/user-settings", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware)
+	userDashboardRouter := v1Router.Group("/user-dashboard", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware)
+	backupsRouter := v1Router.Group("/backups", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware)
+	utilitiesController := controllers.UtilitiesController{}
+	utilitiesController.Initialize(remindersRouter, notesRouter, userSettingsRouter, userDashboardRouter, backupsRouter, a.Db)
+
+	phoneBookRouter := v1Router.Group("/phonebook", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware)
+	phoneBookRouter.GET("", utilitiesController.PhoneBook)
+
+	// security Route (audit trail, login log, member limits, permission matrix)
+	auditLogsRouter := v1Router.Group("/audit-logs", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	loginLogsRouter := v1Router.Group("/login-logs", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware)
+	memberLimitsRouter := v1Router.Group("/member-limits", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware)
+	permissionsRouter := v1Router.Group("/permissions", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware)
+	securityController := controllers.SecurityController{}
+	securityController.Initialize(auditLogsRouter, loginLogsRouter, memberLimitsRouter, permissionsRouter, a.router, a.Db)
+
+	// production Route (formulas, orders; the production report joins the /reports group)
+	productionFormulasRouter := v1Router.Group("/production-formulas", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	productionOrdersRouter := v1Router.Group("/production-orders", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	productionController := controllers.ProductionController{}
+	productionController.Initialize(productionFormulasRouter, productionOrdersRouter, reportsRouter, a.Db)
+
+	// fixed assets Route (the asset statement joins the /reports group)
+	assetGroupsRouter := v1Router.Group("/asset-groups", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	assetRatesRouter := v1Router.Group("/asset-rates", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	fixedAssetsRouter := v1Router.Group("/fixed-assets", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	depreciationRouter := v1Router.Group("/depreciation", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	assetController := controllers.AssetController{}
+	assetController.Initialize(assetGroupsRouter, assetRatesRouter, fixedAssetsRouter, depreciationRouter, reportsRouter, a.Db)
+
+	// payroll Route (the insurance list joins the /reports group)
+	payrollParamsRouter := v1Router.Group("/payroll-params", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	taxBracketsRouter := v1Router.Group("/tax-brackets", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	payItemsRouter := v1Router.Group("/pay-items", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	employeesRouter := v1Router.Group("/employees", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	employmentContractsRouter := v1Router.Group("/employment-contracts", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	attendanceRouter := v1Router.Group("/attendance", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	bonusPenaltiesRouter := v1Router.Group("/bonus-penalties", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	payrollRunsRouter := v1Router.Group("/payroll-runs", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	payslipsRouter := v1Router.Group("/payslips", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
+	payrollController := controllers.PayrollController{}
+	payrollController.Initialize(controllers.PayrollRouters{Params: payrollParamsRouter, Brackets: taxBracketsRouter, Items: payItemsRouter, Employees: employeesRouter, Contracts: employmentContractsRouter, Attendance: attendanceRouter, Bonuses: bonusPenaltiesRouter, Runs: payrollRunsRouter, Payslips: payslipsRouter, Reports: reportsRouter}, a.Db)
+
 	// inventory Route
 	inventoryRouter := v1Router.Group("/inventory", middlewares.TenantMiddleWare(a.Db), middlewares.MemberMiddleware(a.Db), middlewares.PolicyMiddleware, middlewares.BookMiddleware(a.Db))
 	inventoryController := controllers.InventoryController{}
@@ -457,6 +554,12 @@ func (a *App) setRouters() {
 func (a *App) Run(port string) error {
 	if port == "" {
 		port = "8081"
+	}
+
+	// optional daily backups (only when BACKUP_AUTO_ENABLED=true)
+	if scheduler := services.NewBackupSchedulerFromEnv(a.Db); scheduler != nil {
+		scheduler.Start()
+		defer scheduler.Stop()
 	}
 
 	return a.router.Start(":" + port)

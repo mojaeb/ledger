@@ -139,6 +139,7 @@ export default function ProductCategories({isDropDown, onClick}) {
     const initialState = { status: false, states: {defaultParent: null, editObject: null}}
     const [createAndUpdateModal, setCreateAndUpdateModal] = useState(initialState)
     const [deleteDialogStatus, setDeleteDialogStatus] = useState(null)
+    const [cloneDialogStatus, setCloneDialogStatus] = useState(null)
 
     const handleOpenCreateAndUpdateModalForAdd = () => setCreateAndUpdateModal({ ...createAndUpdateModal, status: true, states: {...createAndUpdateModal.states, defaultParent: null} })
     const handleCreateByParent = (parentObj) => setCreateAndUpdateModal({ ...createAndUpdateModal, status: true, states: {...createAndUpdateModal.states, defaultParent: parentObj} })
@@ -149,6 +150,8 @@ export default function ProductCategories({isDropDown, onClick}) {
     const handleCloseCreateAndUpdateModal = () => setCreateAndUpdateModal(initialState)
     const handleOpenDeleteDialog = obj => setDeleteDialogStatus(obj)
     const handleCloseDeleteDialog = () => setDeleteDialogStatus(null)
+    const handleCloseCloneDialog = () => setCloneDialogStatus(null)
+    const handleOpenCloneDialog = category => setCloneDialogStatus(category)
 
     const handleGetCategories = () => {
         playLoading()
@@ -171,6 +174,19 @@ export default function ProductCategories({isDropDown, onClick}) {
                 handleGetCategories()
                 handleCloseDeleteDialog()
                 stopLoading()
+            })
+            .catch(() => stopLoading())
+    }
+    const handleClone = () => {
+        if (!cloneDialogStatus) return
+        playLoading()
+        req(`product-categories/${cloneDialogStatus.id}/clone-structure`, 'post', {
+            destination_parent_id: cloneDialogStatus.parent_id || 0,
+            name: `${cloneDialogStatus.name} (کپی)`,
+        })
+            .then(() => {
+                handleCloseCloneDialog()
+                handleGetCategories()
             })
             .catch(() => stopLoading())
     }
@@ -205,6 +221,7 @@ export default function ProductCategories({isDropDown, onClick}) {
                         onAdd={handleCreateByParent}
                         onDelete={handleOpenDeleteDialog}
                         onEdit={handleEdit}
+                        onClone={handleOpenCloneDialog}
                         onClick={onClick}
                     />
                 </div>
@@ -225,6 +242,15 @@ export default function ProductCategories({isDropDown, onClick}) {
                     actions={{click: 'حذف', close: 'لغو', color: 'primary'}}
                     title={"حذف دسته بندی"}
                     content={`آیا از حذف دسته بندی ' ${deleteDialogStatus && deleteDialogStatus.name} ' اطمینان دارید؟`}
+                />
+                <ActionDialog
+                    onClick={handleClone}
+                    onClose={handleCloseCloneDialog}
+                    open={Boolean(cloneDialogStatus)}
+                    loading={loading}
+                    actions={{click: 'کپی ساختار', close: 'لغو', color: 'primary'}}
+                    title="کپی ساختار دسته کالا"
+                    content={`زیرشاخه‌ها و کالاهای «${cloneDialogStatus && cloneDialogStatus.name}» کپی شوند؟ موجودی و قیمت کپی نمی‌شوند.`}
                 />
             </div>
         )
@@ -248,6 +274,7 @@ export default function ProductCategories({isDropDown, onClick}) {
                             onAdd={handleCreateByParent}
                             onDelete={handleOpenDeleteDialog}
                             onEdit={handleEdit}
+                            onClone={handleOpenCloneDialog}
                         />
                     </div>
                 </Paper>
@@ -269,6 +296,15 @@ export default function ProductCategories({isDropDown, onClick}) {
                 actions={{click: 'حذف', close: 'لغو', color: 'primary'}}
                 title={"حذف دسته بندی"}
                 content={`آیا از حذف دسته بندی ' ${deleteDialogStatus && deleteDialogStatus.name} ' اطمینان دارید؟`}
+            />
+            <ActionDialog
+                onClick={handleClone}
+                onClose={handleCloseCloneDialog}
+                open={Boolean(cloneDialogStatus)}
+                loading={loading}
+                actions={{click: 'کپی ساختار', close: 'لغو', color: 'primary'}}
+                title="کپی ساختار دسته کالا"
+                content={`زیرشاخه‌ها و کالاهای «${cloneDialogStatus && cloneDialogStatus.name}» کپی شوند؟ موجودی و قیمت کپی نمی‌شوند.`}
             />
         </Layout>
     )

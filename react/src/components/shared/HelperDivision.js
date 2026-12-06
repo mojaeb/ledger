@@ -15,7 +15,7 @@ const useHelperStyles = makeStyles()(theme => ({
         padding: 14,
         marginRight: 15,
         lineHeight: 0,
-        borderRadius: '100%',
+        borderRadius: 0,
         color: theme.palette.primary.main,
         backgroundColor: alpha(theme.palette.primary.main, .2)
     },
@@ -23,7 +23,7 @@ const useHelperStyles = makeStyles()(theme => ({
         padding: 8,
         marginRight: 8,
         lineHeight: 0,
-        borderRadius: '100%',
+        borderRadius: 0,
         color: theme.palette.primary.main,
         backgroundColor: alpha(theme.palette.primary.main, .2)
     },

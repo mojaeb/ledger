@@ -63,7 +63,7 @@ export const FILTER_DRAWER_ITEM_TYPES = {
 //         },
 //     },
 //     input: {
-//         borderRadius: 4,
+//         borderRadius: 0,
 //         position: 'relative',
 //         backgroundColor: 'inherit',
 //         border: '1px solid #ced4da',
@@ -71,7 +71,7 @@ export const FILTER_DRAWER_ITEM_TYPES = {
 //         padding: '10px 26px 10px 12px',
 //         // Use the system font instead of the default Roboto font.
 //         '&:focus': {
-//             borderRadius: 4,
+//             borderRadius: 0,
 //             'label + &': {
 //                 marginTop: 10,
 //             },

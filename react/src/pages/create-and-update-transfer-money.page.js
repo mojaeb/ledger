@@ -42,13 +42,13 @@ const useStyles = makeStyles()(theme => (
             display: 'flex',
             flexDirection: 'column',
             padding: 20,
-            borderRadius: theme.shape.borderRadius,
+            borderRadius: 0,
 
         },
         iconContainer: {
             padding: 20,
             '& div': {
-                borderRadius: theme.shape.borderRadius,
+                borderRadius: 0,
                 borderWidth: 2,
                 borderColor: theme.palette.secondary.main,
                 borderStyle: 'solid',

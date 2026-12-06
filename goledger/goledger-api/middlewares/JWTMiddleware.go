@@ -42,19 +42,29 @@ func JWTMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 		} else {
 			iss := utils.GetEnvProperty("IDENTITY_SERVER", nil)
 			headerAuthorization := context.Request().Header.Get("Authorization")
-			tokenString := strings.Trim(headerAuthorization, "Bearer")
-			tokenString = strings.Trim(tokenString, " ")
+			parts := strings.Fields(headerAuthorization)
 
-			if tokenString == "" {
+			if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
 				return echo.NewHTTPError(401, map[string]string{"Message": "No Token Provided"})
 			}
 
-			token, err := jwt.Parse(tokenString, getKey)
-			//token, err := jwt.Parse(tokenString, getLocalKey)
-			if err != nil {
+			issuer := iss + "/"
+			requireIssuer := false
+			token, err := jwt.Parse(parts[1], func(token *jwt.Token) (interface{}, error) {
+				if _, local := token.Method.(*jwt.SigningMethodHMAC); local {
+					if token.Method != jwt.SigningMethodHS256 || utils.GetEnvProperty("JWT_SIGN_KEY", nil) == "" {
+						return nil, errors.New("local JWT signing is not configured for this method")
+					}
+					issuer = utils.JWTIssuer()
+					requireIssuer = true
+					return utils.LocalJWTKey(token)
+				}
+				return getKey(token)
+			})
+			if err != nil || !token.Valid {
 				return echo.NewHTTPError(401, map[string]string{"Message": "InValid Token"})
 			}
-			checkIss := token.Claims.(jwt.MapClaims).VerifyIssuer(iss+"/", false)
+			checkIss := token.Claims.(jwt.MapClaims).VerifyIssuer(issuer, requireIssuer)
 			if !checkIss {
 				return echo.NewHTTPError(401, map[string]string{"Message": " Invalid issuer"})
 			}

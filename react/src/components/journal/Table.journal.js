@@ -49,11 +49,11 @@ const useStyle = makeStyles()(theme => ({
         alignItems: 'center',
         backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[50],
         padding: 20,
-        borderRadius: 5,
+        borderRadius: 0,
     },
     label: {
         backgroundColor: theme.palette.lightPrimary,
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         padding: '1px 10px',
         margin: '0 7px',
         fontSize: 12,

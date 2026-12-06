@@ -194,11 +194,29 @@ func (service *ChequeService) PassCheque(id uint64,
 		return err
 	}
 
+	if cheque.ChequeType == models.PayableCheque && cheque.ChequeBookID != nil {
+		var chequeBook models.ChequeBook
+		if err := tx.First(&chequeBook, *cheque.ChequeBookID).Error; err != nil {
+			schemaHelper.Rollback(tx)
+			return fmt.Errorf("load payable cheque book: %w", err)
+		}
+		var bank models.ExtraAccount
+		if err := tx.First(&bank, chequeBook.BankExtraAccountID).Error; err != nil {
+			schemaHelper.Rollback(tx)
+			return fmt.Errorf("load cheque book bank account: %w", err)
+		}
+		if cheque.ChequeStatus == models.ChequeTransferedToBank {
+			debitAccount = uint64(setting.PassingDocsAccountCode)
+		}
+		creditAccount = uint64(setting.BankAccountCode)
+		creditExtraAccountCode = uint64(bank.Code)
+	}
+
 	res := tx.Model(&cheque).Select("ChequeStatus").Updates(&models.Cheque{ChequeStatus: models.ChequePassed})
 	if res.Error != nil {
-		utils.Log("error", err)
+		utils.Log("error", res.Error)
 		schemaHelper.Rollback(tx)
-		return err
+		return res.Error
 	}
 
 	if cheque.ChequeType == models.PayableCheque {
@@ -336,9 +354,9 @@ func (service *ChequeService) PassingProgressCheque(id uint64,
 
 	res := tx.Model(&cheque).Select("ChequeStatus", "ProcessingBankAccountCode").Updates(&models.Cheque{ChequeStatus: models.ChequeTransferedToBank, ProcessingBankAccountCode: extraAccountCode})
 	if res.Error != nil {
-		utils.Log("error", err)
+		utils.Log("error", res.Error)
 		schemaHelper.Rollback(tx)
-		return err
+		return res.Error
 	}
 
 	if cheque.ChequeType == models.PayableCheque {
@@ -480,9 +498,9 @@ func (service *ChequeService) GiveBackCheque(id uint64,
 
 	res := tx.Model(&cheque).Select("ChequeStatus").Updates(&models.Cheque{ChequeStatus: models.ChequeGivenBack})
 	if res.Error != nil {
-		utils.Log("error", err)
+		utils.Log("error", res.Error)
 		schemaHelper.Rollback(tx)
-		return err
+		return res.Error
 	}
 
 	debitTnx := &models.Transaction{
@@ -654,9 +672,9 @@ func (service *ChequeService) ReturnCheque(id uint64,
 
 	res := tx.Model(&cheque).Select("ChequeStatus").Updates(&models.Cheque{ChequeStatus: models.ChequeReturned})
 	if res.Error != nil {
-		utils.Log("error", err)
+		utils.Log("error", res.Error)
 		schemaHelper.Rollback(tx)
-		return err
+		return res.Error
 	}
 
 	debitTnx := &models.Transaction{

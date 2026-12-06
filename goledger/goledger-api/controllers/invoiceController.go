@@ -2,6 +2,8 @@ package controllers
 
 import (
 	"encoding/json"
+	"errors"
+	"time"
 	"fmt"
 	"github.com/labstack/echo/v4"
 	"goledger/commons"
@@ -23,6 +25,8 @@ type InvoiceController struct {
 	configService *services.InvoiceConfigService
 	logService    *services.UserLogService
 	localization  *localization.Localization
+	limitService  *services.MemberLimitService
+	auditService  *services.AuditService
 }
 
 /*
@@ -34,6 +38,8 @@ func (controller *InvoiceController) Initialize(router *echo.Group, db *gorm.DB)
 	controller.service = services.NewInvoiceService(db)
 	controller.configService = services.NewInvoiceConfigService(db)
 	controller.logService = services.NewUserLogService(db)
+	controller.limitService = services.NewMemberLimitService(db)
+	controller.auditService = services.NewAuditService(db)
 
 	controller.localization = localization.NewLocalization()
 
@@ -105,6 +111,9 @@ func (controller *InvoiceController) create(ctx echo.Context) error {
 	if err != nil {
 		utils.Log("warning", err.Error())
 		configId = 0
+	}
+	if controller.enforceInvoiceLimits(ctx, tenantId, &model, nil) {
+		return nil
 	}
 	result, err := controller.service.Create(&model, uint64(configId), tenantId, ignoreJournal, forceCash)
 
@@ -258,6 +267,9 @@ func (controller *InvoiceController) update(c echo.Context) error {
 			model.BookId = book.(*models.Book).ID
 		}
 	}
+	if controller.enforceInvoiceLimits(c, tenantId, &model, j) {
+		return nil
+	}
 	configId, err := utils.ConvertStringToInt(c.QueryParam("config_id"))
 	if err != nil {
 		utils.Log("warning", err.Error())
@@ -266,6 +278,16 @@ func (controller *InvoiceController) update(c echo.Context) error {
 	model.ID = uint64(id)
 	updated, err := controller.service.Update(&model, uint64(configId), tenantId, ignoreJournal, forceCash)
 
+	if errors.Is(err, services.ErrVersionConflict) {
+		// optimistic lock: the invoice was changed by someone else after the client loaded it
+		return c.JSON(
+			http.StatusConflict,
+			commons.ApiResponse{
+				Message:      err.Error(),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+				Data:         nil,
+			})
+	}
 	if err != nil {
 
 		return c.JSON(
@@ -278,6 +300,7 @@ func (controller *InvoiceController) update(c echo.Context) error {
 
 	} else {
 
+		controller.auditInvoiceChange(c, tenantId, uint64(id), j, updated)
 		return c.JSON(
 			http.StatusOK,
 			commons.ApiResponse{
@@ -531,4 +554,45 @@ func (controller *InvoiceController) getLedgerReport(c echo.Context) error {
 		Filters:      result.Filters,
 		ResponseCode: commons.RESP_CODE_OK,
 		Message:      message})
+}
+
+// enforceInvoiceLimits applies the business limits of the logged-in user (maximum discount percent, maximum
+// invoice amount, how old an invoice may be to be edited). It returns true when it already answered 403.
+// The figures are estimated from the lines the client sent, so the check is a guard rail, not an accounting
+// calculation; a failure to read the limits is logged and does not block the user.
+func (controller *InvoiceController) enforceInvoiceLimits(c echo.Context, tenantId int64, model *models.Invoice, stored *models.Invoice) bool {
+	username, _ := c.Get("username").(string)
+	if username == "" {
+		return false
+	}
+	limits, err := controller.limitService.Get(tenantId, username)
+	if err != nil {
+		utils.Log("error", "member limits: "+err.Error())
+		return false
+	}
+	if len(limits) == 0 {
+		return false
+	}
+	gross, discount, net := services.InvoiceDraftTotals(model.Lines)
+	input := services.InvoiceLimitInput{Gross: gross, Discount: discount, Net: net, Now: time.Now(), IsUpdate: stored != nil}
+	if stored != nil {
+		input.InvoiceDate = stored.DateTime
+	}
+	if err := services.EvaluateInvoiceLimits(limits, input); err != nil {
+		_ = c.JSON(http.StatusForbidden, commons.ApiResponse{Message: err.Error(), ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR})
+		return true
+	}
+	return false
+}
+
+// auditInvoiceChange stores the before/after snapshot and the changed fields of an edited invoice.
+func (controller *InvoiceController) auditInvoiceChange(c echo.Context, tenantId int64, id uint64, before, after *models.Invoice) {
+	username, _ := c.Get("username").(string)
+	var bookID uint64
+	if book, ok := c.Get("book").(*models.Book); ok && book != nil {
+		bookID = book.ID
+	}
+	if err := controller.auditService.RecordChange(tenantId, bookID, username, "UPDATE invoices", "invoices", id, before, after, c.RealIP()); err != nil {
+		utils.Log("error", "audit: could not record invoice change: "+err.Error())
+	}
 }

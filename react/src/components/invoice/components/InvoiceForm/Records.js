@@ -19,7 +19,7 @@ const useStyles = makeStyles()(theme => ({
         padding: '5px 10px',
         display: 'inline-block',
         backgroundColor: alpha(theme.palette.primary.main, 0.1),
-        borderRadius: theme.shape.borderRadius + 2,
+        borderRadius: 0,
         textAlign: 'center',
         color: theme.palette.primary.main,
     },
@@ -35,7 +35,7 @@ const useStyles = makeStyles()(theme => ({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
     }
 
 }))

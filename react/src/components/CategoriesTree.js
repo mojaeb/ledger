@@ -11,6 +11,7 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'
 import CircularProgress from '@mui/material/CircularProgress'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
+import FileCopyIcon from '@mui/icons-material/FileCopy'
 import { useSpring, animated } from 'react-spring'
 
 
@@ -58,7 +59,7 @@ TransitionComponent.propTypes = {
 const StyledTreeItem = styled(TreeItem)(({ theme }) => ({
     [`& .${treeItemClasses.content}`]: {
         padding: 10,
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         '& #tree-icon-button': {
             opacity: 0,
         },
@@ -86,7 +87,7 @@ const useStyles = makeStyles()({
     },
 })
 
-const Item = ({ children, label, isLoading, onAdd, onClick, itemId, node, onDelete, onEdit, onClickNode }) => {
+const Item = ({ children, label, isLoading, onAdd, onClick, itemId, node, onDelete, onEdit, onClone, onClickNode }) => {
     const handleAdd = (e) => {
         e.preventDefault()
         onAdd(node)
@@ -98,6 +99,11 @@ const Item = ({ children, label, isLoading, onAdd, onClick, itemId, node, onDele
     const handleEdit = (e) => {
         e.preventDefault()
         onEdit(node)
+    }
+    const handleClone = (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        onClone && onClone(node)
     }
     return (
         <StyledTreeItem
@@ -118,6 +124,9 @@ const Item = ({ children, label, isLoading, onAdd, onClick, itemId, node, onDele
                                 <IconButton onClick={handleEdit} size={'small'}>
                                     <EditIcon/>
                                 </IconButton>&nbsp;&nbsp;
+                                {onClone && <IconButton onClick={handleClone} size={'small'} title="کپی ساختار">
+                                    <FileCopyIcon/>
+                                </IconButton>}&nbsp;&nbsp;
                                 <IconButton onClick={handleAdd} size={'small'}>
                                     <AddCircleOutlineIcon/>
                                 </IconButton>
@@ -132,7 +141,7 @@ const Item = ({ children, label, isLoading, onAdd, onClick, itemId, node, onDele
     )
 }
 
-export default function CustomizedTreeView({ data, onAdd, onDelete, onEdit, onClick }) {
+export default function CustomizedTreeView({ data, onAdd, onDelete, onEdit, onClone, onClick }) {
     const { classes } = useStyles()
     return (
         <SimpleTreeView
@@ -149,6 +158,7 @@ export default function CustomizedTreeView({ data, onAdd, onDelete, onEdit, onCl
                     onClick={onClick}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    onClone={onClone}
                     node={item}
                     onAdd={onAdd}
                     name={item.name}
@@ -160,7 +170,7 @@ export default function CustomizedTreeView({ data, onAdd, onDelete, onEdit, onCl
     )
 }
 
-const ItemByChildren = ({ name, children, itemId, onAdd, node, onDelete, onEdit, onClick }) => {
+const ItemByChildren = ({ name, children, itemId, onAdd, node, onDelete, onEdit, onClone, onClick }) => {
     return (
         <Item
             itemId={itemId}
@@ -170,6 +180,7 @@ const ItemByChildren = ({ name, children, itemId, onAdd, node, onDelete, onEdit,
             onEdit={onEdit}
             onClickNode={e => () => { if (onClick) onClick(e) }}
             onDelete={onDelete}
+            onClone={onClone}
         >
             {children === undefined ? null : children && children.length ? children.map(ch => (
                 <ItemByChildren
@@ -180,6 +191,7 @@ const ItemByChildren = ({ name, children, itemId, onAdd, node, onDelete, onEdit,
                     node={ch}
                     name={ch.name}
                     onDelete={onDelete}
+                    onClone={onClone}
                     children={ch.children}
                     itemId={ch.id}
                 />

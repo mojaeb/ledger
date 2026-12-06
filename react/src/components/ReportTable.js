@@ -53,7 +53,7 @@ const useStyles = makeStyles()(theme => ({
     },
     collapseContainer: {
         marginTop: 20,
-        borderRadius: 5,
+        borderRadius: 0,
         paddingTop: 10,
         marginBottom: 5,
         paddingBottom: 10,
@@ -62,7 +62,7 @@ const useStyles = makeStyles()(theme => ({
     prevReminder: {
         padding: '10px 10px',
         margin: '20px 0 0',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[50],
     },
     textOverflow: {
@@ -435,7 +435,7 @@ const ReportFilter = (props) => {
             {props.isTurnover ? (
                 <Collapse in={filterCollapse} addEndListener={() => {
                 }}>
-                    <Grid container direction={'row'} style={{ marginTop: 20, marginBottom: 5, backgroundColor: '#00000004', padding: 10, borderRadius: 5, }}>
+                    <Grid container direction={'row'} style={{ marginTop: 20, marginBottom: 5, backgroundColor: '#00000004', padding: 10, borderRadius: 0, }}>
                         <Grid item style={{ margin: '0 10px' }}>
                             <TextField
                                 value={filterForm.fromCode}
@@ -632,7 +632,7 @@ const useFooterStyles = makeStyles()(theme => ({
     footerNumber: {
         backgroundColor: theme.palette.lightPrimary,
         padding: '4px 10px',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
     },
 }))
 

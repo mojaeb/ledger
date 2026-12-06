@@ -6,6 +6,7 @@ import { green } from '@mui/material/colors'
 import { Prompt, useHistory, useLocation } from 'react-router-dom'
 import JournalTable from '../components/journal/Table.journal'
 import JournalHeader from '../components/journal/Header.journal'
+import OpeningBalancesDialog from '../components/journal/OpeningBalancesDialog'
 import { journalTypes } from '../utils/enums'
 import useReq from '../utils/services/journals/useReq'
 import { createJournalURL, getExtraAccountByTypeURL, getJournalById, getOpeningAccounts } from '../utils/urls'
@@ -32,6 +33,7 @@ import NumberField from '../components/InputFields/NumberField'
 import { checkCodeInDocAccounts } from '../utils/common/checkCodeInDocAccounts'
 import moment from 'moment'
 import FooterPaper from '../components/shared/FooterPaper'
+import useHotkeys from '../hooks/useHotkeys'
 
 export const useStyles = makeStyles()(theme => ({
     table: {
@@ -63,7 +65,7 @@ export const useStyles = makeStyles()(theme => ({
         padding: 10,
         display: 'flex',
         flexDirection: 'row',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         marginTop: 15,
         '& p': {
             margin: '0 20px',
@@ -137,6 +139,8 @@ const CreateJournalPage = (props) => {
     const {setRouteName} = useRouteName()
 
     const [chequeModal, setChequeModal] = useState(null)
+    const [openingBalancesOpen, setOpeningBalancesOpen] = useState(false)
+    const openingBalanceRowID = React.useRef(0)
     const openChequeModalStatus = Boolean(chequeModal)
 
     const handleOpenChequeModal = (index, row) => {
@@ -155,6 +159,20 @@ const CreateJournalPage = (props) => {
 
     const handleChangeDate = (prevDate) => setDate(prevDate)
     const handleChangeMemo = (e) => setMemo(e.target.value)
+    const appendOpeningBalances = lines => {
+        const newRows = lines.map(line => ({
+            ...journalModel,
+            ...line,
+            id: `opening-balance-${++openingBalanceRowID.current}`,
+        }))
+        setFormState(current => ({
+            ...current,
+            memo: current.memo || 'سند افتتاحیه',
+            journalList: [...current.journalList, ...newRows],
+            isEditForm: false,
+        }))
+        setOpeningBalancesOpen(false)
+    }
     const handleAddJournal = () => {
         const nowDate = new Date()
         setJournalList([...journalList, { ...journalModel, id: hash(nowDate.toJSON()) }])
@@ -200,6 +218,10 @@ const CreateJournalPage = (props) => {
     const handleCreateJournal = () => {
         const convertedJournals = journalList.map((j) => {
             return {
+                ...(journalTypes[journalTypeSelection] === journalTypes.opening ? {
+                    ...(Number.isInteger(j.id) ? { id: j.id } : null),
+                    meta: j.meta,
+                } : null),
                 credit: parseInt(j.credit) || 0,
                 debit: parseInt(j.debit) || 0,
                 default_account_id: j.account.id,
@@ -207,6 +229,7 @@ const CreateJournalPage = (props) => {
                 memo: j.memo,
                 ...(j.cheque ? {
                     meta: {
+                        ...j.meta,
                         cheque: {
                             amount: parseInt(j.cheque.amount),
                             bank_branch: j.cheque.bankBranch,
@@ -255,6 +278,7 @@ const CreateJournalPage = (props) => {
                     account: j['default_account'],
                     extra: j['extra_account'] || journalModel.extra,
                     memo: j.memo,
+                    meta: j.meta,
                     cheque: j.meta && j.meta.cheque ? {
                         extra: j.meta.cheque.person,
                         amount: j.meta.cheque.amount,
@@ -299,11 +323,11 @@ const CreateJournalPage = (props) => {
         if (journalTypes[journalTypeSelection] === journalTypes.opening) {
             playLoading()
             setRouteName("سند افتتاحیه")
-            //TODO this section get journals or journal by type param in request if length was 0 new mode and if length was 1 or bigger edit mode
             req(getOpeningAccounts(bookId))
                 .then(res => {
-                    stopLoading()
-                    handleGetJournalById(res.data.data[0].id)
+                    const openingJournal = res.data.data?.[0]
+                    if (openingJournal) handleGetJournalById(openingJournal.id)
+                    else stopLoading()
                 })
                 .catch(err => {
                     console.log(err)
@@ -327,6 +351,14 @@ const CreateJournalPage = (props) => {
 
     const disabledCreateButton = !haveAccounts || !haveMemo || !balance
 
+    // keyboard shortcuts: F2 / Ctrl+S = save (only when the journal is balanced), F7 / Alt+N = add row
+    useHotkeys({
+        F2: () => { if (!disabledCreateButton) handleCreateJournal() },
+        'Ctrl+S': () => { if (!disabledCreateButton) handleCreateJournal() },
+        F7: () => handleAddJournal(),
+        'Alt+N': () => handleAddJournal(),
+    })
+
     return (
         <Layout>
             <Prompt when={editedForm && !forceRedirect} message={t('alarms.prompt')} title={'error'}/>
@@ -343,6 +375,15 @@ const CreateJournalPage = (props) => {
                     onDateChange={handleChangeDate}
                     onMemoChange={handleChangeMemo}
                 />
+                {journalTypes[journalTypeSelection] === journalTypes.opening && (
+                    <Button disabled={loading} onClick={() => setOpeningBalancesOpen(true)}>
+                        ورود مانده‌های اول دوره
+                    </Button>
+                )}
+                {openingBalancesOpen && <OpeningBalancesDialog
+                    onClose={() => setOpeningBalancesOpen(false)}
+                    onApply={appendOpeningBalances}
+                />}
                 <JournalTable
                     t={t}
                     loading={loading}
@@ -468,7 +509,11 @@ const ChequeDialog = ({ open, onClose, onChange, state, row, req } ) => {
                             </TextField>
                         </Grid>
                         {form.chequeBookID && <Grid item sm={6} style={{ padding: 5 }}>
-                            <TextField select fullWidth size="small" label="برگه چک" value={form.chequeLeafID || ''} onChange={setForm.chequeLeafID.set}>
+                            <TextField select fullWidth size="small" label="برگه چک" value={form.chequeLeafID || ''} onChange={event => {
+                                // picking a leaf fills the cheque number so it cannot be mistyped
+                                const leaf = chequeLeaves.find(item => String(item.id) === String(event.target.value))
+                                setAllState({ ...form, chequeLeafID: event.target.value, number: leaf ? String(leaf.number) : form.number })
+                            }}>
                                 <MenuItem value="">انتخاب برگه</MenuItem>
                                 {chequeLeaves.map(leaf => <MenuItem key={leaf.id} value={leaf.id}>{leaf.number}{leaf.status === 'issued' ? ' (برگه‌ی فعلی)' : ''}</MenuItem>)}
                             </TextField>

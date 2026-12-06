@@ -36,7 +36,39 @@ func (controller *ProductCategoryController) Initialize(router *echo.Group, db *
 	router.PUT("/:id", controller.update)
 	router.DELETE("/:id", controller.delete)
 	router.POST("/search", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
+	router.POST("/:id/clone-structure", controller.cloneStructure)
 
+}
+
+// @Summary clone a product category subtree and its product structure
+// @Tags ProductCategory
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param Id path int true "Source category ID"
+// @Param input body services.CloneProductCategoryRequest true "Destination parent and optional root name"
+// @Success 201 {object} services.CloneProductCategoryResult
+// @Router /product-categories/{id}/clone-structure [post]
+// @Security OAuth2Password
+func (controller *ProductCategoryController) cloneStructure(c echo.Context) error {
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+	tenantID, tenantErr := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil || tenantErr != nil || id <= 0 {
+		return c.JSON(http.StatusBadRequest, commons.ApiResponse{Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+	var input services.CloneProductCategoryRequest
+	if err := c.Bind(&input); err != nil {
+		return c.JSON(http.StatusBadRequest, commons.ApiResponse{Message: controller.localization.LoadMessage(c, localization.BadRequest)})
+	}
+	result, err := controller.service.CloneStructure(uint64(id), tenantID, input)
+	if err != nil {
+		return response.NewBadRequestWithDatabaseLocalizeError(c, "product_categories_", err)
+	}
+	return c.JSON(http.StatusCreated, commons.ApiResponse{
+		Message:      controller.localization.LoadMessage(c, localization.SuccessCreated),
+		ResponseCode: commons.RESP_CODE_OK,
+		Data:         result,
+	})
 }
 
 // @Summary create ProductCategory

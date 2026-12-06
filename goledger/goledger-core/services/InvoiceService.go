@@ -121,6 +121,14 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 		schemaHelper.Rollback(tx)
 		return nil, err
 	}
+	if err := validateInvoicePriceLevelRange(tx, entity); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	if err := enforcePersonInvoicePolicy(tx, person, entity.InvoiceType, entity.BookId, entity.Amount, 0); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
 
 	entity.Meta = &commons2.JSONB{"config": config}
 
@@ -373,7 +381,8 @@ func (service *InvoiceService) FindById(id uint64, tenantId int64) (*models.Invo
 	return model, nil
 }
 
-/**
+/*
+*
 remove Payment from database by given book id
 If the Payment is deleted, code 1 will be returned. Otherwise, code 0 will be returned
 */
@@ -396,6 +405,25 @@ func (service *InvoiceService) DeleteById(id uint, tenantId int64) (int64, error
 		msg := fmt.Sprintf("%s|%d", error_messages.InvoiceNotFound, id)
 		err = errors.New(msg)
 		return -3, err
+	}
+
+	// an invoice that other documents depend on cannot simply disappear
+	var allocations, orderLinks int64
+	if err = tx.Model(&models.PaymentAllocation{}).Where("invoice_id = ?", id).Count(&allocations).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return -2, err
+	}
+	if allocations > 0 {
+		schemaHelper.Rollback(tx)
+		return -5, ErrInvoiceHasAllocations
+	}
+	if err = tx.Model(&models.OrderInvoice{}).Where("invoice_id = ?", id).Count(&orderLinks).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return -2, err
+	}
+	if orderLinks > 0 {
+		schemaHelper.Rollback(tx)
+		return -6, ErrInvoiceLinkedToOrder
 	}
 
 	if invoice.PaymentId > 0 {
@@ -456,7 +484,7 @@ func (service *InvoiceService) DeleteById(id uint, tenantId int64) (int64, error
 	return res.RowsAffected, nil
 }
 
-//This function returns array of Payment
+// This function returns array of Payment
 func (service *InvoiceService) FindAll(tenantId int, page uint, perPage uint, orderBy *commons.Ordering, filters *[]commons.Filtering, ignorePagination bool) commons.ResultSet {
 
 	params := &helpers.FindAllParams{
@@ -544,6 +572,19 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 		return nil, err
 	}
 
+	// optimistic lock: reject the update when someone saved the invoice after this client loaded it
+	// (clients that do not send a version yet are tolerated)
+	if invoice.ID != 0 {
+		currentVersion := invoice.Version
+		if currentVersion <= 0 {
+			currentVersion = 1
+		}
+		if err := CheckVersion(currentVersion, model.Version, true); err != nil {
+			schemaHelper.Rollback(tx)
+			return nil, err
+		}
+	}
+
 	person := extraAccountService.FindById(model.PersonId, int(tenantId))
 	if person == nil || person.ID <= 0 {
 
@@ -579,17 +620,22 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 	}
 
 	err = tx.Model(&models.Invoice{}).
-		Where("id=?", invoice.ID).Select("PersonId", "DateTime", "Meta", "Description", "RefNumber", "BookId", "ContactName", "ContactPhone", "VisitorId", "WarehouseId").Updates(models.Invoice{
-		PersonId:     model.PersonId,
-		DateTime:     model.DateTime,
-		Meta:         model.Meta,
-		Description:  model.Description,
-		RefNumber:    model.RefNumber,
-		BookId:       model.BookId,
-		ContactName:  model.ContactName,
-		ContactPhone: model.ContactPhone,
-		VisitorId:    model.VisitorId,
-		WarehouseId:  model.WarehouseId,
+		Where("id=?", invoice.ID).Select("PersonId", "DateTime", "Meta", "Description", "RefNumber", "BookId", "ContactName", "ContactPhone", "VisitorId", "WarehouseId", "PriceLevelId", "ShippingAmount", "ExtraCostAmount", "CounterpartyName", "DueDate").Updates(models.Invoice{
+		DueDate:          model.DueDate,
+		PriceLevelId:     model.PriceLevelId,
+		ShippingAmount:   model.ShippingAmount,
+		ExtraCostAmount:  model.ExtraCostAmount,
+		CounterpartyName: model.CounterpartyName,
+		PersonId:         model.PersonId,
+		DateTime:         model.DateTime,
+		Meta:             model.Meta,
+		Description:      model.Description,
+		RefNumber:        model.RefNumber,
+		BookId:           model.BookId,
+		ContactName:      model.ContactName,
+		ContactPhone:     model.ContactPhone,
+		VisitorId:        model.VisitorId,
+		WarehouseId:      model.WarehouseId,
 	}).Error
 
 	if err != nil {
@@ -607,6 +653,8 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 	model.DiscountAmount = 0
 	model.TaxAmount = 0
 	model.Amount = 0
+	model.TotalServiceAmount = 0
+	model.TotalGoodsAmount = 0
 
 	for _, modelLine := range model.Lines {
 
@@ -636,6 +684,18 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 		modelLine.BookId = model.BookId
 		modelLine.InvoiceId = invoice.ID
 
+	}
+	if err := validateInvoicePriceLevelRange(tx, model); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	policyBookID := model.BookId
+	if policyBookID == 0 {
+		policyBookID = invoice.BookId
+	}
+	if err := enforcePersonInvoicePolicy(tx, person, model.InvoiceType, policyBookID, model.Amount, invoice.JournalId); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
 	}
 
 	for _, line := range invoice.Lines {
@@ -876,16 +936,32 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 		paymentId = payment.ID
 	}
 
+	// amounts settled through payment allocations must survive an invoice edit
+	// (the recalculation above restarts PayedAmount from the invoice's own payment)
+	var allocatedAmount float64
+	if err = tx.Model(&models.PaymentAllocation{}).Where("invoice_id = ?", invoice.ID).
+		Select("COALESCE(SUM(amount),0)").Scan(&allocatedAmount).Error; err != nil {
+		utils.Log("error", err)
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	model.PayedAmount = AddPayed(model.PayedAmount, allocatedAmount)
+	model.IsCleared = InvoiceIsCleared(model.Amount, model.PayedAmount)
+
 	err = tx.Model(&models.Invoice{}).Where("id=?", invoice.ID).
-		Select("Amount", "TaxAmount", "InventorySheetId", "JournalId", "PaymentId", "PayedAmount", "DiscountAmount").
+		Select("Amount", "TaxAmount", "InventorySheetId", "JournalId", "PaymentId", "PayedAmount", "IsCleared", "DiscountAmount", "TotalServiceAmount", "TotalGoodsAmount", "Version").
 		Updates(&models.Invoice{
-			Amount:           model.Amount,
-			TaxAmount:        model.TaxAmount,
-			InventorySheetId: invoice.InventorySheetId,
-			JournalId:        model.JournalId,
-			PaymentId:        paymentId,
-			PayedAmount:      model.PayedAmount,
-			DiscountAmount:   model.DiscountAmount}).Error
+			IsCleared:          model.IsCleared,
+			TotalServiceAmount: model.TotalServiceAmount,
+			TotalGoodsAmount:   model.TotalGoodsAmount,
+			Version:            nextInvoiceVersion(invoice.Version),
+			Amount:             model.Amount,
+			TaxAmount:          model.TaxAmount,
+			InventorySheetId:   invoice.InventorySheetId,
+			JournalId:          model.JournalId,
+			PaymentId:          paymentId,
+			PayedAmount:        model.PayedAmount,
+			DiscountAmount:     model.DiscountAmount}).Error
 
 	if err != nil {
 		utils.Log("error", err)
@@ -894,10 +970,19 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 	}
 
 	schemaHelper.Commit(tx)
+	model.Version = nextInvoiceVersion(invoice.Version)
 	if invoice.InvoiceType == models.InvoiceTypePurchase {
 		go calculateCostAmount(ids, service.DB, tenantId)
 	}
 	return model, nil
+}
+
+// nextInvoiceVersion returns the optimistic-lock version after one more save.
+func nextInvoiceVersion(current int) int {
+	if current <= 0 {
+		current = 1
+	}
+	return current + 1
 }
 
 func calculateCostAmount(ids []uint64, db *gorm.DB, tenantId int64) {
@@ -1791,3 +1876,8 @@ func (*InvoiceService) GetInvoiceTypeDescription(invoiceType models.InvoiceType)
 
 	return invoiceTypeStr
 }
+
+var (
+	ErrInvoiceHasAllocations = errors.New("invoice is settled by payment allocations; remove the allocations first")
+	ErrInvoiceLinkedToOrder  = errors.New("invoice was created from an order; undo the order conversion first")
+)

@@ -14,6 +14,7 @@ import Zoom from '@mui/material/Zoom'
 import { useTranslation } from 'react-i18next'
 import ProductAttributes, { AGE_LIST_ITEMS } from '../components/Product/ProductAttributes'
 import ProductPricing from '../components/Product/ProductPricing'
+import ProductLevelPrices from '../components/Product/ProductLevelPrices'
 import ProductInventory, { AVAILABILITY_ITEMS } from '../components/Product/ProductInventory'
 import useRouteName from '../utils/hooks/useRouteName'
 import { createOrUpdateProductURL, storageURL } from '../utils/urls'
@@ -242,15 +243,11 @@ export default function CreateAndUpdateProduct({ isModal, onCreate, ...props }) 
                 stopLoading()
             })
     }
-    const handleNextTab = (currentTab) => () => {
-        let choicesTab = currentTab + 1
-        if (form.type === PRODUCT_TYPES.service && currentTab >= 0) setTab(2)
-        else if (currentTab !== 3) setTab(choicesTab)
-    }
-    const handlePrevTab = (currentTab) => () => {
-        let choicesTab = currentTab - 1
-        if (form.type === PRODUCT_TYPES.service && currentTab <= 3) setTab(0)
-        else if (currentTab !== 0) setTab(choicesTab)
+    const tabs = form.type === PRODUCT_TYPES.service ? [0, 2] : [0, 1, 2, 3]
+    if (queryId && !isModal) tabs.push(4)
+    const moveTab = offset => () => {
+        const nextTab = tabs[tabs.indexOf(tab) + offset]
+        if (nextTab !== undefined) setTab(nextTab)
     }
 
     useEffect(() => {
@@ -297,10 +294,10 @@ export default function CreateAndUpdateProduct({ isModal, onCreate, ...props }) 
                     </TabPanel>
                     {/*general footer of tabs */}
                     <div className={classes.footer}>
-                        <Button variant={'contained'} onClick={handleNextTab(tab)} disabled={tab === 3} color={'primary'}>{t("product.create.nextButton")}</Button>
+                        <Button variant={'contained'} onClick={moveTab(1)} disabled={tab === tabs.at(-1)} color={'primary'}>{t("product.create.nextButton")}</Button>
                         &nbsp;&nbsp;
                         <Zoom in={tab}>
-                            <Button onClick={handlePrevTab(tab)} color={'primary'}>{t("product.create.prevButton")}</Button>
+                            <Button onClick={moveTab(-1)} color={'primary'}>{t("product.create.prevButton")}</Button>
                         </Zoom>
                     </div>
                 </Paper>
@@ -320,6 +317,7 @@ export default function CreateAndUpdateProduct({ isModal, onCreate, ...props }) 
                         <AntTab label={t("product.create.tabs.attribute")} value={1} disabled={form.type === PRODUCT_TYPES.service} />
                         <AntTab label={t("product.create.tabs.taxAndSale")} value={2}/>
                         <AntTab label={t("product.create.tabs.Inventory")} value={3} disabled={form.type === PRODUCT_TYPES.service}/>
+                        {queryId && <AntTab label={t("price-levels.product-prices")} value={4}/>}
                     </AntTabs>
 
                     {/*tab containers*/}
@@ -335,12 +333,15 @@ export default function CreateAndUpdateProduct({ isModal, onCreate, ...props }) 
                     <TabPanel value={tab} index={3}>
                         <ProductInventory form={form} setForm={setForm}/>
                     </TabPanel>
+                    {queryId && <TabPanel value={tab} index={4}>
+                        <ProductLevelPrices key={queryId} productID={queryId} />
+                    </TabPanel>}
                     {/*general footer of tabs */}
                     <div className={classes.footer}>
-                        <Button variant={'contained'} onClick={handleNextTab(tab)} disabled={tab === 3} color={'primary'}>{t("product.create.nextButton")}</Button>
+                        <Button variant={'contained'} onClick={moveTab(1)} disabled={tab === tabs.at(-1)} color={'primary'}>{t("product.create.nextButton")}</Button>
                         &nbsp;&nbsp;
                         <Zoom in={tab}>
-                            <Button onClick={handlePrevTab(tab)} color={'primary'}>{t("product.create.prevButton")}</Button>
+                            <Button onClick={moveTab(-1)} color={'primary'}>{t("product.create.prevButton")}</Button>
                         </Zoom>
                     </div>
                 </Paper>

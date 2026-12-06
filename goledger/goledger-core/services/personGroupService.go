@@ -39,14 +39,15 @@ func ValidatePersonGroupAssignment(tx *gorm.DB, accountType *models.ExtraAccount
 
 func ValidatePersonPriceSettings(tx *gorm.DB, accountType *models.ExtraAccountType, account *models.ExtraAccount) error {
 	isPerson := accountType != nil && strings.ToLower(strings.TrimSpace(accountType.Key)) == "person"
-	hasPersonSettings := account.CreditLimit != 0 || account.CommissionPercent != 0 || account.DefaultSalePriceLevelID != nil || account.DefaultBuyPriceLevelID != nil
+	hasPersonSettings := account.CreditLimit != 0 || account.CreditMode != "" || account.IsBlacklisted || account.CommissionPercent != 0 || account.DefaultSalePriceLevelID != nil || account.DefaultBuyPriceLevelID != nil
 	if !isPerson && hasPersonSettings {
 		return ErrPersonGroupOnlyForPeople
 	}
 	if !isPerson {
 		return nil
 	}
-	if account.CreditLimit < 0 || account.CommissionPercent < 0 || account.CommissionPercent > 100 {
+	if account.CreditLimit < 0 || account.CommissionPercent < 0 || account.CommissionPercent > 100 ||
+		(account.CreditMode != "" && account.CreditMode != GuardWarn && account.CreditMode != GuardBlock) {
 		return ErrInvalidPersonSettings
 	}
 	for _, selected := range []struct {

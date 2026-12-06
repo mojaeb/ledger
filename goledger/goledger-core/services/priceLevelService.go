@@ -12,6 +12,7 @@ import (
 var ErrInvalidPriceLevel = errors.New("price level requires a name and at least one purpose")
 var ErrInvalidProductPrice = errors.New("invalid product price or price range")
 var ErrTooManyPriceLevels = errors.New("a maximum of ten sale or purchase price levels is supported")
+var ErrInvoicePriceOutsideLevelRange = errors.New("invoice line price is outside the configured price-level range")
 
 type PriceLevelService struct {
 	DB *gorm.DB
@@ -34,18 +35,9 @@ func (s *PriceLevelService) List(tenantID int64) ([]models.PriceLevel, error) {
 }
 
 func (s *PriceLevelService) Save(tenantID int64, level *models.PriceLevel) error {
-	level.Name = strings.TrimSpace(level.Name)
-	if level.Name == "" || (!level.IsSale && !level.IsPurchase) {
-		return ErrInvalidPriceLevel
+	if err := normalizePriceLevel(level); err != nil {
+		return err
 	}
-	if level.IsDefault && !level.IsDefaultSale && !level.IsDefaultPurchase {
-		level.IsDefaultSale = level.IsSale
-		level.IsDefaultPurchase = level.IsPurchase
-	}
-	if (level.IsDefaultSale && !level.IsSale) || (level.IsDefaultPurchase && !level.IsPurchase) {
-		return ErrInvalidPriceLevel
-	}
-	level.IsDefault = level.IsDefaultSale || level.IsDefaultPurchase
 	tx := schemaHelper.Start(s.DB, tenantID)
 	for _, purpose := range []struct {
 		enabled bool
@@ -130,9 +122,9 @@ func (s *PriceLevelService) SetProductPrices(tenantID int64, productID uint64, p
 	seenLevels := make(map[uint64]bool, len(prices))
 	for i := range prices {
 		price := &prices[i]
-		if price.PriceLevelID == 0 || seenLevels[price.PriceLevelID] || price.Price < 0 || price.BigUnitPrice < 0 || price.MinPrice < 0 || price.MaxPrice < 0 || (price.MaxPrice > 0 && price.MinPrice > price.MaxPrice) {
+		if err := validateProductPrice(price, seenLevels); err != nil {
 			schemaHelper.Rollback(tx)
-			return ErrInvalidProductPrice
+			return err
 		}
 		seenLevels[price.PriceLevelID] = true
 		var level models.PriceLevel
@@ -165,4 +157,64 @@ func (s *PriceLevelService) ProductPrices(tenantID int64, productID uint64) ([]m
 	}
 	schemaHelper.Commit(tx)
 	return prices, nil
+}
+
+func validateInvoicePriceLevelRange(tx *gorm.DB, invoice *models.Invoice) error {
+	if invoice == nil || invoice.PriceLevelId == 0 ||
+		(invoice.InvoiceType != models.InvoiceTypeSale && invoice.InvoiceType != models.InvoiceTypePerSale) {
+		return nil
+	}
+	var level models.PriceLevel
+	if err := tx.Where("id = ? AND is_sale = ?", invoice.PriceLevelId, true).First(&level).Error; err != nil {
+		return ErrInvalidPriceLevel
+	}
+	for _, line := range invoice.Lines {
+		if line == nil || line.ProductId == 0 || line.Quantity <= 0 {
+			continue
+		}
+		var price models.ProductPrice
+		err := tx.Where("product_id = ? AND price_level_id = ?", line.ProductId, invoice.PriceLevelId).First(&price).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		effectiveUnitPrice := line.AfterDiscountAmount / line.Quantity
+		if (price.MinPrice > 0 && effectiveUnitPrice < price.MinPrice) ||
+			(price.MaxPrice > 0 && effectiveUnitPrice > price.MaxPrice) {
+			return ErrInvoicePriceOutsideLevelRange
+		}
+	}
+	return nil
+}
+
+// normalizePriceLevel trims the name, validates the purposes and resolves the default flags.
+// A level that is marked as default without saying for which purpose becomes the default
+// for every purpose it serves. A level can only be the default of a purpose it serves.
+func normalizePriceLevel(level *models.PriceLevel) error {
+	level.Name = strings.TrimSpace(level.Name)
+	if level.Name == "" || (!level.IsSale && !level.IsPurchase) {
+		return ErrInvalidPriceLevel
+	}
+	if level.IsDefault && !level.IsDefaultSale && !level.IsDefaultPurchase {
+		level.IsDefaultSale = level.IsSale
+		level.IsDefaultPurchase = level.IsPurchase
+	}
+	if (level.IsDefaultSale && !level.IsSale) || (level.IsDefaultPurchase && !level.IsPurchase) {
+		return ErrInvalidPriceLevel
+	}
+	level.IsDefault = level.IsDefaultSale || level.IsDefaultPurchase
+	return nil
+}
+
+// validateProductPrice checks one price row: a level is required and may appear only once per
+// product, no amount may be negative, and when a maximum is given the minimum cannot exceed it.
+func validateProductPrice(price *models.ProductPrice, seenLevels map[uint64]bool) error {
+	if price.PriceLevelID == 0 || seenLevels[price.PriceLevelID] ||
+		price.Price < 0 || price.BigUnitPrice < 0 || price.MinPrice < 0 || price.MaxPrice < 0 ||
+		(price.MaxPrice > 0 && price.MinPrice > price.MaxPrice) {
+		return ErrInvalidProductPrice
+	}
+	return nil
 }

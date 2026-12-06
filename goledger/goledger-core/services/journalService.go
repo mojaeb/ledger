@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/pkg/errors"
+	"github.com/shopspring/decimal"
 	"goledger/commons"
 	"goledger/config"
 	coreCommons "goledger/goledger-core/commons"
@@ -67,6 +68,13 @@ func (service *JournalService) CreateByExternalCode(journal models.Journal, tx *
 	if journal.Datetime == nil || journal.Datetime.IsZero() {
 		now := time.Now()
 		journal.Datetime = &now
+	}
+
+	if err := EnsurePeriodOpen(tx, journal.BookID, *journal.Datetime, journal.Type); err != nil {
+		if shoudlCompleteTX {
+			schemaHelper.Rollback(tx)
+		}
+		return nil, err
 	}
 
 	if journal.Type == 0 {
@@ -390,6 +398,18 @@ func (service *JournalService) Create(journal models.Journal, tx *gorm.DB) (*mod
 		tx = schemaHelper.Start(service.DB, journal.TenantId)
 		commitTx = true
 	}
+	{
+		checkDate := time.Now()
+		if journal.Datetime != nil && !journal.Datetime.IsZero() {
+			checkDate = *journal.Datetime
+		}
+		if err := EnsurePeriodOpen(tx, journal.BookID, checkDate, journal.Type); err != nil {
+			if commitTx {
+				schemaHelper.Rollback(tx)
+			}
+			return nil, err
+		}
+	}
 	settingService := NewSettingService(tx)
 	setting, err := settingService.FindByTenantId(uint(journal.TenantId))
 	if err != nil {
@@ -617,6 +637,13 @@ func (service *JournalService) Create(journal models.Journal, tx *gorm.DB) (*mod
 			}
 
 			var extraAccount models.ExtraAccount
+			if journal.Type == journalTypes.StartJournal && hasOpeningInventory(journal.Transactions[i]) &&
+				(account.Code != setting.InventoryAccountcode || journal.Transactions[i].ExtraAccountID == 0) {
+				if commitTx {
+					schemaHelper.Rollback(tx)
+				}
+				return nil, errors.New("opening inventory must use the configured inventory account and a product account")
+			}
 			if journal.Transactions[i].ExtraAccountID != 0 {
 
 				err = tx.Model(&models.ExtraAccount{}).Where("id=?", journal.Transactions[i].ExtraAccountID).Find(&extraAccount).Error
@@ -635,6 +662,12 @@ func (service *JournalService) Create(journal models.Journal, tx *gorm.DB) (*mod
 					err := errors.New(error_messages.ExtraAccountNotFound)
 					utils.Log("error", err.Error())
 					return nil, err
+				}
+				if extraAccount.IsBlacklisted && journal.Type == journalTypes.NormalJournal && !journal.IsAutomatic {
+					if commitTx {
+						schemaHelper.Rollback(tx)
+					}
+					return nil, ErrPersonBlacklisted
 				}
 
 				//
@@ -697,16 +730,11 @@ func (service *JournalService) Create(journal models.Journal, tx *gorm.DB) (*mod
 		}
 
 		if inventorySheets != nil && len(inventorySheets) > 0 {
-			inventoryService := NewInventoryService(tx)
-			for _, sheet := range inventorySheets {
-				_, err = inventoryService.Create(sheet, journal.TenantId, tx, true, true)
-				if err != nil {
-					if commitTx == true {
-						schemaHelper.Rollback(tx)
-					}
-					utils.Log("error", err.Error())
-					return nil, err
+			if err := service.replaceOpeningInventorySheets(tx, &journal, inventorySheets); err != nil {
+				if commitTx {
+					schemaHelper.Rollback(tx)
 				}
+				return nil, err
 			}
 		}
 
@@ -763,10 +791,31 @@ func makeInventorySheets(
 	if err != nil {
 		return nil, err
 	}
+	if recordModel == nil {
+		return inventorySheets, nil
+	}
+	if recordModel.Quantity <= 0 || recordModel.UnitCostAmount <= 0 || recordModel.WarehouseId == 0 {
+		return nil, errors.New("opening inventory requires a warehouse, positive quantity and positive unit cost")
+	}
+	value := decimal.NewFromFloat(recordModel.UnitCostAmount).Mul(decimal.NewFromFloat(recordModel.Quantity))
+	debit := decimal.NewFromFloat(transaction.Debit)
+	if transaction.Credit != 0 || (!debit.Equal(value.Round(0)) && !debit.Equal(value)) {
+		return nil, errors.New("opening inventory line must debit its inventory value")
+	}
+	var warehouse models.Warehouse
+	if err := tx.First(&warehouse, recordModel.WarehouseId).Error; err != nil {
+		return nil, err
+	}
+	if extraAccount.Meta == nil {
+		return nil, errors.New("opening inventory requires a product account")
+	}
 
 	productId, err := castProductId(*extraAccount.Meta)
 	if err != nil {
 		return nil, err
+	}
+	if productId <= 0 {
+		return nil, errors.New("opening inventory requires a product account")
 	}
 
 	//if productId > 0 {
@@ -791,6 +840,9 @@ func makeInventorySheets(
 	if err != nil {
 		return nil, err
 	}
+	if sheetType.ID == 0 {
+		return nil, errors.New("opening inventory sheet type is missing")
+	}
 
 	if sheetType.ID > 0 {
 		var product models.Product
@@ -798,17 +850,20 @@ func makeInventorySheets(
 		if err != nil {
 			return nil, err
 		}
-		if product.ID > 0 {
+		if product.ID == 0 || product.IsService {
+			return nil, errors.New("opening inventory requires a stock product")
+		}
+		{
 
 			inventoryRecord := &models.InventoryRecord{
 				WarehouseId:     recordModel.WarehouseId,
 				BookId:          transaction.BookID,
-				CostAmount:      recordModel.UnitCostAmount * recordModel.Quantity,
+				CostAmount:      transaction.Debit,
 				CostUnitAmount:  recordModel.UnitCostAmount,
 				UnitAmount:      recordModel.UnitCostAmount,
 				CostCalculated:  true,
 				ProductId:       product.ID,
-				Amount:          recordModel.UnitCostAmount * recordModel.Quantity,
+				Amount:          transaction.Debit,
 				UnitId:          product.UnitId,
 				UnitRatio:       product.UnitRatio,
 				BigUnitId:       product.BigUnitId,
@@ -845,6 +900,69 @@ func makeInventorySheets(
 	}
 
 	return inventorySheets, nil
+}
+
+func (service *JournalService) replaceOpeningInventorySheets(tx *gorm.DB, journal *models.Journal, sheets []*models.InventorySheet) error {
+	openingTypes := tx.Model(&models.InventorySheetType{}).Select("id").Where("category = ?", models.InventorySheetTypeOpening)
+	var existingIDs []uint64
+	if err := tx.Model(&models.InventorySheet{}).
+		Where("journal_id = ? AND book_id = ? AND sheet_type_id IN (?)", journal.ID, journal.BookID, openingTypes).
+		Pluck("id", &existingIDs).Error; err != nil {
+		return err
+	}
+	if len(existingIDs) == 0 && len(sheets) == 0 {
+		return nil
+	}
+	var calculated int64
+	if err := tx.Model(&models.InventoryRecord{}).
+		Joins("JOIN inventory_sheets ON inventory_sheets.id = inventory_records.inventory_sheet_id").
+		Where("inventory_records.cost_calculated AND inventory_sheets.book_id = ? AND inventory_sheets.deleted_at IS NULL AND inventory_sheets.sheet_type_id NOT IN (?)", journal.BookID, openingTypes).
+		Count(&calculated).Error; err != nil {
+		return err
+	}
+	if calculated > 0 {
+		return errors.New(error_messages.CanNotUpdateTransactionAfterCostAmountCalculation)
+	}
+	affected := make(map[uint64]bool)
+	for _, sheet := range sheets {
+		for _, record := range sheet.Records {
+			affected[record.ProductId] = true
+		}
+	}
+	if len(existingIDs) > 0 {
+		var removedProductIDs []uint64
+		if err := tx.Model(&models.InventoryRecord{}).Where("inventory_sheet_id IN ?", existingIDs).
+			Pluck("product_id", &removedProductIDs).Error; err != nil {
+			return err
+		}
+		for _, id := range removedProductIDs {
+			affected[id] = true
+		}
+		if err := tx.Where("inventory_sheet_id IN ?", existingIDs).Delete(&models.InventoryRecord{}).Error; err != nil {
+			return err
+		}
+		if err := tx.Delete(&models.InventorySheet{}, existingIDs).Error; err != nil {
+			return err
+		}
+	}
+	for id := range affected {
+		var quantity float64
+		if err := tx.Model(&models.InventoryRecord{}).
+			Select("COALESCE(SUM(quantity * inventory_effect), 0)").
+			Where("book_id = ? AND product_id = ?", journal.BookID, id).Row().Scan(&quantity); err != nil {
+			return err
+		}
+		if err := tx.Model(&models.Product{}).Where("id = ?", id).Update("inventory", quantity).Error; err != nil {
+			return err
+		}
+	}
+	inventoryService := NewInventoryService(service.DB)
+	for _, sheet := range sheets {
+		if _, err := inventoryService.Create(sheet, journal.TenantId, tx, true, false); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func deleteCheque(transaction *models.Transaction, tx *gorm.DB) error {
@@ -1087,6 +1205,10 @@ type TransactionOpeningInventory struct {
 	WarehouseId    uint64  `json:"warehouse_id"`
 }
 
+func hasOpeningInventory(transaction *models.Transaction) bool {
+	return transaction.Meta != nil && (*transaction.Meta)["inventory"] != nil
+}
+
 func castInventory(meta coreCommons.JSONB) (*TransactionOpeningInventory, error) {
 	var model TransactionOpeningInventory
 	inventoryMeta, ok := meta["inventory"]
@@ -1199,6 +1321,17 @@ func (service *JournalService) DeleteById(id uint64, tenantId int) (int, error) 
 		utils.Log("error", err.Error())
 		schemaHelper.Rollback(tx)
 		return 0, err
+	}
+
+	if err = ensureJournalEditable(journal.Status); err != nil {
+		schemaHelper.Rollback(tx)
+		return 0, err
+	}
+	if journal.Datetime != nil {
+		if err = EnsurePeriodOpen(tx, journal.BookID, *journal.Datetime, journal.Type); err != nil {
+			schemaHelper.Rollback(tx)
+			return 0, err
+		}
 	}
 
 	if journal.Transactions != nil {
@@ -1462,6 +1595,38 @@ func (service *JournalService) Update(model *models.Journal, tx *gorm.DB, byCode
 	date := model.Datetime.UTC()
 	model.Datetime = &date
 
+	if err := EnsurePeriodOpen(tx, model.BookID, date, model.Type); err != nil {
+		if shouldCommitTx {
+			schemaHelper.Rollback(tx)
+		}
+		return nil, err
+	}
+	if model.ID != 0 {
+		var stored []models.Journal
+		if err := tx.Select("id", "status", "datetime", "book_id", "type").Where("id = ?", model.ID).Limit(1).Find(&stored).Error; err != nil {
+			if shouldCommitTx {
+				schemaHelper.Rollback(tx)
+			}
+			return nil, err
+		}
+		if len(stored) == 1 {
+			if err := ensureJournalEditable(stored[0].Status); err != nil {
+				if shouldCommitTx {
+					schemaHelper.Rollback(tx)
+				}
+				return nil, err
+			}
+			if stored[0].Datetime != nil {
+				if err := EnsurePeriodOpen(tx, stored[0].BookID, *stored[0].Datetime, stored[0].Type); err != nil {
+					if shouldCommitTx {
+						schemaHelper.Rollback(tx)
+					}
+					return nil, err
+				}
+			}
+		}
+	}
+
 	if model.Type == 0 {
 		model.Type = journalTypes.NormalJournal
 	}
@@ -1604,6 +1769,13 @@ func (service *JournalService) Update(model *models.Journal, tx *gorm.DB, byCode
 			}
 
 			var extraAccount *models.ExtraAccount
+			if journal.Type == journalTypes.StartJournal && hasOpeningInventory(modelLine) &&
+				(account.Code != setting.InventoryAccountcode || modelLine.ExtraAccountID == 0) {
+				if shouldCommitTx {
+					schemaHelper.Rollback(tx)
+				}
+				return nil, errors.New("opening inventory must use the configured inventory account and a product account")
+			}
 			if modelLine.ExtraAccountID != 0 {
 				extraAccountService := NewExtraAccountService(tx)
 
@@ -1615,6 +1787,12 @@ func (service *JournalService) Update(model *models.Journal, tx *gorm.DB, byCode
 
 				if extraAccount != nil {
 					modelLine.ExtraAccountID = extraAccount.ID
+					if extraAccount.IsBlacklisted && model.Type == journalTypes.NormalJournal && !model.IsAutomatic {
+						if shouldCommitTx {
+							schemaHelper.Rollback(tx)
+						}
+						return nil, ErrPersonBlacklisted
+					}
 					//	modelLine.ExtraAccount = extraAccount
 
 					if journal.Type == enums.JournalTypes().StartJournal {
@@ -1794,70 +1972,12 @@ func (service *JournalService) Update(model *models.Journal, tx *gorm.DB, byCode
 			return nil, query.Error
 		}
 
-		if inventorySheets != nil && len(inventorySheets) > 0 {
-			inventoryService := NewInventoryService(service.DB)
-
-			var countCalculated int64
-			err = tx.Model(&models.InventoryRecord{}).
-				Joins("left join inventory_sheets sh on inventory_records.inventory_sheet_id = sh.id").
-				Where("inventory_records.cost_calculated = true and  sh.sheet_type_id != ? and sh.book_id=?", inventorySheets[0].SheetTypeId, journal.BookID).
-				Count(&countCalculated).Error
-			if err != nil {
-				if shouldCommitTx == true {
+		if journal.Type == journalTypes.StartJournal {
+			if err := service.replaceOpeningInventorySheets(tx, &journal, inventorySheets); err != nil {
+				if shouldCommitTx {
 					schemaHelper.Rollback(tx)
 				}
-				utils.Log("error", err.Error())
 				return nil, err
-			}
-
-			if countCalculated > 0 {
-				err = errors.New(error_messages.CanNotUpdateTransactionAfterCostAmountCalculation)
-				if shouldCommitTx == true {
-					schemaHelper.Rollback(tx)
-				}
-				utils.Log("error", err.Error())
-				return nil, err
-			}
-
-			for _, sheet := range inventorySheets {
-				var deleteIds []int64
-				err = tx.Model(&models.InventorySheet{}).Where(" sheet_type_id = ?", sheet.SheetTypeId).Pluck("id", &deleteIds).Error
-				if err != nil {
-					if shouldCommitTx == true {
-						schemaHelper.Rollback(tx)
-					}
-					utils.Log("error", err.Error())
-					return nil, err
-				}
-				err = tx.Where(" id in ?", deleteIds).
-					Delete(&models.InventorySheet{}).
-					Error
-				if err != nil {
-					if shouldCommitTx == true {
-						schemaHelper.Rollback(tx)
-					}
-					utils.Log("error", err.Error())
-					return nil, err
-				}
-				err = tx.Where(" inventory_sheet_id in ?", deleteIds).
-					Delete(&models.InventoryRecord{}).
-					Error
-				if err != nil {
-					if shouldCommitTx == true {
-						schemaHelper.Rollback(tx)
-					}
-					utils.Log("error", err.Error())
-					return nil, err
-				}
-
-				_, err = inventoryService.Create(sheet, journal.TenantId, tx, true, true)
-				if err != nil {
-					if shouldCommitTx == true {
-						schemaHelper.Rollback(tx)
-					}
-					utils.Log("error", err.Error())
-					return nil, err
-				}
 			}
 		}
 

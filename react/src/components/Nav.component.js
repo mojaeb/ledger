@@ -52,6 +52,7 @@ import GroupIcon from '@mui/icons-material/Group';
 import UsersIcon from './icons/UsersIcon'
 import UserAccessIcon from './icons/UserAccessIcon'
 import AssignmentIcon from '@mui/icons-material/Assignment'
+import { canAccessPhase1Route, resourceForPhase1Route } from '../utils/phase1Access'
 
 const DrawerList = props => {
     const { classes } = useStyles()
@@ -202,7 +203,14 @@ const DrawerList = props => {
             <div style={{ overflowY: 'auto', flex: 1 }}>
                 <div>
                     <List>
-                        {navItems.map((nav, index) => {
+                        {navItems
+                            .map(nav => nav.children ? {
+                                ...nav,
+                                children: nav.children.filter(child => !resourceForPhase1Route(child.to) ||
+                                    canAccessPhase1Route(child.to, props.phase1Policies)),
+                            } : nav)
+                            .filter(nav => !nav.children || nav.children.length > 0)
+                            .map((nav, index) => {
                             if (!nav.children) {
                                 const selected = props.location.split('/').slice(2).join('/') === nav.to
                                 return <ChildListItem selected={selected} key={index} to={nav.to} label={nav.label}
@@ -303,6 +311,7 @@ export default function CustomNav({ container, ...props }) {
                         loadingInformation={false}
                         serverInformation={null}
                         location={props.location}
+                        phase1Policies={props.phase1Policies}
                         handleClose={handlerToggle}
                     />
                 </Drawer>
@@ -315,7 +324,7 @@ export default function CustomNav({ container, ...props }) {
                     variant="permanent"
                     open
                 >
-                    <DrawerList loadingInformation={false} serverInformation={null}
+                    <DrawerList loadingInformation={false} serverInformation={null} phase1Policies={props.phase1Policies}
                                 location={props.location} handleClose={handlerToggle}/>
                 </Drawer>
             </Hidden>

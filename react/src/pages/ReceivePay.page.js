@@ -68,7 +68,7 @@ const useStyles = makeStyles()((theme) => {
             justifyContent: 'center',
             alignItems: 'center',
             padding: 25,
-            borderRadius: theme.shape.borderRadius,
+            borderRadius: 0,
         },
         addButton: { padding: 10 },
         article: {
@@ -864,7 +864,7 @@ const useLockChequeSheetStyle = makeStyles()(theme => ({
     },
     helperTextSheet: {
         backgroundColor: theme.palette.background.paper,
-        borderRadius: 50,
+        borderRadius: 0,
         display: 'flex',
         flexDirection: 'row-reverse',
         alignItems: 'center',
@@ -875,7 +875,7 @@ const useLockChequeSheetStyle = makeStyles()(theme => ({
     },
     helper: {
         backgroundColor: theme.palette.primary.main,
-        borderRadius: '50%',
+        borderRadius: 0,
         height: 10,
         width: 10,
         display: 'flex',

@@ -6,7 +6,7 @@ import ButtonBase from '@mui/material/ButtonBase'
 export const useAdornmentStyles = makeStyles()(theme => ({
     endAdornmentLabel: {
         backgroundColor: alpha(theme.palette.primary.main, 0.2),
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         display: 'flex',
         flexDirection: 'row',
         justifyContent: 'center',

@@ -68,7 +68,7 @@ const useStyles = makeStyles()(theme => {
         numberOfRowLabel: {
             padding: 5,
             backgroundColor: alpha(theme.palette.primary.main, 0.1),
-            borderRadius: theme.shape.borderRadius + 2,
+            borderRadius: 0,
             textAlign: 'center',
             color: theme.palette.primary.main
         }

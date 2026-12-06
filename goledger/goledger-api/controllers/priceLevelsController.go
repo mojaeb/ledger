@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -152,7 +153,7 @@ func (c *PriceLevelsController) setProductPrices(ctx echo.Context) error {
 		return ctx.JSON(http.StatusBadRequest, map[string]string{"error": "invalid product id"})
 	}
 	var prices []models.ProductPrice
-	if err := ctx.Bind(&prices); err != nil {
+	if err := json.NewDecoder(ctx.Request().Body).Decode(&prices); err != nil {
 		return ctx.JSON(http.StatusBadRequest, map[string]string{"error": "invalid product prices"})
 	}
 	if err := c.service.SetProductPrices(tenantID, productID, prices); err != nil {

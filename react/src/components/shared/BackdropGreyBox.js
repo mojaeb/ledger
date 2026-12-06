@@ -8,7 +8,7 @@ const useStyles = makeStyles()(theme => ({
         padding: 10,
         display: 'flex',
         flexDirection: 'row',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         alignItems: 'center',
         '& p': {
             all: 'unset',

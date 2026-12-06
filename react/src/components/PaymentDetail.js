@@ -40,7 +40,7 @@ const useStyles = makeStyles()(theme => {
         descriptionSection: {
             paddingBottom: 0,
             padding: '10px !important',
-            borderRadius: theme.shape.borderRadius,
+            borderRadius: 0,
             backgroundColor: '#00000022'
         }
     })
@@ -253,7 +253,7 @@ const PaymentLineRow = ({index, line}) => {
                 </StyledTableCell>
                 <StyledTableCell >
                     <div style={{display: 'flex', justifyContent: 'center'}}>
-                        <ButtonBase onClick={toggleCollapseStatus} color={"primary"} style={{borderRadius: '50%'}} size={'small'}>
+                        <ButtonBase onClick={toggleCollapseStatus} color={"primary"} style={{borderRadius: 0}} size={'small'}>
                             <ExpandMoreIcon />
                         </ButtonBase>
                     </div>

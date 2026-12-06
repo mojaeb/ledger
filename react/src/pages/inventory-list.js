@@ -22,7 +22,7 @@ import React, { useState } from 'react'
 const StyledArrowUpward = withStyles((theme) => ({
     root: {
         color: theme.palette.secondary.main,
-        borderRadius: '50%',
+        borderRadius: 0,
         position: 'absolute',
         right: '5px',
     },
@@ -31,7 +31,7 @@ const StyledArrowUpward = withStyles((theme) => ({
 const StyledArrowDownward = withStyles((theme) => ({
     root: {
         color: theme.palette.primary.main,
-        borderRadius: '50%',
+        borderRadius: 0,
         position: 'absolute',
         right: '5px',
 

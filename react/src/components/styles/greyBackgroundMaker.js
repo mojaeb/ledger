@@ -8,7 +8,7 @@ export default function greyBackgroundMaker(theme) {
         padding: 10,
         display: 'flex',
         flexDirection: 'row',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         marginTop: 15,
         '& p': {
             margin: '0 20px',

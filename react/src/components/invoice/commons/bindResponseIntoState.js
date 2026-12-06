@@ -7,6 +7,10 @@ const bindResponsesIntoState = (prevState, i) => {
     return {
         ...prevState,
         person: i.person,
+        priceLevelId: i.price_level_id || '',
+        shippingAmount: i.shipping_amount || '',
+        extraCostAmount: i.extra_cost_amount || '',
+        counterpartyName: i.counterparty_name || '',
         warehouse: i.warehouse,
         datetime: i.date_time,
         description: i.description,

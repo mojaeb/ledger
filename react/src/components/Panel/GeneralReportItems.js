@@ -54,7 +54,7 @@ const OverViewItem = ({ color, variant }) => {
                     <div style={{
                         backgroundColor: variant === OVERVIEW_BACKGROUND_VARIANTS.contained ? '#00000022' : alpha(color, 0.3),
                         padding: 8,
-                        borderRadius: 5,
+                        borderRadius: 0,
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',

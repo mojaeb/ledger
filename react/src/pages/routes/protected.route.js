@@ -1,10 +1,14 @@
 import React from 'react'
 import { Redirect, Route, useLocation } from 'react-router-dom'
 import { connect } from 'react-redux'
+import { Alert, CircularProgress, Stack } from '@mui/material'
+import { useTranslation } from 'react-i18next'
+import { canAccessPhase1Route } from '../../utils/phase1Access'
 
 function ProtectedRoute(props) {
-  const { user, component: ComponentRender, book, tenant, requireTenant = true, ...rest } = props
+  const { user, component: ComponentRender, book, tenant, requireTenant = true, phase1Policies, phase1PolicyError, permissionRoute, ...rest } = props
   const location = useLocation()
+  const { t } = useTranslation()
 
   if (!user || user.expired) {
     return (
@@ -52,6 +56,18 @@ function ProtectedRoute(props) {
         )}
       />
     )
+  }
+
+  if (permissionRoute) {
+    if (phase1PolicyError) {
+      return <Route {...rest} render={() => <Alert severity="error">{t('phase1-access.load-error')}</Alert>} />
+    }
+    if (phase1Policies === null) {
+      return <Route {...rest} render={() => <Stack alignItems="center" sx={{ p: 4 }}><CircularProgress /></Stack>} />
+    }
+    if (!canAccessPhase1Route(permissionRoute, phase1Policies)) {
+      return <Route {...rest} render={() => <Alert severity="warning">{t('phase1-access.denied')}</Alert>} />
+    }
   }
 
   return (

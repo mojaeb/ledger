@@ -750,6 +750,20 @@ func (controller *ReportsController) ExtraAccountSummary(ctx echo.Context) error
 	})
 }
 
+// @Summary Six-column trial balance with opening and movement totals
+// @Tags Reports
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param bookId query int true "bookId"
+// @Param level query int true "level"
+// @Param fromDate query string false "fromDate"
+// @Param toDate query string false "toDate"
+// @Param showAllAccountsBalance query boolean false "showAllAccountsBalance"
+// @Param output query string false "pdf or excel"
+// @Success 200 {object} TrialBalance
+// @Router /reports/six-column-trial-balance [get]
+// @Security OAuth2Password
 func (controller *ReportsController) sixColumnTrialBalance(context echo.Context) error {
 
 	reportManager := controller.service.TrialBalanceReportManager
@@ -781,6 +795,24 @@ func (controller *ReportsController) sixColumnTrialBalance(context echo.Context)
 			return response.NewBadRequest(context, err)
 		}
 		input.Level = int(level)
+	}
+
+	fromDateStr := context.QueryParam("fromDate")
+	if fromDateStr != "" {
+		date, err := time.Parse(config.DateTimeFormat, fromDateStr)
+		if err != nil {
+			return response.NewBadRequest(context, err)
+		}
+		input.FromDate = &date
+	}
+
+	toDateStr := context.QueryParam("toDate")
+	if toDateStr != "" {
+		date, err := time.Parse(config.DateTimeFormat, toDateStr)
+		if err != nil {
+			return response.NewBadRequest(context, err)
+		}
+		input.ToDate = &date
 	}
 
 	allAccountsBalanceStr := context.QueryParam("showAllAccountsBalance")
