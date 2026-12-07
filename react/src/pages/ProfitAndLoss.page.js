@@ -47,8 +47,8 @@ const useStyles = makeStyles()(theme => ({
 
 
 
-function ProfitAndLossPage(props) {
-    const {setRouteName} = useRouteName({route: "profit-and-loss", translation: true})
+function ProfitAndLossPage() {
+    useRouteName({route: "profit-and-loss", translation: true})
     const taxKeys = ['result_after_tax', 'result_before_tax', 'tax_total']
     const [req] = useReq();
     const {bookId} = useEnv()

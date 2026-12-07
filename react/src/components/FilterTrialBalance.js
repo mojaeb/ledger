@@ -1,6 +1,6 @@
 import React from 'react'
 import useEnv from '../utils/useEnv'
-import { Button, FormControl, FormHelperText, Grid, MenuItem, Paper, Select, FormControlLabel, Checkbox} from '@mui/material'
+import { Button, FormControl, Grid, MenuItem, Paper, Select, Checkbox} from '@mui/material'
 import { ACCOUNT_TYPES } from '../utils/enums'
 import MomentDatePicker from '../material/momentDatePicker'
 import {useStyles} from '../pages/trial-balance.page'
@@ -41,7 +41,7 @@ const FilterTrialBalance = (
                             >
 
                                 {ACCOUNT_TYPES.map((accountType, index) => (
-                                    <MenuItem value={index}>{t(`trial-balance.filter.placeholders.${accountType.name}`)}</MenuItem>
+                                    <MenuItem key={accountType.name} value={index}>{t(`trial-balance.filter.placeholders.${accountType.name}`)}</MenuItem>
                                 ))}
                             </Select>
                         </FormControl>

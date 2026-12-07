@@ -36,8 +36,8 @@ function InvoiceFooter(
                         disabled={!(everyRecordFull && form.person && form.warehouse && form.records.length)}
                         startIcon={form.payment ? <CheckCircleIcon/> : null}
                     >
-                        {Boolean(form.payment) ? 'ویرایش' : 'ثبت'} {paymentType === PAYMENT_PAGE_TYPE.receive ? 'دریافت' : 'پرداخت'}
-                        {Boolean(form.payment) ? (
+                        {form.payment ? 'ویرایش' : 'ثبت'} {paymentType === PAYMENT_PAGE_TYPE.receive ? 'دریافت' : 'پرداخت'}
+                        {form.payment ? (
                             <IconButton onClick={handleClearPayment} color={'inherit'} size={'small'}
                                         style={{ margin: 0, marginRight: 15, marginLeft: -5 }}>
                                 <CloseIcon color={'inherit'} fontSize={'small'} style={{ fontSize: 14 }}/>

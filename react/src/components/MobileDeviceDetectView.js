@@ -2,7 +2,6 @@ import React from 'react'
 import useDeviceDetect from '../utils/hooks/useDeviceDetect'
 import { primaryColor } from '../material/themes/light.theme'
 import CloudIcon from '@mui/icons-material/Cloud'
-import { Typography } from '@mui/material'
 
 
 function MobileDeviceDetectView({children}) {

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Button, Checkbox, Grid, Input, InputAdornment, Typography } from '@mui/material'
+import { Button, Checkbox, Grid, Typography } from '@mui/material'
 import useEnv from '../../utils/useEnv'
 import SearchableList from '../searchableList.component'
 import { getExtraAccountTypeById, getExtraAccountTypes, postExtraAccount } from '../../utils/urls'
@@ -20,7 +20,6 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Radio from '@mui/material/Radio'
 import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
-import NumberFormat from 'react-number-format'
 import OutlinedInput from '@mui/material/OutlinedInput'
 
 const INITIAL_FORM_STATE = {
@@ -306,7 +305,7 @@ const DynamicInputField = ({ type, items, value, onChange, label, name }) => {
                     style={{ padding: 4 }}
                     onChange={e => onChange(e.target.value)}
                 >
-                    {items.map(i => <MenuItem value={i.value}>{i.display}</MenuItem>)}
+                    {items.map(i => <MenuItem key={i.value} value={i.value}>{i.display}</MenuItem>)}
                 </Select>
             )
         case INPUT_TYPES.radio:
@@ -315,7 +314,7 @@ const DynamicInputField = ({ type, items, value, onChange, label, name }) => {
                     <FormLabel component="legend">{label}</FormLabel>
                     <RadioGroup aria-label="gender" name="gender1" value={value}
                                 onChange={(e) => onChange(e.target.value)}>
-                        {items.map(i => <FormControlLabel value={i.value} control={<Radio/>} label={i.display}/>)}
+                        {items.map(i => <FormControlLabel key={i.value} value={i.value} control={<Radio/>} label={i.display}/>)}
                     </RadioGroup>
                 </FormControl>
             </div>

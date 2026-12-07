@@ -175,7 +175,7 @@ function FilterItem({ helperText, Icon, type, onChange, value, onOpenSearchableL
                                         onChange={e => onChange(e.target.value)}
                                     >
                                         <MenuItem value={null}>همه</MenuItem>
-                                        {items.map(i => <MenuItem value={i.value}>{i.display}</MenuItem>)}
+                                        {items.map(i => <MenuItem key={i.value} value={i.value}>{i.display}</MenuItem>)}
                                     </Select>
                                 </FormControl>
                             )
@@ -185,14 +185,14 @@ function FilterItem({ helperText, Icon, type, onChange, value, onOpenSearchableL
                                     <FormLabel component="legend">{helperText}</FormLabel>
                                     <RadioGroup aria-label="gender" name="gender1" value={value}
                                                 onChange={(e) => onChange(e.target.value)}>
-                                        {items.map(i => <FormControlLabel value={i.value} control={<Radio/>}
+                                        {items.map(i => <FormControlLabel key={i.value} value={i.value} control={<Radio/>}
                                                                           label={i.display}/>)}
                                     </RadioGroup>
                                 </FormControl>
                             </div>
                         case FILTER_DRAWER_ITEM_TYPES.checkbox:
                             return <div>checkbox</div>
-                        case FILTER_DRAWER_ITEM_TYPES.searchable:
+                        case FILTER_DRAWER_ITEM_TYPES.searchable: {
                             const style = { width: '100%' },
                                 onclickFunction = () => onOpenSearchableList({
                                     methods: item.methods,
@@ -220,11 +220,11 @@ function FilterItem({ helperText, Icon, type, onChange, value, onOpenSearchableL
                                 </div>
 
                             )
+                        }
                         default:
                             return null
                     }
                 })()}
-                {/*<CustomFormHelper>{helperText}</CustomFormHelper>*/}
             </div>
         </div>
     )
@@ -417,7 +417,7 @@ const SearchableListSheet = ({ isRTL, getURL, responseMapper, methods, onClick }
                     <div style={{ position: 'absolute', top: 0, bottom: 0, overflowY: 'auto', width: '100%' }}>
                         <List>
                             {listState.arr.map((item, index) => (
-                                <React.Fragment>
+                                <React.Fragment key={item.id || item.code || index}>
                                     {!item.hidden ? (
                                         <ListItem button key={index} onClick={handleOnClick(item)}>
                                             <Typography style={listState.hasChild ? {
@@ -429,7 +429,7 @@ const SearchableListSheet = ({ isRTL, getURL, responseMapper, methods, onClick }
                                         </ListItem>
                                     ) : null}
                                     {listState.hasChild && item.children.map((ch, chIndex) => (
-                                        <React.Fragment>
+                                        <React.Fragment key={`${item.id || item.code || index}-${ch.id || chIndex}`}>
                                             {!ch.hidden ? (
                                                 <ListItem button key={chIndex} onClick={handleOnClick(ch, item)}>
                                                     <Typography style={{ fontSize: 13.5 }}>
@@ -525,8 +525,8 @@ function FilterDrawerProvider({ children, open, onClose, filterItems, onOpen, on
                         </div>
                         <div className={classes.headerButtonContainer}>
                             <IconButton color={'primary'} size={'small'}
-                                        onClick={Boolean(searchableListSheet) ? closeSearchableList : handleClose}>
-                                {Boolean(searchableListSheet) ? (
+                                        onClick={searchableListSheet ? closeSearchableList : handleClose}>
+                                {searchableListSheet ? (
                                     <ArrowBackIcon fontSize={'small'}/>
                                 ) : (<CloseIcon fontSize={'small'}/>)}
                             </IconButton>

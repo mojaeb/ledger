@@ -43,5 +43,3 @@ export const california = {
   500: '#fb9c0c',
   600: '#de7101',
 }
-
-export const primaryColor = neonBlue

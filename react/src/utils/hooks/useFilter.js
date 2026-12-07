@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 
 
 /**
@@ -7,7 +7,7 @@ import React, { useState } from 'react'
  * configs: { betweenStates: [{from: 'from_date', to: 'to_date'}]}
  * @param initialFilters
  */
-export const FILTER_OPERATORS = {
+const FILTER_OPERATORS = {
     eq: 'eq',
     cn: 'cn',
     bt: 'bt',
@@ -31,7 +31,7 @@ export const FILTER_TYPES = {
     param: "param"
 }
 
-export function filterGenerator(filters = [], type=FILTER_TYPES.body) {
+function filterGenerator(filters = [], type=FILTER_TYPES.body) {
     if (type.toLowerCase() === FILTER_TYPES.body) {
         return filters.reduce((acc, curr) => {
             if (curr.from && !curr.to) {

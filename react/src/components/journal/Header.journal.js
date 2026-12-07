@@ -1,9 +1,8 @@
-import { Grid, Input, Paper} from '@mui/material'
+import { Grid, Paper} from '@mui/material'
 import MomentDatePicker from '../../material/momentDatePicker'
-import React, { useEffect } from 'react'
+import React from 'react'
 import {useStyles} from './../../pages/create-journal.page';
 import {Typography, Button} from '@mui/material'
-import { formatDateTime } from '../../utils'
 import useEnv from '../../utils/useEnv'
 import TextField from '@mui/material/TextField'
 

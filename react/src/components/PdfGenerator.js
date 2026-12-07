@@ -1,9 +1,7 @@
 import React from 'react'
-import { getJournalById } from '../utils/urls'
 import Print from '@mui/icons-material/Print'
 import IconButton from '@mui/material/IconButton'
 import useEnv from '../utils/useEnv'
-import useReq from '../utils/services/journals/useReq'
 import axios from 'axios';
 import useLoading from '../utils/hooks/useLoading'
 import CircularProgress from '@mui/material/CircularProgress'

@@ -21,7 +21,7 @@ export const useAdornmentStyles = makeStyles()(theme => ({
 
 function AdornmentLabel({ children, disabled, style, position, in: inProp, onClick, adornmentButtonProps, adornmentStyle }) {
     const { classes } = useAdornmentStyles()
-    if (!!onClick) {
+    if (onClick) {
         return (
             <InputAdornment  position={position} style={adornmentStyle}>
                 <ButtonBase

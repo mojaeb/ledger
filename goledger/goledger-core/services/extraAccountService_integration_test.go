@@ -47,6 +47,41 @@ func TestEnsurePeriodOpenRejectsLockedDate(t *testing.T) {
 	require.NoError(t, EnsurePeriodOpen(tx, 7, lockedDate, types.StartJournal))
 }
 
+func TestClosedFiscalYearLocksPostingThroughBookEndDate(t *testing.T) {
+	tx := openPostgresTestTransaction(t)
+	require.NoError(t, tx.Exec(`CREATE TEMP TABLE books (
+		id bigserial PRIMARY KEY, end_date timestamptz NOT NULL, deleted_at timestamptz
+	) ON COMMIT DROP`).Error)
+	require.NoError(t, tx.Exec(`CREATE TEMP TABLE period_locks (
+		id bigserial PRIMARY KEY, book_id bigint NOT NULL UNIQUE, locked_until timestamptz,
+		reason text, created_at timestamptz, updated_at timestamptz, deleted_at timestamptz
+	) ON COMMIT DROP`).Error)
+	bookEnd := time.Date(2026, 3, 20, 0, 0, 0, 0, time.UTC)
+	require.NoError(t, tx.Exec("INSERT INTO pg_temp.books (id, end_date) VALUES (9, ?)", bookEnd).Error)
+	require.NoError(t, lockClosedFiscalYear(tx, 9))
+	require.ErrorIs(t, EnsurePeriodOpen(tx, 9, bookEnd, enums.JournalTypes().NormalJournal), ErrPeriodLocked)
+	require.NoError(t, EnsurePeriodOpen(tx, 9, bookEnd.AddDate(0, 0, 1), enums.JournalTypes().NormalJournal))
+}
+
+func TestEnsureJournalMutableRejectsLockedAndPermanentJournals(t *testing.T) {
+	tx := openPostgresTestTransaction(t)
+	require.NoError(t, tx.Exec(`CREATE TEMP TABLE journals (
+		id bigserial PRIMARY KEY, status text NOT NULL, datetime timestamptz,
+		book_id bigint NOT NULL, type integer NOT NULL, deleted_at timestamptz
+	) ON COMMIT DROP`).Error)
+	require.NoError(t, tx.Exec(`CREATE TEMP TABLE period_locks (
+		id bigserial PRIMARY KEY, book_id bigint NOT NULL UNIQUE, locked_until timestamptz,
+		reason text, created_at timestamptz, updated_at timestamptz, deleted_at timestamptz
+	) ON COMMIT DROP`).Error)
+	lockedUntil := time.Date(2026, 12, 5, 0, 0, 0, 0, time.UTC)
+	require.NoError(t, tx.Exec("INSERT INTO pg_temp.period_locks (book_id, locked_until) VALUES (?, ?)", 7, lockedUntil).Error)
+	require.NoError(t, tx.Exec("INSERT INTO pg_temp.journals (id, status, datetime, book_id, type) VALUES (10, 'pending', ?, 7, ?), (11, 'absolute', ?, 7, ?)", lockedUntil, enums.JournalTypes().NormalJournal, lockedUntil.AddDate(0, 0, 1), enums.JournalTypes().NormalJournal).Error)
+
+	require.ErrorIs(t, ensureJournalMutable(tx, 10), ErrPeriodLocked)
+	require.NoError(t, ensureJournalMutable(tx, 10+2)) // missing journals remain a no-op for cleanup paths
+	require.ErrorIs(t, ensureJournalMutable(tx, 11), ErrJournalAbsolute)
+}
+
 func TestDeleteExtraAccountWithTurnover(t *testing.T) {
 	tx := openPostgresTestTransaction(t)
 	require.NoError(t, tx.Exec(`CREATE TEMP TABLE extra_accounts (
@@ -89,4 +124,37 @@ func TestReplaceOpeningInventoryPreservesOtherBooks(t *testing.T) {
 	var inventory float64
 	require.NoError(t, tx.Table("pg_temp.products").Select("inventory").Where("id = 33").Row().Scan(&inventory))
 	require.Zero(t, inventory)
+}
+
+func TestReplaceOpeningInventoryFailureCanBeRolledBackAtomically(t *testing.T) {
+	tx := openPostgresTestTransaction(t)
+	for _, statement := range []string{
+		"CREATE TEMP TABLE inventory_sheet_types (id bigint PRIMARY KEY, category text, deleted_at timestamptz) ON COMMIT DROP",
+		"CREATE TEMP TABLE inventory_sheets (id bigint PRIMARY KEY, journal_id bigint, book_id bigint, sheet_type_id bigint, deleted_at timestamptz) ON COMMIT DROP",
+		"CREATE TEMP TABLE inventory_records (id bigint PRIMARY KEY, inventory_sheet_id bigint, book_id bigint, product_id bigint, quantity numeric, inventory_effect integer, cost_calculated boolean, deleted_at timestamptz) ON COMMIT DROP",
+		"CREATE TEMP TABLE products (id bigint PRIMARY KEY, inventory numeric, updated_at timestamptz, deleted_at timestamptz) ON COMMIT DROP",
+		"INSERT INTO pg_temp.inventory_sheet_types (id, category) VALUES (9, 'opening')",
+		"INSERT INTO pg_temp.inventory_sheets (id, journal_id, book_id, sheet_type_id) VALUES (1, 10, 1, 9)",
+		"INSERT INTO pg_temp.inventory_records (id, inventory_sheet_id, book_id, product_id, quantity, inventory_effect, cost_calculated) VALUES (1, 1, 1, 33, 5, 1, true)",
+		"INSERT INTO pg_temp.products (id, inventory) VALUES (33, 5)",
+		`CREATE FUNCTION pg_temp.reject_product_inventory_update() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected update failure'; END $$`,
+		"CREATE TRIGGER reject_product_inventory_update BEFORE UPDATE ON pg_temp.products FOR EACH ROW EXECUTE FUNCTION pg_temp.reject_product_inventory_update()",
+		"SAVEPOINT opening_inventory_update",
+	} {
+		require.NoError(t, tx.Exec(statement).Error)
+	}
+
+	journal := &models.Journal{Model: models.Model{ID: 10}, BookID: 1}
+	err := NewJournalService(tx).replaceOpeningInventorySheets(tx, journal, nil)
+	require.Error(t, err)
+	require.NoError(t, tx.Exec("ROLLBACK TO SAVEPOINT opening_inventory_update").Error)
+
+	var records, sheets int64
+	require.NoError(t, tx.Table("pg_temp.inventory_records").Where("deleted_at IS NULL").Count(&records).Error)
+	require.NoError(t, tx.Table("pg_temp.inventory_sheets").Where("deleted_at IS NULL").Count(&sheets).Error)
+	var inventory float64
+	require.NoError(t, tx.Table("pg_temp.products").Select("inventory").Where("id = 33").Row().Scan(&inventory))
+	require.EqualValues(t, 1, records)
+	require.EqualValues(t, 1, sheets)
+	require.Equal(t, float64(5), inventory)
 }

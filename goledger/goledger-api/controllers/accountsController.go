@@ -28,6 +28,7 @@ type AccountsController struct {
 }
 
 type (
+	//lint:ignore U1000 referenced by the account extra-account-type Swagger request schema.
 	accountTypesIdDTO struct {
 		AccountTypeIds []int64 `json:"account_type_ids"`
 	}

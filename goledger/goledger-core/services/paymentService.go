@@ -377,6 +377,12 @@ func (service *PaymentService) DeleteById(id uint64, tenantId int64, db *gorm.DB
 		schemaHelper.Rollback(tx)
 		return -8, err
 	}
+	if err = ensureJournalMutable(tx, payment.JournalId); err != nil {
+		if db == nil {
+			schemaHelper.Rollback(tx)
+		}
+		return -8, err
+	}
 
 	for _, line := range payment.Lines {
 		if line.LineType == models.LineTypeCheque && line.Cheque != nil {
@@ -390,6 +396,12 @@ func (service *PaymentService) DeleteById(id uint64, tenantId int64, db *gorm.DB
 			} else {
 				if line.Cheque.History != nil {
 					for _, history := range line.Cheque.History {
+						if err = ensureJournalMutable(tx, history.JournalId); err != nil {
+							if db == nil {
+								schemaHelper.Rollback(tx)
+							}
+							return -5, err
+						}
 
 						err = tx.Delete(&models.Journal{}, history.JournalId).Error
 						if err != nil {

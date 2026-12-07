@@ -28,7 +28,8 @@ function TableTrialBalance({loading, response, sixColumn}) {
     const {  onNextRoute, onRowClick, searchWithDropDown, stack, currentLevel} = useContext(BreadCrumbContext);
     const columns = makeColumns(t, sixColumn)
     const selected = stack.find((s) => s.level === currentLevel)
-    const rows = response.accounts && response.accounts.map(a => {
+    const accounts = Array.isArray(response?.accounts) ? response.accounts.filter(Boolean) : []
+    const rows = accounts.map(a => {
         if (a.balance > 0) {
             return {...a, credits_balance: a.balance, debits_balance: ''}
         } else if (a.balance < 0) {

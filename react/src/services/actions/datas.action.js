@@ -1,4 +1,4 @@
-import { addAccountItem, deleteAccountItem, getAccountByGroupIdApi, getAccountGroupApi } from '../apis'
+import { deleteAccountItem, getAccountByGroupIdApi, getAccountGroupApi } from '../apis'
 
 export const getGroupAccounts = (dispatch, token, tenant, baseURL , callback, error) => {
     getAccountGroupApi(token, tenant, baseURL)
@@ -10,30 +10,6 @@ export const getGroupAccounts = (dispatch, token, tenant, baseURL , callback, er
             callback(data)
         })
         .catch(err => error(err))
-}
-
-export const handleAddAccountItem = (dispatch, token, state, datas, tenant) => {
-    return new Promise((resolve, reject) => {
-        addAccountItem(token, state, tenant)
-            .then(res => {
-                for (let i = 0; i < datas.length; i++) {
-                    let elem = datas[i]
-                    if (elem.children === undefined) {
-                        elem.children = []
-                    }
-                    if (elem.id === state.type.id) {
-                        elem.children.push({
-                            ...res.data.data
-                        })
-                    }
-                }
-                dispatch({ type: 'GET_ALL_ACCOUNTS', payload: datas })
-                resolve(res.data)
-            })
-            .catch(err => {
-                reject(err)
-            })
-    })
 }
 
 export const handleDeleteAccount = (dispatch, accounts, id, token, tenant, zoneAddress) => {

@@ -53,6 +53,7 @@ export default function TagField({value, onChange, variant, size, regexCondition
                             {value.map((i, index) => {
                                 return (
                                     <Chip
+                                        key={`${i}-${index}`}
                                         label={i}
                                         style={{marginRight: 5}}
                                         onDelete={handleDeleteItem(index)}

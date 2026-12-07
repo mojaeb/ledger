@@ -996,6 +996,9 @@ func deleteCheque(transaction *models.Transaction, tx *gorm.DB) error {
 				if err != nil {
 					return err
 				}
+				if err := ensureJournalsMutable(tx, journalIds); err != nil {
+					return err
+				}
 
 				err = tx.Delete(&models.Transaction{}, "journal_id in (?)", journalIds).Error
 				if err != nil {
@@ -1056,6 +1059,9 @@ func insertCheque(transaction *models.Transaction, account *models.Account, extr
 					Where("cheque_id=? and journal_id <> ?", cheque.ID, transaction.JournalID).
 					Pluck("journal_id", &journalIds).Error
 				if err != nil {
+					return nil, err
+				}
+				if err := ensureJournalsMutable(tx, journalIds); err != nil {
 					return nil, err
 				}
 

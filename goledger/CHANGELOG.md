@@ -33,6 +33,16 @@
 - Add tenant-scoped bulk editing of selected products' category, minimum inventory, brand, availability, and selected-level prices/ranges.
 - Add transactional category-subtree cloning with new product/account records, excluding stock, costs, and prices.
 - Add a permissions-page action to apply additive default-role policies for the current company, with confirmation and per-role additions reported.
+- Enforce period-lock and permanent-journal guards before direct transactional deletion of invoice, payment, transfer, inventory, and cheque-history journals.
+- Allow invoice-owned automatic inventory sheets to be removed inside the caller's transaction; retain the API guard for standalone deletion.
+- Add PostgreSQL integration coverage for lock and permanent-journal checks on shared transaction paths.
+- Lock a fiscal book through its end date in the same transaction when `CloseFiscalYear` completes.
+- Cover opening and operating balances in trial balance, balance sheet, and profit/loss PostgreSQL integration tests; handle an unused tax account with a zero-valued aggregate.
+- Verify rollback after an injected mid-operation failure while replacing opening inventory sheets.
+- Ignore null rows in trial-balance details and totals so incomplete report entries do not break rendering.
+- Add tenant route registration checks and a PostgreSQL test proving tenant schema data stays isolated.
+- Add ESLint, React/Hook and unused-import checks; remove unused frontend imports and orphaned service worker modules.
+- Remove unused Go handlers, data types, fields and helpers identified by Staticcheck.
 
 ### Phase 2
 - Connect sale invoice price levels to person defaults and refresh line prices when the selected level changes.

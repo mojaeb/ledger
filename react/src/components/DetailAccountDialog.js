@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import { makeStyles } from 'tss-react/mui'
-import { blue } from '@mui/material/colors'
 import {
     Modal,
     Grid,
@@ -146,9 +145,6 @@ function DetailAccountDialog(props) {
 
     const handleGoToTurnover = () => {
         redirect(`/panel/reports/turnover?id=${props.data.selected && props.data.selected.id}`)
-    }
-    const handleGoJournalsList = () => {
-        redirect(`/panel/reports/turnover?id=${props.data.selected && props.data.selected.id}&name=${props.data.selected && props.data.selected.name}`)
     }
 
     return (

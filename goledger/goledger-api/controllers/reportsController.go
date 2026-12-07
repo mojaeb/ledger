@@ -44,30 +44,6 @@ func (controller *ReportsController) Initialize(router *echo.Group, db *gorm.DB)
 	router.GET("/extra-account-summary", controller.ExtraAccountSummary)
 }
 
-func (controller *ReportsController) trialBalanceHandler(c echo.Context) error {
-	level, err := utils.ConvertStringToInt(c.QueryParam("level"))
-
-	tenantId, tenantIdParseError := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
-	if err != nil || (tenantIdParseError != nil) {
-		return c.JSON(400, commons.ApiResponse{Data: nil,
-			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
-	}
-
-	bookId, bookErr := utils.ConvertStringToInt(c.QueryParam("bookId"))
-	if bookErr != nil {
-		return c.JSON(http.StatusBadRequest, commons.ApiResponse{Data: nil, Message: bookErr.Error()})
-	}
-	from := c.QueryParam("from")
-	to := c.QueryParam("to")
-	result, err := controller.service.TrialBalance(int(tenantId), uint(bookId), uint(level), from, to)
-	if err != nil {
-		return c.JSON(http.StatusBadRequest, commons.ApiResponse{Data: nil, Message: err.Error()})
-	} else {
-		return c.JSON(http.StatusOK, commons.ApiResponse{Data: result})
-	}
-
-}
-
 // @Tags Reports
 // @ID
 // @Accept json

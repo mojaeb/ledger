@@ -191,7 +191,7 @@ const generateFilterAndChipDrawerItems = (filters, setFilters, columnItems, date
             ) : (
                 i.onFormatLabel ? i.onFormatLabel(filters[i.state]) : filters[i.state]
             ),
-            hidden: !Boolean(filters[i.state]),
+            hidden: !filters[i.state],
         })
     })
     return [filterDrawerItems, filterChipItems]
@@ -535,6 +535,7 @@ const GeneralListPage = forwardRef((
         </FilterDrawerProvider>
     )
 })
+GeneralListPage.displayName = 'GeneralListPage'
 
 GeneralListPage.defaultProps = {
     optionalFilters: [],

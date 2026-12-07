@@ -1,7 +1,5 @@
 import { createTheme, alpha } from '@mui/material/styles'
-import { california, kepple, neonBlue, primaryColor, redOrange, stormGrey } from './palette'
-
-export { primaryColor }
+import { california, kepple, neonBlue, redOrange, stormGrey } from './palette'
 
 /**
  * Flat design system

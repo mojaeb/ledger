@@ -1,5 +1,4 @@
 import React from 'react'
-import HeightIcon from '@mui/icons-material/Height'
 import Typography from '@mui/material/Typography'
 import { makeStyles } from 'tss-react/mui'
 import { alpha } from '@mui/material'

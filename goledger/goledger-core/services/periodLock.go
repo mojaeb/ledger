@@ -10,7 +10,7 @@ import (
 )
 
 var (
-	ErrPeriodLocked   = errors.New("the period is locked: journals dated on or before the lock date cannot be created, changed or deleted")
+	ErrPeriodLocked    = errors.New("the period is locked: journals dated on or before the lock date cannot be created, changed or deleted")
 	ErrJournalAbsolute = errors.New("a permanent (absolute) journal cannot be changed or deleted")
 )
 
@@ -44,6 +44,37 @@ func EnsurePeriodOpen(tx *gorm.DB, bookID uint64, date time.Time, journalType in
 	}
 	if periodIsLocked(locks[0].LockedUntil, date) {
 		return ErrPeriodLocked
+	}
+	return nil
+}
+
+// ensureJournalMutable applies the same permanent-journal and period-lock rules to
+// service paths that mutate the journal tables directly while sharing a transaction.
+func ensureJournalMutable(tx *gorm.DB, journalID uint64) error {
+	if journalID == 0 {
+		return nil
+	}
+	var journal models.Journal
+	if err := tx.Select("id", "status", "datetime", "book_id", "type").Where("id = ?", journalID).Find(&journal).Error; err != nil {
+		return err
+	}
+	if journal.ID == 0 {
+		return nil
+	}
+	if err := ensureJournalEditable(journal.Status); err != nil {
+		return err
+	}
+	if journal.Datetime != nil {
+		return EnsurePeriodOpen(tx, journal.BookID, *journal.Datetime, journal.Type)
+	}
+	return nil
+}
+
+func ensureJournalsMutable(tx *gorm.DB, journalIDs []uint64) error {
+	for _, journalID := range journalIDs {
+		if err := ensureJournalMutable(tx, journalID); err != nil {
+			return err
+		}
 	}
 	return nil
 }

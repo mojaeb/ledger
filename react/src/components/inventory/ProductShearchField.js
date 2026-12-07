@@ -96,7 +96,7 @@ const ProductMegaSearchField = ({variant, onChange, value, fullWidth, color, siz
                                     <SearchIcon fontSize={'small'}/>
                                 </Button>
                                 &nbsp;&nbsp;
-                                {!!onAddNew ? (
+                                {onAddNew ? (
                                     <IconButton
                                         size={'small'}
                                         style={{margin: 0}}

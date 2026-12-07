@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
 
-export function useQuery() {
+function useQuery() {
     return new URLSearchParams(useLocation().search)
 }
 export default function useGetQueryParams(params) {

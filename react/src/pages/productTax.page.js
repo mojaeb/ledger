@@ -52,7 +52,7 @@ function CreateDialog({onClose, editState, open, loading, onSave}) {
     return (
         <Dialog fullWidth={true} maxWidth={'xs'} onClose={handleClose} aria-labelledby="customized-dialog-title" open={open}>
             <DialogTitle id="customized-dialog-title">
-                {t(`${tPrefix}${!!editState ? ".edit-title" : ".create-title"}`)}
+                {t(`${tPrefix}${editState ? ".edit-title" : ".create-title"}`)}
             </DialogTitle>
 
             <DialogContent dividers>
@@ -90,7 +90,7 @@ function CreateDialog({onClose, editState, open, loading, onSave}) {
 export  default function ProductTaxPage() {
     useRouteName({route: "products.tax", translation: true})
     const [createAndUpdateStatus, setCreateAndUpdateStatus] = useState(null)
-    const [taxes, setTaxes, reset] = useState([])
+    const [taxes, setTaxes] = useState([])
     const {dateFormat} = useEnv()
     const {t} = useTranslation()
     const [req] = useReq()

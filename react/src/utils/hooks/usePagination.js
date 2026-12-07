@@ -1,13 +1,13 @@
 import { useState } from 'react'
 
 
-export const PAGINATION_EXPORTS_TYPES = {
+const PAGINATION_EXPORTS_TYPES = {
     join: "join",
     object: "object",
 }
 
 
-export const defaultConfigs = {
+const defaultConfigs = {
     exports: true,
     exportsConfigs: {
         type: PAGINATION_EXPORTS_TYPES.join,

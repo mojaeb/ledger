@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import Layout from '../components/Layout.component'
-import { useTheme } from '@mui/material/styles'
 import { makeStyles } from 'tss-react/mui'
 import GridView from './shared/GridView'
 import Collapse from '@mui/material/Collapse'
@@ -28,7 +27,6 @@ import useLoading, { LoadingView } from '../utils/hooks/useLoading'
 import { PER_PAGES } from '../utils/enums'
 import { useQuery } from '../pages/create-journal.page'
 import CustomTable from './shared/CustomTable'
-import CustomFormHelper from './CustomFormHelper.component'
 import moment from 'moment'
 import PdfGenerator from './PdfGenerator'
 import { NegativeNumberWrapper } from '../utils/thousandSeparate'
@@ -147,7 +145,7 @@ function ReportTableComponent({ reportType }) {
     const handleFilter = (takenAccount = null, type = null, extraAccountId = null) => {
         const account = (filterForm.account || filterForm.parentAccount) || takenAccount
         //validation dates and selected account
-        if (!Boolean(account) && isTurnover && !filterForm.extraAccount && !extraAccountId) {
+        if (!account && isTurnover && !filterForm.extraAccount && !extraAccountId) {
             return errorToast('turnover.alarms.errors.account-empty', true)
         }
         if ((account || filterForm.extraAccount || extraAccountId) && isTurnover) {
@@ -330,8 +328,7 @@ function ReportTableComponent({ reportType }) {
 const ReportFilter = (props) => {
     const { classes } = useStyles()
     const { t } = useEnv()
-    const theme = useTheme()
-    const { setFilterForm, filterForm, onFilter, before: beforeState, isTurnover, totalHistory, page, extraAccountId } = props
+    const { setFilterForm, filterForm, onFilter, isTurnover, extraAccountId } = props
     const handleSet = (key, value, secondary) => {
         const newState = { ...filterForm, [key]: value, updated: true }
         if (secondary && secondary.key) {
@@ -341,8 +338,6 @@ const ReportFilter = (props) => {
     }
 
     const [filterCollapse, setFilterCollapse] = useState(Boolean(extraAccountId))
-    // const showBeforeSection = isTurnover ? Boolean(beforeState) : page > 1
-    // const before = isTurnover ? beforeState : totalHistory[page - 2]
     return (
         <Paper style={{ marginBottom: 20, padding: '10px 20px' }}>
             <Grid container direction={'row'} justify={'flex-start'} alignItems={'center'}>

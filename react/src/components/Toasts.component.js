@@ -1,7 +1,6 @@
-import React, { useState } from "react"
-import { Snackbar, SnackbarContent, IconButton } from "@mui/material"
+import React from "react"
+import { Snackbar, SnackbarContent } from "@mui/material"
 import clsx from "clsx"
-import CloseIcon from "@mui/icons-material/Close"
 import CheckCircleIcon from "@mui/icons-material/CheckCircleOutlineSharp"
 import WarningIcon from "@mui/icons-material/Warning"
 import ErrorIcon from "@mui/icons-material/Error"
@@ -46,7 +45,7 @@ const useStyles1 = makeStyles()(theme => ({
 
 function MySnackbarContentWrapper(props) {
   const { classes } = useStyles1()
-  const { className, message, onClose, variant, ...other } = props
+  const { className, message, variant, ...other } = props
   const Icon = variantIcon[variant]
 
   return (

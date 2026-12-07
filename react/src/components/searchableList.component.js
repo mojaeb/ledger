@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Autocomplete, CircularProgress, InputAdornment, TextField } from '@mui/material'
-import { useSelector } from 'react-redux'
 
 
 import IconButton from '@mui/material/IconButton'
@@ -44,8 +43,6 @@ export default function SearchableList(
         icon,
         adornment = null,
     }) {
-    const token = useSelector(state => state.oidc.user.access_token)
-    const { tenant } = useSelector(state => state.view)
     const autoCompleteForwardRef = useRef()
     const [groupOptions, setGroupOptions] = useState([])
     const [open, setOpen] = React.useState(false)
@@ -220,7 +217,7 @@ export default function SearchableList(
                                         </div>
                                     ) : null}
                                     {resolveAutocompleteAdornments(InputProps.endAdornment)}
-                                    {!!onAddNew ? (
+                                    {onAddNew ? (
                                         <IconButton size={'small'} tabIndex={-1} onClick={handleAddNew} color={'primary'}>
                                             <Add fontSize={'small'} color={'primary'}/>
                                         </IconButton>

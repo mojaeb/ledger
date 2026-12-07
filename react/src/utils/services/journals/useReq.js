@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { useSnackbar } from 'notistack'
 
 
-export const HTTP_RESPONSE_STATUS = {
+const HTTP_RESPONSE_STATUS = {
     create: 201,
     conflict: 409,
 
 }
-export const METHODS = {
+const METHODS = {
     'post': 'POST',
     'delete': 'DELETE',
     'update': 'PUT',

@@ -56,7 +56,6 @@ import { canAccessPhase1Route, resourceForPhase1Route } from '../utils/phase1Acc
 
 const DrawerList = props => {
     const { classes } = useStyles()
-    const { t } = useTranslation()
 
     const [state, setState] = useToggleState([
         'accounting',

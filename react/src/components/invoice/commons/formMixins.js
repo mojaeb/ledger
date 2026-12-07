@@ -10,7 +10,7 @@ export const formMixins = (form) => {
         acc['totalDiscount'] = acc.totalDiscount + parseInt(curr.discount);
         return acc
     }, { amount: 0, tax: 0, taxesAmount: 0, totalDiscount: 0,})
-    const everyRecordFull = !(form.records.findIndex(r => !Boolean(r.product)) >= 0)
+    const everyRecordFull = !(form.records.findIndex(r => !r.product) >= 0)
 
     return {
         everyRecordFull,

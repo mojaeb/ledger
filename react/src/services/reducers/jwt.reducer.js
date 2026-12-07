@@ -30,7 +30,7 @@ const loadUser = () => {
   }
 }
 
-export const persistJwtUser = (user) => {
+const persistJwtUser = (user) => {
   if (!user) {
     localStorage.removeItem(STORAGE_KEY)
     return

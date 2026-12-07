@@ -33,8 +33,6 @@ func NewBalanceSheetReportManager(db *gorm.DB) *BalanceSheetReportManager {
 const (
 	//sum(t.debit) as debits,  sum(t.credit) as credits
 	balanceSheetSelectColumns = " a.name as account_name, a.code as account_code, sum(t.credit) - sum(t.debit) as balance"
-
-	balanceSheetGroupByColumns = "accounts.id, t.debit, g.type, t.credit,b.id,datetime,t.memo"
 )
 
 var (

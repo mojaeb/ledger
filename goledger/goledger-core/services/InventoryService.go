@@ -263,7 +263,7 @@ func (s *InventoryService) DeleteById(id uint64, tenantId int64, db *gorm.DB) er
 		return err
 	}
 
-	if sheet.JournalId > 0 {
+	if sheet.JournalId > 0 && db == nil {
 		err = errors.New(error_messages.AcceptedInventorySheetUpdateOrDeleteNotAllowed)
 		utils.Log("error", err.Error())
 		schemaHelper.Rollback(tx)
@@ -290,6 +290,12 @@ func (s *InventoryService) DeleteById(id uint64, tenantId int64, db *gorm.DB) er
 
 	//delete related journal if exists
 	if sheet.JournalId > 0 {
+		if err = ensureJournalMutable(tx, sheet.JournalId); err != nil {
+			if db == nil {
+				schemaHelper.Rollback(tx)
+			}
+			return err
+		}
 		err = tx.Where("id =?", sheet.JournalId).Delete(&models.Journal{}).Error
 		if err != nil {
 			if db == nil {

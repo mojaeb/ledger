@@ -276,6 +276,7 @@ function ListSheet({list, setState, state}) {
                 {list.map(({ Icon, label, id }, index) => {
                     return (
                         <ListItem
+                            key={id}
                             button
                             classes={{selected: classes.selectedListItems}}
                             selected={state === id}

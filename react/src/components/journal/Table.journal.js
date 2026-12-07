@@ -14,12 +14,11 @@ import {
     Typography,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/AddBox'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import JournalRow from './TableRow.journal'
 import { withStyles } from '../../material/withStyles.compat'
 import { makeStyles } from 'tss-react/mui'
 import useColor from '../../utils/hooks/useColor'
-import useEnv from '../../utils/useEnv'
 import { checkCodeInDocAccounts } from '../../utils/common/checkCodeInDocAccounts'
 import { StyledTableCell } from '../shared/CustomTable'
 
@@ -98,6 +97,7 @@ export default function JournalTable
                         <TableBody style={{ overflowY: 'auto', maxHeight: '200px', height: 100 }}>
                             {journals.map((row, i) => (
                                 <JournalRow
+                                    key={row.id || i}
                                     focusOnArticle={focusOnArticle}
                                     index={i}
                                     t={t}

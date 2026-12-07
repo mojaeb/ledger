@@ -21,5 +21,3 @@ export function withStyles(first, second) {
 
   return tssWithStyles(first)
 }
-
-export default withStyles

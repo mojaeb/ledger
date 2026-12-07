@@ -406,6 +406,10 @@ func (service *InvoiceService) DeleteById(id uint, tenantId int64) (int64, error
 		err = errors.New(msg)
 		return -3, err
 	}
+	if err = ensureJournalMutable(tx, invoice.JournalId); err != nil {
+		schemaHelper.Rollback(tx)
+		return -2, err
+	}
 
 	// an invoice that other documents depend on cannot simply disappear
 	var allocations, orderLinks int64
@@ -580,6 +584,10 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 			currentVersion = 1
 		}
 		if err := CheckVersion(currentVersion, model.Version, true); err != nil {
+			schemaHelper.Rollback(tx)
+			return nil, err
+		}
+		if err := ensureJournalMutable(tx, invoice.JournalId); err != nil {
 			schemaHelper.Rollback(tx)
 			return nil, err
 		}
@@ -913,6 +921,10 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 
 	} else {
 		if invoice.JournalId > 0 {
+			if err := ensureJournalMutable(tx, invoice.JournalId); err != nil {
+				schemaHelper.Rollback(tx)
+				return nil, err
+			}
 
 			err = tx.Where("id =?", invoice.JournalId).Delete(&models.Journal{}).Error
 			if err != nil {

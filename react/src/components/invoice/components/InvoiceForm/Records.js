@@ -9,7 +9,6 @@ import InvoiceAmountField from '../InputFields/InvoiceAmountField'
 import InvoiceDeleteButton from '../InputFields/InvoiceDeleteButton'
 import { makeStyles } from 'tss-react/mui'
 import { alpha } from '@mui/material'
-import PriceField from '../../../InputFields/PriceField'
 import ThousandSeparate from '../../../../utils/thousandSeparate'
 import { useAdornmentStyles } from '../../../InputFields/AdornmentLabel'
 
@@ -103,7 +102,7 @@ export default function Records(
                                 onClickAdornmentDropDown={onOpenPercentPopover(r, rowIndex, price)}
                                 adornmentValue={`%${discountPercent}`}
                                 adornmentButtonProps={{
-                                    disabled: !Boolean(r.product),
+                                    disabled: !r.product,
                                 }}
                             />
                         </TableCell>

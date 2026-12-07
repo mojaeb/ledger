@@ -12,7 +12,6 @@ import (
 	"goledger/goledger-core/managers"
 	"goledger/goledger-core/models"
 	"goledger/goledger-core/schemaHelper"
-	"goledger/goledger-core/validators"
 	"goledger/utils"
 	"gorm.io/gorm"
 	"math"
@@ -23,7 +22,6 @@ import (
 
 type ReportService struct {
 	DB                         *gorm.DB
-	validator                  *validators.JournalValidator
 	BalanceSheetReportManager  *managers.BalanceSheetReportManager
 	TrialBalanceReportManager  *managers.TrialBalanceReportManager
 	IncomeReportManager        *managers.IncomeAndExpenseReportManager

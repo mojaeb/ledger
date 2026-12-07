@@ -733,6 +733,9 @@ func removeHistoryOnUpdate(cheque *models.Cheque, tx *gorm.DB) error {
 
 	for _, history := range cheque.History {
 		if history.ChequeStatus != models.ChequeReceived {
+			if err := ensureJournalMutable(tx, history.JournalId); err != nil {
+				return err
+			}
 
 			err := tx.Where("journal_id=?", history.JournalId).Delete(&models.Transaction{}).Error
 			if err != nil {

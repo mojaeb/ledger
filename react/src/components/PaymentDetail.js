@@ -155,14 +155,6 @@ function PaymentDetail({ open, onClose, onDelete, onEdit, id, style, isModal, on
         >
             <Paper className={isModal ? classes.header : null} >
                 <Grid container={true} style={{ padding: '10px 15px' }}>
-                    {isModal && false ? (
-                        <IconButton
-                            style={{ alignSelf: 'self-start', marginLeft: 15, color: '#fff' }}
-                            onClick={onClose}
-                            size={'small'}>
-                            <CloseIcon fontSize={'small'}/>
-                        </IconButton>
-                    ) : null}
                     <Grid item style={{ flex: 1,}}>
                         <Grid container spacing={4} alignItems={'center'} style={{ paddingBottom:5, paddingTop: 5,}}>
                             {isModal ? (
@@ -205,7 +197,7 @@ function PaymentDetail({ open, onClose, onDelete, onEdit, id, style, isModal, on
                                     date_time: line.date_time && formatDate(line.date_time),
                                     cheque_due_date: line.cheque_due_date && formatDate(line.cheque_due_date)
                                 }))
-                                .map((line, index) => <PaymentLineRow index={index} line={line}/>)}
+                                .map((line, index) => <PaymentLineRow key={line.id || index} index={index} line={line}/>)}
 
                         </TableBody>
                     </Table>

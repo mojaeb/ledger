@@ -254,24 +254,24 @@ export default function JournalDetail({id: selectedId, isModal, onDeleteSucceed}
 
                         <TableBody>
                             {journals.debit.map((article, i) => (
-                                <React.Fragment>
+                                <React.Fragment key={article.id || article.code || i}>
                                     <DetailRow selected={true} key={i} isDebit={true} isRoot={true}
                                                article={article} code={article.code}/>
                                     {article.accounts.map((account) => (
-                                        <DetailRow key={i} isDebit={true} article={account} code={account.code}/>
+                                        <DetailRow key={account.id || account.code} isDebit={true} article={account} code={account.code}/>
                                     ))}
                                 </React.Fragment>
                             ))}
 
 
                             {journals.credit.map((article, i) => (
-                                <React.Fragment>
+                                <React.Fragment key={article.id || article.code || i}>
                                     <DetailRow selected key={i} isDebit={false} isRoot={true} article={article}
                                                code={article.code}/>
                                     {article.accounts.map((account) => {
 
                                         return (
-                                            <DetailRow key={i} isDebit={false} article={account}
+                                            <DetailRow key={account.id || account.code} isDebit={false} article={account}
                                                        code={account.code}/>
                                         )
                                     })}
@@ -311,7 +311,7 @@ export default function JournalDetail({id: selectedId, isModal, onDeleteSucceed}
 const DetailRow = ({ code, selected, article, isDebit, isRoot }) => {
     return (
         <StyledTableRow hover={false} selected={selected}>
-            <StyledTableCell children={code}/>
+            <StyledTableCell>{code}</StyledTableCell>
             <TableCell>
                 {isDebit ? isRoot ? <Typography variant={'h6'}>{article.name}</Typography> : (
                     <AccountCell article={article}/>

@@ -739,7 +739,7 @@ export const ReceiveAndPayRecords = ({ onAddArticle, articles, onDeleteArticle, 
                                                                         onChange={e => onUpdateArticle(articleIndex, inputField.key, e.target.value)}
                                                                     />
                                                                 )
-                                                            case FIELD_INPUT_TYPE.searchable:
+                                                            case FIELD_INPUT_TYPE.searchable: {
                                                                 const searchablePlaceholder = t(`receive-and-pay.articles.placeholders.${replacementSearchableListTarget || inputField.key}`)
                                                                 return (
                                                                     <SearchableList
@@ -759,6 +759,7 @@ export const ReceiveAndPayRecords = ({ onAddArticle, articles, onDeleteArticle, 
                                                                     />
 
                                                                 )
+                                                            }
                                                             case FIELD_INPUT_TYPE.date:
                                                                 return (
                                                                     <MomentDatePicker
@@ -797,7 +798,7 @@ export const ReceiveAndPayRecords = ({ onAddArticle, articles, onDeleteArticle, 
                             )
                         })}
                     </div>
-                    {!Boolean(articles.length) ? (
+                    {!articles.length ? (
                         <HelperReplacement
                             pageType={pageType}
                             onAdd={handleOpenMenu}

@@ -163,8 +163,9 @@ export default function CustomizedTreeView({ data, onAdd, onDelete, onEdit, onCl
                     onAdd={onAdd}
                     name={item.name}
                     itemId={item.id}
-                    children={item.children && item.children !== undefined ? item.children : null}
-                />
+                >
+                    {item.children && item.children !== undefined ? item.children : null}
+                </ItemByChildren>
             ))}
         </SimpleTreeView>
     )
@@ -192,9 +193,10 @@ const ItemByChildren = ({ name, children, itemId, onAdd, node, onDelete, onEdit,
                     name={ch.name}
                     onDelete={onDelete}
                     onClone={onClone}
-                    children={ch.children}
                     itemId={ch.id}
-                />
+                >
+                    {ch.children}
+                </ItemByChildren>
             )) : null}
         </Item>
     )

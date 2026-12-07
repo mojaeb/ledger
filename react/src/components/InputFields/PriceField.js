@@ -32,7 +32,7 @@ export default function PriceField(
             value={value}
             InputProps={{
                 inputComponent: NumberFormatCustom,
-                endAdornment: (!!onClickAdornmentButton) ? (
+                endAdornment: (onClickAdornmentButton) ? (
                     <div style={{ display: 'flex', flexDirection: 'row-reverse', alignItems: 'center' }}>
                         <Button
                             autoFocus={false}
@@ -57,7 +57,7 @@ export default function PriceField(
                         <Typography variant={'body2'} style={{overflow: 'hidden', textOverflow: 'ellipsis',}}>
                             {adornmentValue}
                         </Typography>
-                        {!!onClickAdornmentDropDown ? (
+                        {onClickAdornmentDropDown ? (
                             <ArrowDropDownIcon style={{ marginLeft: -5 }} fontSize={'small'}/>
                         ) : null}
                     </AdornmentLabel>

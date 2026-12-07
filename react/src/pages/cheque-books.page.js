@@ -43,7 +43,7 @@ export default function ChequeBooksPage() {
     const remove = book => {
         if (!window.confirm(t('cheque-books.delete-confirm', { series: book.series }))) return
         req(`${URL}/${book.id}`, 'delete')
-            .then(() => { if (selected?.id === book.id) { setSelected(null); setLeaves([]) }; setError(''); load() })
+            .then(() => { if (selected?.id === book.id) { setSelected(null); setLeaves([]) } setError(''); load() })
             .catch(err => setError(phase1ErrorMessage(err, t, 'cheque-books')))
     }
     return <Layout><Paper sx={{ p: 2, mt: { xs: 10, sm: 10, md: 0 } }}>

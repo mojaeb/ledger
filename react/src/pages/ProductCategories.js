@@ -67,7 +67,7 @@ function CreateCategory({categories: categoriesItems, onClose, editState, open, 
     return (
         <Dialog fullWidth={true} maxWidth={'xs'} onClose={handleClose} aria-labelledby="customized-dialog-title" open={open}>
             <DialogTitle id="customized-dialog-title">
-                {!!editState ? "ویرایش دسته بندی" : "ایجاد دسته بندی"}
+                {editState ? "ویرایش دسته بندی" : "ایجاد دسته بندی"}
             </DialogTitle>
             <DialogContent dividers>
                 <div style={{display: 'flex', flexDirection: 'row', alignItems: 'flex-end', justifyContent:'space-between'}} >
@@ -192,7 +192,7 @@ export default function ProductCategories({isDropDown, onClick}) {
     }
     const handleSave = (properties, editId, successfulCallback) => {
         playLoading()
-        req(saveAndUpdateCategoryURL(editId), Boolean(editId) ? 'put' : 'post', {parent_id: properties.parent && properties.parent.id, name: properties.name})
+        req(saveAndUpdateCategoryURL(editId), editId ? 'put' : 'post', {parent_id: properties.parent && properties.parent.id, name: properties.name})
             .then(res => {
                 if (onClick) {
                     onClick({name: '', id: 0})

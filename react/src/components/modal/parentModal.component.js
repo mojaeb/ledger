@@ -1,6 +1,6 @@
 import React from "react"
 import { makeStyles } from 'tss-react/mui'
-import { Modal, Grid, Card } from "@mui/material"
+import { Modal, Grid } from "@mui/material"
 
 const styles = makeStyles()(theme => ({
   modalCard: {

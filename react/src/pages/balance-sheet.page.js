@@ -221,7 +221,7 @@ const AccountsContainer = ({cols, type, t}) => {
         <React.Fragment>
             {cols[type].hashMap.map((group) => {
                 return (
-                    <React.Fragment>
+                    <React.Fragment key={group.group_id || group.group_name}>
                         <div className={classes.groupAccountContainer}>
                             <div>{group['group_name']}</div>
                             <div>{t("balance-sheet.sheet.currency")}</div>
@@ -229,7 +229,7 @@ const AccountsContainer = ({cols, type, t}) => {
                         <div className={classes.accountContainer}>
                             {group.accounts.map((acc) => {
                                 return (
-                                    <div className={classes.accountItem}>
+                                    <div key={acc.id || acc.account_code} className={classes.accountItem}>
                                         <div>{acc['account_code']} &nbsp;&nbsp;{acc['account_name']}</div>
                                         <NegativeNumberWrapper number={acc['balance']} rtl thousandSeparate/>
                                     </div>

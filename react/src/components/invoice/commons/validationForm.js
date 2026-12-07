@@ -1,5 +1,5 @@
 import { INVOICE_TYPES } from '../utils/enums'
-import { editSerializer, saveSerializer } from '../../../pages/ReceivePay.page'
+import { saveSerializer } from '../../../pages/ReceivePay.page'
 
 
 export const ERROR_TYPES = {
@@ -31,7 +31,7 @@ const validationForm = (formState, totalAmount, invoiceType) => {
             const incompleteLines = formState.records.reduce((acc, curr) => {
                 if (!curr.product)
                     acc = true
-                if (!Boolean(parseInt(curr.quantity)))
+                if (!parseInt(curr.quantity))
                     acc = true
 
                 return acc
