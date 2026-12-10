@@ -748,6 +748,11 @@ definitions:
       total_debit:
         type: number
     type: object
+  controllers.TrustChequeConversionRequest:
+    properties:
+      date_time:
+        type: string
+    type: object
   controllers.accountTypesIdDTO:
     properties:
       account_type_ids:
@@ -6688,6 +6693,41 @@ paths:
       security:
       - OAuth2Password: []
       summary: Delete a trust cheque
+      tags:
+      - Cheque
+  /cheques/trust/{id}/convert:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: X-TenantID
+        in: header
+        name: X-TenantID
+        required: true
+        type: integer
+      - description: Cheque ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Conversion date
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.TrustChequeConversionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - OAuth2Password: []
+      summary: Convert a trust cheque to a normal cheque and create its accounting
+        entry
       tags:
       - Cheque
   /currency-types:

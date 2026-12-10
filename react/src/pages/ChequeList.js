@@ -94,6 +94,14 @@ export const generateChequeColumnList = (t, { isReceive } = { isReceive: true })
             width: '10%',
         },
         {
+            key: 'sayad_id',
+            type: LIST_COLUMN_TYPES.text,
+            filterable: true,
+            labelType: LABEL_TYPES.text,
+            label: t('cheque-books.sayad_id'),
+            width: '16%',
+        },
+        {
             key: 'cheque_due_date',
             type: LIST_COLUMN_TYPES.datetime,
             labelType: 'datetime',

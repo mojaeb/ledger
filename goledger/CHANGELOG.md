@@ -18,6 +18,9 @@
 - Regenerate Swagger documentation and correct invalid or mismatched route annotations.
 - Add GitLab CI checks for Swagger drift, `go vet`, tests, and build; document local setup and architecture decisions.
 
+### Phase 3
+- Convert trust cheques to normal receivable/payable cheques with a balanced accounting journal, status update, and history entry in one transaction.
+
 ### Phase 1
 - Add tenant-scoped hierarchical person groups with CRUD endpoints and cycle/deletion guards.
 - Allow person extra accounts to carry a group assignment and validate the group belongs to a person account.

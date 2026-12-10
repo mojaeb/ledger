@@ -983,6 +983,7 @@
     "leaves-empty": "This cheque book has no leaves.",
     "number": "Leaf number",
     "cheque_id": "Cheque ID",
+    "sayad_id": "Sayad ID",
     "issue": "Assign to cheque",
     "void": "Void leaf",
     "delete": "Delete cheque book",

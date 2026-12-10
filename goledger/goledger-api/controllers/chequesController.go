@@ -481,7 +481,7 @@ type TrustChequeConversionRequest struct {
 // @Produce json
 // @Param X-TenantID header int true "X-TenantID"
 // @Param id path int true "Cheque ID"
-// @Param request body trustChequeConversionRequest true "Conversion date"
+// @Param request body TrustChequeConversionRequest true "Conversion date"
 // @Success 200 {object} map[string]interface{}
 // @Router /cheques/trust/{id}/convert [post]
 // @Security OAuth2Password

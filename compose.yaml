@@ -2,7 +2,10 @@ name: ledger
 
 services:
   ledger:
-    build: .
+    build:
+      context: .
+      args:
+        BASE_IMAGE_REGISTRY: "${BASE_IMAGE_REGISTRY:-mirror.gcr.io/library}"
     init: true
     restart: unless-stopped
     stop_grace_period: 30s

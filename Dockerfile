@@ -1,4 +1,6 @@
-FROM node:22-bookworm-slim AS frontend
+ARG BASE_IMAGE_REGISTRY=mirror.gcr.io/library
+
+FROM ${BASE_IMAGE_REGISTRY}/node:22-bookworm-slim AS frontend
 WORKDIR /src
 COPY react/package.json react/package-lock.json react/.npmrc ./
 RUN npm ci
@@ -7,7 +9,7 @@ COPY react/public ./public
 COPY react/src ./src
 RUN VITE_API=/v1/ npm run build
 
-FROM golang:1.27.4 AS backend
+FROM ${BASE_IMAGE_REGISTRY}/golang:1.27.4 AS backend
 WORKDIR /src
 COPY goledger/go.mod goledger/go.sum ./
 RUN go mod download
@@ -15,7 +17,7 @@ COPY goledger/ ./
 RUN CGO_ENABLED=0 go build -trimpath -o /out/api-server . \
     && CGO_ENABLED=0 go build -trimpath -o /out/goledger-db ./cmd/db
 
-FROM postgres:16-bookworm
+FROM ${BASE_IMAGE_REGISTRY}/postgres:16-bookworm
 RUN apt-get update \
     && apt-get install -y --no-install-recommends nginx curl chromium fonts-noto-core \
     && rm -rf /var/lib/apt/lists/* \

@@ -2756,6 +2756,59 @@ const docTemplate = `{
                 }
             }
         },
+        "/cheques/trust/{id}/convert": {
+            "post": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cheque"
+                ],
+                "summary": "Convert a trust cheque to a normal cheque and create its accounting entry",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "X-TenantID",
+                        "name": "X-TenantID",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Cheque ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Conversion date",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/controllers.TrustChequeConversionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/cheques/{id}": {
             "get": {
                 "security": [
@@ -15512,6 +15565,14 @@ const docTemplate = `{
                 },
                 "total_debit": {
                     "type": "number"
+                }
+            }
+        },
+        "controllers.TrustChequeConversionRequest": {
+            "type": "object",
+            "properties": {
+                "date_time": {
+                    "type": "string"
                 }
             }
         },
