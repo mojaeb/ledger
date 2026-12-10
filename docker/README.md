@@ -23,6 +23,23 @@ docker compose ps
 
 مهاجرت‌های دیتابیس در شروع اعمال می‌شوند. دیتابیس تازه بدون دادهٔ نمونه شروع می‌شود. برای ساخت کسب‌وکار و افزودن کاربر مدیر در دیتابیس تازه، درخواست‌های `POST /admin/tenants` و `POST /admin/tenants/{id}/members` را با Basic Auth و مقادیر `ADMIN_USERNAME` و `ADMIN_PASSWORD` بفرستید. برای اینکه همان مدیر بتواند در فرانت وارد شود، او را با نام `ADMIN_USERNAME` و نقش `admin` به کسب‌وکار اضافه کنید. مستندات API از مسیر `/swagger/index.html` در دسترس‌اند. برای محیط آزمایشی، `DB_SEED=true` داده‌های نمونهٔ مخزن را فعال می‌کند.
 
+## استقرار بدون دسترسی سرور به رجیستری
+
+اگر سرور هنگام دریافت ایمیج‌های پایه `403 Forbidden` می‌گیرد، ایمیج نهایی را روی ماشین دیگری که Docker و دسترسی به رجیستری دارد بسازید. فرمان زیر برای سرور `x86_64` است. برای سرور `aarch64` مقدار `--platform` را به `linux/arm64` تغییر دهید. معماری سرور را با `uname -m` بررسی کنید.
+
+```sh
+docker build --platform linux/amd64 -t ledger:local .
+docker image save -o ledger-image.tar ledger:local
+```
+
+آرشیو `ledger-image.tar` و نسخهٔ تازهٔ `compose.yaml` را به پوشهٔ پروژه روی سرور منتقل کنید. فایل `.env` روی سرور می‌ماند و اطلاعات ورود هنگام اجرا از آن خوانده می‌شود. از همان پوشه اجرا کنید.
+
+```sh
+docker image load -i ledger-image.tar
+docker compose up -d --no-build --pull never
+docker compose ps
+```
+
 ## داده‌ها و بررسی وضعیت
 
 PostgreSQL و بکاپ‌ها در volumeهای `postgres-data` و `ledger-backups` می‌مانند. `docker compose down` این volumeها را حفظ می‌کند. گزینهٔ `--volumes` آن‌ها را حذف می‌کند. برای تغییر رمز PostgreSQL پس از اولین راه‌اندازی، رمز نقش دیتابیس و مقدار `DB_PASSWORD` را هماهنگ کنید.

@@ -2,6 +2,7 @@ name: ledger
 
 services:
   ledger:
+    image: ledger:local
     build:
       context: .
       args:

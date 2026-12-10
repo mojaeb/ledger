@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"goledger/commons"
 	"goledger/goledger-core/database"
 	"goledger/goledger-core/models"
 	"gorm.io/driver/postgres"
@@ -48,12 +49,18 @@ func TestConvertTrustChequePostsBalancedEntryAtomically(t *testing.T) {
 		"INSERT INTO accounts (id, name, code, has_children) VALUES (1, 'Receivable documents', 201, false), (2, 'Receivable control', 202, false), (3, 'Payable documents', 203, false), (4, 'Payable control', 204, false)",
 		"INSERT INTO extra_accounts (id, name, code, extra_account_type_id, status) VALUES (1, 'Customer', 1001, 1, 'active')",
 		"INSERT INTO books (id, name, status, start_date, end_date) VALUES (1, 'Test', 'active', '2026-01-01', '2026-12-31')",
-		"INSERT INTO cheques (id, cheque_number, person_id, cheque_type, cheque_status, amount, cheque_due_date, book_id, is_trust) VALUES (1, 'R-1', 1, 1, 1, 125, '2026-12-31', 1, true), (2, 'P-2', 1, 2, 1, 75, '2026-12-31', 1, true)",
+		"INSERT INTO cheques (id, cheque_number, person_id, cheque_type, cheque_status, amount, cheque_due_date, book_id, sayad_id, is_trust) VALUES (1, 'R-1', 1, 1, 1, 125, '2026-12-31', 1, '1234567890123456', true), (2, 'P-2', 1, 2, 1, 75, '2026-12-31', 1, '9876543210987654', true)",
 	} {
 		require.NoError(t, db.Exec(statement).Error)
 	}
 
 	service := NewChequeService(db)
+	filters := []commons.Filtering{{FieldName: "sayad_id", Operator: "cn", Value: "123456789"}}
+	filtered := service.FindAll(int(tenantID), 1, 20, nil, &filters)
+	filteredCheques := filtered.Data.(*[]models.Cheque)
+	require.Len(t, *filteredCheques, 1)
+	require.Equal(t, "1234567890123456", (*filteredCheques)[0].SayadId)
+
 	journalID, err := service.ConvertTrust(tenantID, 1, 1, &date)
 	require.NoError(t, err)
 	require.NotZero(t, journalID)

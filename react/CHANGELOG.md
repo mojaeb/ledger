@@ -1,6 +1,9 @@
 
 ## Unreleased
 
+### Phase 3
+- Add translated Sayad ID filtering to received and payable cheque lists.
+
 ### Phase 1
 - Add a person-group column and filter to the people list.
 
