@@ -1136,5 +1136,20 @@
       "cancel": "Cancel",
       "save": "Save"
     }
+  },
+  "chequeList": {
+    "batch": {
+      "select": "Select",
+      "selectCheque": "Select cheque {{number}}",
+      "selected": "Selected: {{count}}",
+      "return": "Return to received",
+      "clear": "Clear selection",
+      "title": "Return cheques in batch",
+      "confirm": "Return {{count}} selected cheque(s) to received? Related entries will be reversed for each cheque.",
+      "cancel": "Cancel",
+      "execute": "Apply",
+      "success": "Returned {{count}} cheque(s) to received",
+      "failure": "{{count}} cheque(s) could not be changed because their current status does not allow this action"
+    }
   }
 }

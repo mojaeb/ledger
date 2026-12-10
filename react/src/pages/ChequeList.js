@@ -1,5 +1,8 @@
 import { LABEL_TYPES, LIST_COLUMN_TYPES } from '../components/shared/GeneralList'
 import React, { useImperativeHandle, useState } from 'react'
+import { Button, Checkbox, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
+import { useSnackbar } from 'notistack'
+import { useTranslation } from 'react-i18next'
 import useEnv from '../utils/useEnv'
 import useLoading from '../utils/hooks/useLoading'
 import useReq from '../utils/services/journals/useReq'
@@ -56,6 +59,95 @@ export const INITIAL_MODAL_STATE = {
     toReturned: null,
     toNormal: null,
     receipts: null,
+}
+
+export const useChequeBatchSelection = (onReload) => {
+    const [selectedIds, setSelectedIds] = useState([])
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const { bookId } = useEnv()
+    const [req] = useReq()
+    const { enqueueSnackbar } = useSnackbar()
+    const { t } = useTranslation()
+    const [loading, setLoading] = useState(false)
+
+    const toggleSelected = (id) => {
+        setSelectedIds(current => current.includes(id)
+            ? current.filter(selectedId => selectedId !== id)
+            : [...current, id])
+    }
+
+    const selectionColumn = {
+        key: 'batch_selection',
+        label: t('chequeList.batch.select'),
+        width: 52,
+        format: () => '',
+        additionalComponent: row => (
+            <Checkbox
+                size="small"
+                checked={selectedIds.includes(row.id)}
+                inputProps={{ 'aria-label': t('chequeList.batch.selectCheque', { number: row.cheque_number || row.id }) }}
+                onClick={event => event.stopPropagation()}
+                onChange={() => toggleSelected(row.id)}
+            />
+        ),
+    }
+
+    const runBatchReturn = async () => {
+        setLoading(true)
+        try {
+            const response = await req(`cheques/batch-change-status?bookId=${bookId}`, 'post', {
+                ids: selectedIds,
+                status: CHEQUE_STATUSES.ChequeReceived,
+            })
+            const results = Array.isArray(response.data) ? response.data : []
+            const succeeded = results.filter(result => result.ok).map(result => result.id)
+            const failed = results.filter(result => !result.ok)
+            setSelectedIds(current => current.filter(id => !succeeded.includes(id)))
+            if (succeeded.length) {
+                enqueueSnackbar(t('chequeList.batch.success', { count: succeeded.length }), { variant: 'success' })
+                onReload && onReload()
+            }
+            if (failed.length) {
+                enqueueSnackbar(t('chequeList.batch.failure', { count: failed.length }), { variant: 'warning' })
+            }
+            setConfirmOpen(false)
+        } catch (_error) {
+            // useReq shows the API error in the shared notification area.
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const headerStartAdornment = (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span>{t('chequeList.batch.selected', { count: selectedIds.length })}</span>
+            <Button
+                size="small"
+                variant="outlined"
+                disabled={!selectedIds.length || loading}
+                onClick={() => setConfirmOpen(true)}
+            >
+                {t('chequeList.batch.return')}
+            </Button>
+            {selectedIds.length ? (
+                <Button size="small" disabled={loading} onClick={() => setSelectedIds([])}>{t('chequeList.batch.clear')}</Button>
+            ) : null}
+            <Dialog open={confirmOpen} onClose={() => !loading && setConfirmOpen(false)}>
+                <DialogTitle>{t('chequeList.batch.title')}</DialogTitle>
+                <DialogContent>
+                    {t('chequeList.batch.confirm', { count: selectedIds.length })}
+                </DialogContent>
+                <DialogActions>
+                    <Button disabled={loading} onClick={() => setConfirmOpen(false)}>{t('chequeList.batch.cancel')}</Button>
+                    <Button disabled={loading} variant="contained" onClick={runBatchReturn}>
+                        {t('chequeList.batch.execute')}{loading ? <CircularProgress size={14} style={{ marginInlineStart: 8 }} /> : null}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </div>
+    )
+
+    return { selectionColumn, headerStartAdornment }
 }
 
 

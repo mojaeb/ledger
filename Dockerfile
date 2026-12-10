@@ -18,8 +18,10 @@ RUN CGO_ENABLED=0 go build -trimpath -o /out/api-server . \
     && CGO_ENABLED=0 go build -trimpath -o /out/goledger-db ./cmd/db
 
 FROM ${BASE_IMAGE_REGISTRY}/postgres:16-bookworm
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends nginx curl chromium fonts-noto-core \
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=3 -o Dir::Etc::sourceparts=- \
+        -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/debian.sources update --error-on=any \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends nginx curl chromium fonts-noto-core \
     && rm -rf /var/lib/apt/lists/* \
     && rm /etc/nginx/sites-enabled/default \
     && install -d -o www-data -g www-data /app/logs /app/backups

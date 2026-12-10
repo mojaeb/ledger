@@ -8,6 +8,7 @@ import {
     generateOperators,
     INITIAL_SELECTED_STATE,
     RECEIVE_AND_PAY_TYPES,
+    useChequeBatchSelection,
 } from './ChequeList'
 
 
@@ -17,6 +18,7 @@ export default function ReceiveChequeListPage() {
     const { t } = useTranslation()
     const [selectedRow, setSelectedRow] = useState(null)
     const [selectedCheque, setSelectedCheque] = useState(INITIAL_SELECTED_STATE)
+    const { selectionColumn, headerStartAdornment } = useChequeBatchSelection(() => listRef.current && listRef.current.onReload())
     const handleSelectChequeWhenOpenMenu = (row) => setSelectedRow(row)
     const handleClickMenu = (type) => () => {
         setSelectedCheque({ ...selectedRow})
@@ -32,7 +34,8 @@ export default function ReceiveChequeListPage() {
         >
             <GeneralListPage
                 ref={listRef}
-                columns={generateChequeColumnList(t)}
+                columns={[selectionColumn, ...generateChequeColumnList(t)]}
+                headerStartAdornment={headerStartAdornment}
                 onOpenMenu={handleSelectChequeWhenOpenMenu}
                 url={getChequesURL(RECEIVE_AND_PAY_TYPES.receive)}
                 optionalFilters={[{ fieldName: 'cheque_type', value: RECEIVE_AND_PAY_TYPES.receive, operator: 'eq' }]}
