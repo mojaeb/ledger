@@ -55,6 +55,7 @@ func (controller *ChequesController) Initialize(router *echo.Group, db *gorm.DB)
 	router.POST("/batch-change-status", controller.batchChangeStatus)
 	router.POST("/trust", controller.createTrust)
 	router.DELETE("/trust/:id", controller.deleteTrust)
+	router.POST("/trust/:id/convert", controller.convertTrust)
 
 }
 
@@ -468,4 +469,48 @@ func (controller *ChequesController) deleteTrust(c echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 	return c.NoContent(http.StatusNoContent)
+}
+
+type TrustChequeConversionRequest struct {
+	DateTime *time.Time `json:"date_time"`
+}
+
+// @Summary Convert a trust cheque to a normal cheque and create its accounting entry
+// @Tags Cheque
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param id path int true "Cheque ID"
+// @Param request body trustChequeConversionRequest true "Conversion date"
+// @Success 200 {object} map[string]interface{}
+// @Router /cheques/trust/{id}/convert [post]
+// @Security OAuth2Password
+func (controller *ChequesController) convertTrust(c echo.Context) error {
+	tenantID, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid tenant"})
+	}
+	book, ok := c.Get("book").(*models.Book)
+	if !ok || book == nil || book.ID == 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid book"})
+	}
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+	if err != nil || id <= 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid id"})
+	}
+	var request TrustChequeConversionRequest
+	if err := c.Bind(&request); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	journalID, err := controller.service.ConvertTrust(tenantID, book.ID, uint64(id), request.DateTime)
+	if err != nil {
+		if errors.Is(err, services.ErrInvalidTrustConversion) || errors.Is(err, services.ErrInvalidTrustCheque) || errors.Is(err, services.ErrNotTrustCheque) {
+			return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		}
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.JSON(http.StatusNotFound, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, map[string]uint64{"journal_id": journalID})
 }

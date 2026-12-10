@@ -1,3 +1,5 @@
+name: ledger
+
 services:
   ledger:
     build: .
@@ -6,7 +8,7 @@ services:
     stop_grace_period: 30s
     shm_size: 256m
     ports:
-      - "${LEDGER_BIND_ADDRESS:-0.0.0.0}:${LEDGER_PORT:-8080}:8080"
+      - "${LEDGER_BIND_ADDRESS:-0.0.0.0}:${LEDGER_PORT:-8085}:8080"
     environment:
       POSTGRES_DB: ledger
       POSTGRES_USER: ledger
