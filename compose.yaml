@@ -6,7 +6,7 @@ services:
     build:
       context: .
       args:
-        BASE_IMAGE_REGISTRY: "${BASE_IMAGE_REGISTRY:-mirror.gcr.io/library}"
+        BASE_IMAGE_REGISTRY: "${BASE_IMAGE_REGISTRY:-docker.io/library}"
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
