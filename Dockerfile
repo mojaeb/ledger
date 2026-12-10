@@ -21,8 +21,14 @@ RUN CGO_ENABLED=0 go build -trimpath -o /out/api-server . \
     && CGO_ENABLED=0 go build -trimpath -o /out/goledger-db ./cmd/db
 
 FROM ${BASE_IMAGE_REGISTRY}/postgres:16-bookworm
-RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/debian.sources \
-    && apt-get -o Acquire::Retries=3 -o Dir::Etc::sourceparts=- \
+COPY --from=backend /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+ARG DEBIAN_MIRROR=https://deb.debian.org/debian
+ARG DEBIAN_SECURITY_MIRROR=https://deb.debian.org/debian-security
+RUN sed -i -E \
+        -e "s|^URIs: https?://deb.debian.org/debian$|URIs: ${DEBIAN_MIRROR}|" \
+        -e "s|^URIs: https?://deb.debian.org/debian-security$|URIs: ${DEBIAN_SECURITY_MIRROR}|" \
+        /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=15 -o Dir::Etc::sourceparts=- \
         -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/debian.sources update --error-on=any \
     && apt-get -o Acquire::Retries=3 install -y --no-install-recommends nginx curl chromium fonts-noto-core \
     && rm -rf /var/lib/apt/lists/* \
