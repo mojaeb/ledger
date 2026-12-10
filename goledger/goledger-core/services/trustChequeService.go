@@ -2,15 +2,21 @@ package services
 
 import (
 	"errors"
+	"fmt"
 	"strings"
+	"time"
 
+	"goledger/goledger-core/commons"
+	"goledger/goledger-core/enums"
 	"goledger/goledger-core/models"
 	"goledger/goledger-core/schemaHelper"
+	"gorm.io/gorm/clause"
 )
 
 var (
-	ErrInvalidTrustCheque = errors.New("invalid trust cheque: person, number, positive amount and due date are required")
-	ErrNotTrustCheque     = errors.New("the cheque is not a trust cheque")
+	ErrInvalidTrustCheque     = errors.New("invalid trust cheque: person, number, positive amount and due date are required")
+	ErrNotTrustCheque         = errors.New("the cheque is not a trust cheque")
+	ErrInvalidTrustConversion = errors.New("trust cheque conversion requires a date")
 )
 
 // validateTrustCheque normalizes and validates a trust (amanati) cheque. Trust cheques are only kept:
@@ -75,4 +81,84 @@ func (service *ChequeService) DeleteTrust(tenantId int64, bookId, id uint64) err
 		return err
 	}
 	return schemaHelper.Commit(tx).Error
+}
+
+// ConvertTrust turns a held cheque into a normal receivable/payable cheque. The
+// opening accounting entry, cheque flag and history row are committed together.
+func (service *ChequeService) ConvertTrust(tenantID int64, bookID, chequeID uint64, date *time.Time) (uint64, error) {
+	if date == nil || date.IsZero() {
+		return 0, ErrInvalidTrustConversion
+	}
+	tx := schemaHelper.Start(service.DB, tenantID)
+	var cheque models.Cheque
+	if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("book_id = ?", bookID).Preload("Person").First(&cheque, chequeID).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return 0, err
+	}
+	if !cheque.IsTrust {
+		schemaHelper.Rollback(tx)
+		return 0, ErrNotTrustCheque
+	}
+	if cheque.ChequeStatus != models.ChequeReceived || cheque.Person.ID == 0 {
+		schemaHelper.Rollback(tx)
+		return 0, ErrInvalidTrustCheque
+	}
+
+	setting, err := NewSettingService(tx).FindByTenantId(uint(tenantID))
+	if err != nil {
+		schemaHelper.Rollback(tx)
+		return 0, err
+	}
+	var debitCode, creditCode int
+	if cheque.ChequeType == models.ReceivableCheque {
+		debitCode, creditCode = setting.ReceivableDocsAccountCode, setting.ReceivableAccountCode
+	} else if cheque.ChequeType == models.PayableCheque {
+		debitCode, creditCode = setting.PayableDocsAccountCode, setting.PayableAccountCode
+	} else {
+		schemaHelper.Rollback(tx)
+		return 0, ErrInvalidTrustCheque
+	}
+	if debitCode <= 0 || creditCode <= 0 {
+		schemaHelper.Rollback(tx)
+		return 0, errors.New("trust cheque accounting accounts are not configured")
+	}
+
+	personCode := uint64(cheque.Person.Code)
+	memo := fmt.Sprintf("تبدیل چک امانی شماره %s - %s", cheque.ChequeNumber, cheque.Person.Name)
+	meta := &commons.JSONB{"cheque_id": cheque.ID}
+	journal := models.Journal{
+		TenantId:    tenantID,
+		BookID:      bookID,
+		Datetime:    date,
+		Memo:        memo,
+		Type:        enums.JournalTypes().NormalJournal,
+		IsAutomatic: true,
+		Transactions: []*models.Transaction{
+			{TenantId: tenantID, BookID: bookID, Datetime: date, DefaultAccountID: uint64(debitCode), ExtraAccountID: personCode, Debit: cheque.Amount, Memo: memo, Meta: meta},
+			{TenantId: tenantID, BookID: bookID, Datetime: date, DefaultAccountID: uint64(creditCode), ExtraAccountID: personCode, Credit: cheque.Amount, Memo: memo, Meta: meta},
+		},
+	}
+	saved, err := NewJournalService(tx).CreateByExternalCode(journal, tx)
+	if err != nil {
+		schemaHelper.Rollback(tx)
+		return 0, err
+	}
+	result := tx.Model(&models.Cheque{}).Where("id = ? AND book_id = ? AND is_trust = ?", chequeID, bookID, true).Update("is_trust", false)
+	if result.Error != nil {
+		schemaHelper.Rollback(tx)
+		return 0, result.Error
+	}
+	if result.RowsAffected != 1 {
+		schemaHelper.Rollback(tx)
+		return 0, ErrNotTrustCheque
+	}
+	history := models.ChequeHistory{ChequeId: chequeID, ChequeStatus: models.ChequeReceived, DateTime: date, JournalId: saved.ID, Description: "تبدیل چک امانی به چک عادی"}
+	if err := tx.Create(&history).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return 0, err
+	}
+	if err := schemaHelper.Commit(tx).Error; err != nil {
+		return 0, err
+	}
+	return saved.ID, nil
 }
