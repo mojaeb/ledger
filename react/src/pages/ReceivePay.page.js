@@ -557,6 +557,7 @@ export const ReceiveAndPayHeader = (
                             size={'small'}
                             placeholder={`شخص *`}
                             uri={getExtraAccountByTypeURL}
+                            cursorPagination
                             linkParams={'person'}
                             value={person.extraAccount}
                             setItem={onSelectPerson}
@@ -751,6 +752,7 @@ export const ReceiveAndPayRecords = ({ onAddArticle, articles, onDeleteArticle, 
                                                                         isDefaultStyle={false}
                                                                         required={inputField.required}
                                                                         uri={getExtraAccountByTypeURL}
+                                                                        cursorPagination
                                                                         linkParams={replacementSearchableListTarget ? replacementSearchableListTarget : inputField.target}
                                                                         childBy={i => i.name}
                                                                         style={{ width: '100%' }}

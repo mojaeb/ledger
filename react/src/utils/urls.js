@@ -7,6 +7,8 @@ export const getBooksURL = `books`
 export const getTenantURL = `${environments.api}tenants/with-zone`
 
 export const getTenantSettingsURL = `settings`
+export const invoiceFormSettingsURL = type => `settings/invoice-forms?invoice_type=${type}`
+export const invoicePrintTemplatesURL = 'settings/invoice-print-templates'
 export const createReceiveAndPayURL = `payments`
 export const getChequeByIdURL = id => `cheques/${id}`
 export const deleteJournalById = id => `journals/${id}`

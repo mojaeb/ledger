@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"github.com/labstack/echo/v4"
 	"goledger/commons"
 	"goledger/goledger-api/localization"
@@ -18,12 +19,14 @@ import (
 
 type SettingsController struct {
 	settingService *services.SettingService
+	invoiceConfigs *services.InvoiceConfigService
 	logService     *services.UserLogService
 	localization   *localization.Localization
 }
 
 func (sc *SettingsController) Initialize(router *echo.Group, db *gorm.DB) {
 	sc.settingService = services.NewSettingService(db)
+	sc.invoiceConfigs = services.NewInvoiceConfigService(db)
 	sc.logService = services.NewUserLogService(db)
 	sc.localization = localization.NewLocalization()
 	router.POST("", sc.create)
@@ -35,7 +38,64 @@ func (sc *SettingsController) Initialize(router *echo.Group, db *gorm.DB) {
 	router.PUT("/:id/business", sc.updateBusinessProps)
 	router.GET("/business", sc.getBusinessSetting)
 	router.GET("/accounts", sc.getBusinessAccountsSetting)
+	router.GET("/invoice-forms", sc.getInvoiceFormSettings)
+	router.PUT("/invoice-forms", sc.updateInvoiceFormSettings)
+	router.GET("/invoice-print-templates", sc.listInvoicePrintPresets)
+	router.POST("/invoice-print-templates", sc.saveInvoicePrintPreset)
+	router.PUT("/invoice-print-templates/:template_id", sc.saveInvoicePrintPreset)
+	router.DELETE("/invoice-print-templates/:template_id", sc.deleteInvoicePrintPreset)
+	router.POST("/invoice-print-templates/preview", sc.previewInvoicePrintPreset)
 
+}
+
+// @Summary Read invoice form settings for a document type
+// @Tags Setting
+// @Param invoice_type query int true "Invoice type"
+// @Success 200 {object} commons.ApiResponse
+// @Router /settings/invoice-forms [get]
+// @Security OAuth2Password
+func (sc *SettingsController) getInvoiceFormSettings(ctx echo.Context) error {
+	tenantID, err := utils.ConvertInterfaceToInt(ctx.Get(tenantIdHeader))
+	invoiceType, typeErr := utils.ConvertStringToInt(ctx.QueryParam("invoice_type"))
+	if err != nil || typeErr != nil || invoiceType < int64(models.InvoiceTypeSale) || invoiceType > int64(models.InvoiceTypeReturnPurchase) {
+		return response.NewBadRequest(ctx)
+	}
+	config, err := sc.invoiceConfigs.FirstByInvoiceType(models.InvoiceType(invoiceType), int(tenantID))
+	if err != nil {
+		return response.NewBadRequest(ctx, err)
+	}
+	return response.NewSuccessResponseWithData(ctx, services.InvoiceFormSettings{
+		GoodsAccountCode: config.GoodsAccountCode, ServicesAccountCode: config.ServicesAccountCode,
+		DiscountAccountCode: config.DiscountAccountCode, TaxAccountCode: config.TaxAccountCode,
+		DecimalRoundType: config.DecimalRoundType, FooterMessage: config.FooterMessage,
+	})
+}
+
+// @Summary Update invoice form settings for a document type
+// @Tags Setting
+// @Param invoice_type query int true "Invoice type"
+// @Param settings body services.InvoiceFormSettings true "Form settings"
+// @Success 204
+// @Router /settings/invoice-forms [put]
+// @Security OAuth2Password
+func (sc *SettingsController) updateInvoiceFormSettings(ctx echo.Context) error {
+	tenantID, err := utils.ConvertInterfaceToInt(ctx.Get(tenantIdHeader))
+	invoiceType, typeErr := utils.ConvertStringToInt(ctx.QueryParam("invoice_type"))
+	if err != nil || typeErr != nil || invoiceType < int64(models.InvoiceTypeSale) || invoiceType > int64(models.InvoiceTypeReturnPurchase) {
+		return response.NewBadRequest(ctx)
+	}
+	var settings services.InvoiceFormSettings
+	if err := ctx.Bind(&settings); err != nil {
+		return response.NewBadRequest(ctx, err)
+	}
+	err = sc.invoiceConfigs.UpdateFormSettings(tenantID, models.InvoiceType(invoiceType), settings)
+	if errors.Is(err, services.ErrInvoiceFormSettings) || errors.Is(err, gorm.ErrRecordNotFound) {
+		return response.NewBadRequest(ctx, err)
+	}
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError).SetInternal(err)
+	}
+	return ctx.NoContent(http.StatusNoContent)
 }
 
 // @Summary create settings

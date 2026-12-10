@@ -1,0 +1,39 @@
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /src
+COPY react/package.json react/package-lock.json react/.npmrc ./
+RUN npm ci
+COPY react/index.html react/vite.config.js ./
+COPY react/public ./public
+COPY react/src ./src
+RUN VITE_API=/v1/ npm run build
+
+FROM golang:1.27.4 AS backend
+WORKDIR /src
+COPY goledger/go.mod goledger/go.sum ./
+RUN go mod download
+COPY goledger/ ./
+RUN CGO_ENABLED=0 go build -trimpath -o /out/api-server . \
+    && CGO_ENABLED=0 go build -trimpath -o /out/goledger-db ./cmd/db
+
+FROM postgres:16-bookworm
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx curl chromium fonts-noto-core \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm /etc/nginx/sites-enabled/default \
+    && install -d -o www-data -g www-data /app/logs /app/backups
+
+WORKDIR /app
+COPY --from=backend /out/ /app/
+COPY --from=backend /src/data /app/data
+COPY --from=frontend /src/dist /var/www/ledger
+COPY docker/ledger.nginx.conf /etc/nginx/conf.d/ledger.conf
+COPY --chmod=755 docker/start-ledger.sh docker/chromium-ledger.sh /usr/local/bin/
+
+ENV PORT=8081 DB_ENGINE=postgres DB_HOST=127.0.0.1 DB_PORT=5432 \
+    DB_SSL_MODE=disable IGNORE_AUTH=false BACKUP_DIR=/app/backups \
+    INVOICE_PDF_BROWSER=/usr/local/bin/chromium-ledger.sh
+EXPOSE 8080
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s \
+    CMD curl -fsS http://127.0.0.1:8080/ready || exit 1
+ENTRYPOINT ["bash", "/usr/local/bin/start-ledger.sh"]

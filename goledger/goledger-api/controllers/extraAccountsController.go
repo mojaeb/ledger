@@ -16,6 +16,7 @@ import (
 	"goledger/utils"
 	"gorm.io/gorm"
 	"net/http"
+	"strconv"
 )
 
 type ExtraAccountsController struct {
@@ -165,6 +166,24 @@ func (ac *ExtraAccountsController) findByType(c echo.Context) error {
 
 	filter := c.QueryParam("filter")
 	accountType := c.QueryParam("type")
+	if c.QueryParams().Has("cursor") {
+		cursor, err := strconv.ParseUint(c.QueryParam("cursor"), 10, 64)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "invalid cursor")
+		}
+		items, nextCursor, err := ac.service.FindByTypePage(filter, accountType, uint64(tenantId), cursor)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError).SetInternal(err)
+		}
+		page := struct {
+			Items      []models.ExtraAccount `json:"items"`
+			NextCursor string                `json:"next_cursor,omitempty"`
+		}{Items: items}
+		if nextCursor != 0 {
+			page.NextCursor = strconv.FormatUint(nextCursor, 10)
+		}
+		return c.JSON(http.StatusOK, commons.ApiResponse{Data: page, ResponseCode: commons.RESP_CODE_OK})
+	}
 	result := ac.service.FindByType(filter, accountType, uint64(tenantId))
 
 	return c.JSON(

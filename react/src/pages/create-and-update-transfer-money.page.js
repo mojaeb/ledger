@@ -255,6 +255,7 @@ function CreateAndUpdateTransferMoneyPage(props) {
                                         value={formState.extra_account_source}
                                         onChange={setFormState.extra_account_source.set}
                                         uri={getExtraAccountByTypeURL}
+                                        cursorPagination
                                         label={'حساب تفصیلی'}
                                         disabled={!formState.type_source}
                                         linkParams={formState.type_source && formState.type_source.type}
@@ -285,6 +286,7 @@ function CreateAndUpdateTransferMoneyPage(props) {
                                         value={formState.extra_account_destination}
                                         onChange={setFormState.extra_account_destination.set}
                                         uri={getExtraAccountByTypeURL}
+                                        cursorPagination
                                         label={'حساب تفصیلی'}
                                         disabled={!formState.type_destination}
                                         onAddNew={handleOpenDestinationExtraAccountModal}

@@ -1,4 +1,110 @@
 {
+  "quick-sale": {
+    "submit": "ثبت فروش و دریافت نقدی",
+    "positive-total": "مبلغ فروش نقدی باید بیشتر از صفر باشد."
+  },
+  "invoice-print-settings": {
+    "title": "طراح قالب چاپ فاکتور",
+    "template": "قالب",
+    "new": "قالب جدید",
+    "name": "نام قالب",
+    "paper": "اندازه کاغذ",
+    "heading": "عنوان چاپی",
+    "hide_business": "پنهان کردن نام کسب‌وکار",
+    "hide_description": "پنهان کردن شرح",
+    "hide_unit_price": "پنهان کردن بهای واحد",
+    "preview": "پیش‌نمایش",
+    "delete": "حذف قالب",
+    "saved": "قالب ذخیره شد.",
+    "error": "عملیات قالب ناموفق بود.",
+    "confirm-delete": "قالب «{{name}}» حذف شود؟"
+  },
+  "invoice-print": {
+    "title": "چاپ فاکتور",
+    "standard": "چاپ استاندارد",
+    "thermal": "حرارتی ۸۰ میلی‌متر",
+    "error": "آماده‌سازی PDF فاکتور ناموفق بود."
+  },
+  "invoice-form-settings": {
+    "title": "تنظیمات فرم فاکتور",
+    "type": "نوع فاکتور",
+    "types": {
+      "1": "فروش",
+      "2": "پیش‌فاکتور",
+      "3": "برگشت فروش",
+      "4": "خرید",
+      "5": "برگشت خرید"
+    },
+    "goods_account_code": "حساب کالا",
+    "services_account_code": "حساب خدمات",
+    "discount_account_code": "حساب تخفیف",
+    "tax_account_code": "حساب مالیات",
+    "rounding": "گرد کردن مبالغ",
+    "rounding-modes": {
+      "1": "پیش‌فرض سیستم",
+      "2": "گرد کردن به نزدیک‌ترین ریال",
+      "3": "حذف اعشار"
+    },
+    "footer": "پیام پایین فاکتور",
+    "save": "ذخیره تنظیمات",
+    "saved": "تنظیمات ذخیره شد.",
+    "load-error": "بارگیری تنظیمات ناموفق بود.",
+    "save-error": "ذخیره تنظیمات ناموفق بود."
+  },
+  "invoice-commission": {
+    "visitor": "ویزیتور / واسط فروش",
+    "amount": "پورسانت"
+  },
+  "outstanding-invoices": {
+    "receivable": "فاکتورهای وصولی",
+    "payable": "فاکتورهای پرداختی",
+    "invoiced": "جمع مبلغ فاکتورها",
+    "paid": "جمع پرداخت‌شده",
+    "balance": "جمع مانده"
+  },
+  "orders": {
+    "title": "سفارش‌ها",
+    "type": "نوع سفارش",
+    "status": "وضعیت",
+    "all": "همه",
+    "add": "سفارش جدید",
+    "load-error": "بارگیری سفارش‌ها ناموفق بود.",
+    "save-error": "عملیات سفارش ناموفق بود.",
+    "conflict": "سفارش تغییر کرده است. آن را دوباره باز کنید.",
+    "serial": "شماره",
+    "person": "طرف حساب",
+    "amount": "مبلغ",
+    "empty": "سفارشی یافت نشد.",
+    "details": "جزئیات سفارش",
+    "warehouse": "انبار",
+    "ref_number": "شماره مرجع",
+    "description": "شرح",
+    "product": "کالا یا خدمت",
+    "quantity": "مقدار",
+    "unit_price": "بهای واحد",
+    "discount_amount": "تخفیف",
+    "converted": "مقدار تبدیل‌شده",
+    "remove": "حذف سطر",
+    "add-product": "افزودن کالا یا خدمت",
+    "close": "بستن",
+    "cancel-order": "لغو سفارش",
+    "cancel-confirm": "این سفارش لغو شود؟",
+    "save": "ذخیره",
+    "convert": "تبدیل به فاکتور",
+    "open-invoice": "باز کردن فرم فاکتور",
+    "remaining": "مانده: {{quantity}}",
+    "types": {
+      "sale": "فروش",
+      "purchase": "خرید"
+    },
+    "statuses": {
+      "new": "جدید",
+      "in_progress": "در حال انجام",
+      "partially_delivered": "تحویل جزئی",
+      "completed": "کامل",
+      "canceled": "لغوشده"
+    }
+  },
   "configs": {
     "app-name": "داریک ابری"
   },
@@ -865,6 +971,7 @@
       "tax": "حساب مالیات",
       "people": "حساب اشخاص",
       "cash": "حساب صندوق",
+      "shipping": "حساب کرایهٔ حمل فروش",
       "bank": "حساب بانک",
       "receivable_docs": "اسناد دریافتنی",
       "payable_docs": "اسناد پرداختنی",

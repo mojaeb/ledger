@@ -1,4 +1,115 @@
 {
+  "quick-sale": {
+    "submit": "تسجيل البيع والقبض النقدي",
+    "positive-total": "يجب أن يكون مبلغ البيع النقدي أكبر من صفر."
+  },
+  "invoice-print-settings": {
+    "title": "مصمم قالب طباعة الفاتورة",
+    "template": "القالب",
+    "new": "قالب جديد",
+    "name": "اسم القالب",
+    "paper": "حجم الورق",
+    "heading": "عنوان الطباعة",
+    "hide_business": "إخفاء اسم المنشأة",
+    "hide_description": "إخفاء الوصف",
+    "hide_unit_price": "إخفاء سعر الوحدة",
+    "preview": "معاينة",
+    "delete": "حذف القالب",
+    "saved": "تم حفظ القالب.",
+    "error": "تعذر تنفيذ عملية القالب.",
+    "confirm-delete": "هل تريد حذف «{{name}}»؟"
+  },
+  "invoice-print": {
+    "title": "طباعة الفاتورة",
+    "standard": "الطباعة القياسية",
+    "thermal": "طباعة حرارية بعرض ٨٠ مم",
+    "error": "تعذر إنشاء ملف PDF للفاتورة."
+  },
+  "invoice-form-settings": {
+    "title": "إعدادات نموذج الفاتورة",
+    "type": "نوع الفاتورة",
+    "types": {
+      "1": "المبيعات",
+      "2": "فاتورة أولية",
+      "3": "مرتجع مبيعات",
+      "4": "المشتريات",
+      "5": "مرتجع مشتريات"
+    },
+    "goods_account_code": "حساب السلع",
+    "services_account_code": "حساب الخدمات",
+    "discount_account_code": "حساب الخصم",
+    "tax_account_code": "حساب الضريبة",
+    "rounding": "تقريب المبالغ",
+    "rounding-modes": {
+      "1": "الإعداد الافتراضي",
+      "2": "أقرب ريال",
+      "3": "حذف الكسور"
+    },
+    "footer": "رسالة أسفل الفاتورة",
+    "save": "حفظ الإعدادات",
+    "saved": "تم حفظ الإعدادات.",
+    "load-error": "تعذر تحميل الإعدادات.",
+    "save-error": "تعذر حفظ الإعدادات."
+  },
+  "invoice-commission": {
+    "visitor": "مندوب المبيعات",
+    "amount": "العمولة"
+  },
+  "outstanding-invoices": {
+    "receivable": "فواتير المبيعات المستحقة",
+    "payable": "فواتير المشتريات المستحقة",
+    "invoiced": "إجمالي الفواتير",
+    "paid": "إجمالي المدفوع",
+    "balance": "إجمالي المتبقي"
+  },
+  "business-settings": {
+    "accounts": {
+      "shipping": "حساب شحن المبيعات"
+    }
+  },
+  "orders": {
+    "title": "الطلبات",
+    "type": "نوع الطلب",
+    "status": "الحالة",
+    "all": "الكل",
+    "add": "طلب جديد",
+    "load-error": "تعذر تحميل الطلبات.",
+    "save-error": "تعذر تنفيذ عملية الطلب.",
+    "conflict": "تم تعديل الطلب. أعد فتحه وحاول مجددًا.",
+    "serial": "الرقم",
+    "person": "الطرف",
+    "amount": "المبلغ",
+    "empty": "لا توجد طلبات.",
+    "details": "تفاصيل الطلب",
+    "warehouse": "المستودع",
+    "ref_number": "المرجع",
+    "description": "الوصف",
+    "product": "منتج أو خدمة",
+    "quantity": "الكمية",
+    "unit_price": "سعر الوحدة",
+    "discount_amount": "الخصم",
+    "converted": "الكمية المحولة",
+    "remove": "حذف السطر",
+    "add-product": "إضافة منتج أو خدمة",
+    "close": "إغلاق",
+    "cancel-order": "إلغاء الطلب",
+    "cancel-confirm": "هل تريد إلغاء هذا الطلب؟",
+    "save": "حفظ",
+    "convert": "تحويل إلى فاتورة",
+    "open-invoice": "فتح نموذج الفاتورة",
+    "remaining": "المتبقي: {{quantity}}",
+    "types": {
+      "sale": "بيع",
+      "purchase": "شراء"
+    },
+    "statuses": {
+      "new": "جديد",
+      "in_progress": "قيد التنفيذ",
+      "partially_delivered": "تسليم جزئي",
+      "completed": "مكتمل",
+      "canceled": "ملغى"
+    }
+  },
     "navigation":{
         "main" : "وثائق",
         "person-groups": "مجموعات الأشخاص",

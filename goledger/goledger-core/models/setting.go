@@ -12,6 +12,7 @@ type Setting struct {
 	TaxAccountCode               int            `json:"tax_account_code" gorm:"index"`
 	PeopleAccountCode            int            `json:"people_account_code" gorm:"index"`
 	CashAccountCode              int            `json:"cash_account_code" gorm:"index"`
+	ShippingAccountCode          int            `json:"shipping_account_code"`
 	BankAccountCode              int            `json:"bank_account_code" gorm:"index"`
 	ReceivableDocsAccountCode    int            `json:"receivable_docs_account_code" gorm:"index"`
 	PayableDocsAccountCode       int            `json:"payable_docs_account_code" gorm:"index"`

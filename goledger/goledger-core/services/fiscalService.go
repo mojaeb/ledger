@@ -235,7 +235,8 @@ func (s *FiscalService) CloseTemporaryAccounts(input dtos.EndingOperationDto, se
 		IsAutomatic: true,
 		Memo:        "عملیات پایان دوره: بستن حساب های موقت (هزینه ها)",
 	}
-	err = tx.Raw(query, "Expense", input.BookId).Scan(&tempAccountBalances).Error
+	var expenseBalances []dtos.TemporaryAccountsBalanceDto
+	err = tx.Raw(query, "Expense", input.BookId).Scan(&expenseBalances).Error
 	if err != nil {
 		if db == nil {
 			schemaHelper.Rollback(tx)
@@ -243,7 +244,7 @@ func (s *FiscalService) CloseTemporaryAccounts(input dtos.EndingOperationDto, se
 		return err
 	}
 
-	for _, row := range tempAccountBalances {
+	for _, row := range expenseBalances {
 		tnx := &models.Transaction{
 			Datetime:         journal2.Datetime,
 			BookID:           journal2.BookID,

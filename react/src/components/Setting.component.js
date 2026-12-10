@@ -9,6 +9,8 @@ import { paperModal } from '../material/styles/initial.style'
 import useRouteName from '../utils/hooks/useRouteName'
 import Layout from './Layout.component'
 import BusinessSettingsPanel from './business.settings.component'
+import InvoiceFormSettings from './invoice-form-settings.component'
+import InvoicePrintSettings from './invoice-print-settings.component'
 
 const useStyles = makeStyles()(theme => ({
   root: {
@@ -76,6 +78,8 @@ export default function SettingComponent() {
           </Grid>
           <Grid item xs={12}>
             <BusinessSettingsPanel />
+            <InvoiceFormSettings />
+            <InvoicePrintSettings />
           </Grid>
         </Grid>
       </div>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>{{.Title}}</title>
+<style>
+{{.Page}}
+* { box-sizing: border-box; }
+body { margin: 0; color: #172633; font: 11pt Tahoma, "DejaVu Sans", sans-serif; }
+header { display: flex; justify-content: space-between; gap: 5mm; padding-bottom: 4mm; border-bottom: 2px solid #264d65; }
+h1 { margin: 0 0 2mm; font-size: 19pt; }
+.business { font-weight: bold; }
+.meta { margin: 4mm 0; }
+.meta p { margin: 1mm 0; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead { display: table-header-group; }
+th, td { padding: 2mm; text-align: start; border-bottom: 1px solid #bdc9d0; overflow-wrap: anywhere; }
+th { background: #e8eef2; color: #173c53; }
+tr { break-inside: avoid; }
+.num { text-align: end; direction: ltr; unicode-bidi: isolate; }
+.totals { margin: 4mm auto 0 0; width: min(100%, 70mm); break-inside: avoid; }
+.grand { font-weight: bold; border-top: 2px solid #264d65; }
+footer { margin-top: 5mm; padding-top: 3mm; border-top: 1px solid #bdc9d0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.thermal { font-size: 8pt; }
+.thermal h1 { font-size: 13pt; }
+.thermal th, .thermal td { padding: 1.2mm 0.7mm; }
+.thermal header { gap: 2mm; padding-bottom: 2mm; }
+</style>
+</head>
+<body{{if .Thermal}} class="thermal"{{end}}>
+<header>
+    <div><h1>{{.Title}}</h1>{{if and .Business (not .Preset.HideBusiness)}}<div class="business">{{.Business}}</div>{{end}}</div>
+    <div>شماره: {{.Invoice.Serial}}<br>تاریخ: {{.Date}}</div>
+</header>
+<section class="meta">
+    {{if .Person}}<p><b>طرف حساب</b> {{.Person}}</p>{{end}}
+    {{if .Invoice.RefNumber}}<p><b>شماره مرجع</b> {{.Invoice.RefNumber}}</p>{{end}}
+    {{if and .Invoice.Description (not .Preset.HideDescription)}}<p>{{.Invoice.Description}}</p>{{end}}
+</section>
+<table>
+    <colgroup><col style="width:{{if .Preset.HideUnitPrice}}59{{else}}39{{end}}%"><col style="width:16%">{{if not .Preset.HideUnitPrice}}<col style="width:20%">{{end}}<col style="width:25%"></colgroup>
+    <thead><tr><th>کالا یا خدمت</th><th class="num">مقدار</th>{{if not .Preset.HideUnitPrice}}<th class="num">بهای واحد</th>{{end}}<th class="num">مبلغ</th></tr></thead>
+    <tbody>
+    {{range .Invoice.Lines}}{{if .}}
+        <tr><td>{{if .Product}}{{.Product.Title}}{{else}}{{.Description}}{{end}}</td>
+        {{if and .QuantityBigUnit (not .QuantityUnit)}}
+        <td class="num">{{number .QuantityBigUnit}}</td>{{if not $.Preset.HideUnitPrice}}<td class="num">{{number .BigUnitPrice}}</td>{{end}}
+        {{else}}
+        <td class="num">{{number .Quantity}}</td>{{if not $.Preset.HideUnitPrice}}<td class="num">{{number .UnitPrice}}</td>{{end}}
+        {{end}}<td class="num">{{number .Amount}}</td></tr>
+    {{end}}{{end}}
+    </tbody>
+</table>
+<table class="totals">
+    <tbody>
+    {{if .Invoice.DiscountAmount}}<tr><td>تخفیف</td><td class="num">{{number .Invoice.DiscountAmount}}</td></tr>{{end}}
+    {{if .Invoice.TaxAmount}}<tr><td>مالیات</td><td class="num">{{number .Invoice.TaxAmount}}</td></tr>{{end}}
+    {{if .Invoice.ShippingAmount}}<tr><td>کرایه حمل</td><td class="num">{{number .Invoice.ShippingAmount}}</td></tr>{{end}}
+    {{if .Invoice.ExtraCostAmount}}<tr><td>هزینه جانبی</td><td class="num">{{number .Invoice.ExtraCostAmount}}</td></tr>{{end}}
+    <tr class="grand"><td>جمع فاکتور</td><td class="num">{{number .Invoice.Amount}}</td></tr>
+    </tbody>
+</table>
+{{if .Footer}}<footer>{{.Footer}}</footer>{{end}}
+</body>
+</html>

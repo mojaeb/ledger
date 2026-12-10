@@ -37,8 +37,7 @@ func GetConnection(configuration ...config.AppConfig) (*gorm.DB, error) {
 	}
 
 	connection, err := gorm.Open(postgres.New(postgres.Config{
-		DSN:                  connectionString,
-		PreferSimpleProtocol: true,
+		DSN: connectionString,
 	}), &gorm.Config{
 		Logger:                                   newLogger,
 		SkipDefaultTransaction:                   true,

@@ -79,6 +79,8 @@ const DrawerList = props => {
             children: [
                 { name: 'invoice.sales.create', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/sale' },
                 { name: 'invoice.sales.list', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice/sales' },
+                { name: 'outstanding-invoices.receivable', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice-balances/receivable' },
+                { name: 'orders.title', icon: <ListAltOutlined fontSize={'small'}/>, to: 'orders' },
                 { name: 'invoice.sales.create-return', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/sale-return', },
                 { name: 'invoice.sales.returns-list', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice/sale-returns' },
                 { name: 'invoice.sales.create-pre-sale', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/per-sale' },
@@ -92,6 +94,7 @@ const DrawerList = props => {
             children: [
                 { name: 'invoice.purchase.create', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/purchase' },
                 { name: 'invoice.purchase.list', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice/purchases' },
+                { name: 'outstanding-invoices.payable', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice-balances/payable' },
                 { name: 'invoice.purchase.create-return', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/purchase-return', },
                 { name: 'invoice.purchase.returns-list', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice/purchase-returns', },
             ],

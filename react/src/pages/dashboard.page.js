@@ -56,6 +56,8 @@ import ExtraAccountTypesPage from './extra-account-types.page'
 import AccountGroupsPage from './account-groups.page'
 import PersonGroupsPage from './person-groups.page'
 import PriceLevelsPage from './price-levels.page'
+import OrdersPage from './orders.page'
+import OutstandingInvoicesPage from './outstanding-invoices.page'
 import ChequeBooksPage from './cheque-books.page'
 import OpeningPeriodPage from './opening-period.page'
 import JournalTemplatesPage from './journal-templates.page'
@@ -136,6 +138,9 @@ const routes = [
     {path: "/panel/account-groups", component: AccountGroupsPage},
     {path: "/panel/person-groups", component: PersonGroupsPage, permissionRoute: 'person-groups'},
     {path: "/panel/price-levels", component: PriceLevelsPage, permissionRoute: 'price-levels'},
+    {path: "/panel/orders", component: OrdersPage, permissionRoute: 'orders'},
+    {path: "/panel/invoice-balances/:direction(receivable)", component: OutstandingInvoicesPage, permissionRoute: 'invoice-balances/receivable'},
+    {path: "/panel/invoice-balances/:direction(payable)", component: OutstandingInvoicesPage, permissionRoute: 'invoice-balances/payable'},
     {path: "/panel/cheque-books", component: ChequeBooksPage, permissionRoute: 'cheque-books'},
     {path: "/panel/opening-period", component: OpeningPeriodPage, permissionRoute: 'opening-period'},
     {path: "/panel/reports/general-journal", component: GeneralJournalsPage},

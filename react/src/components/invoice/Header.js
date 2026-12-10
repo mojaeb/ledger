@@ -50,6 +50,7 @@ const HeaderCreateAndUpdateInvoice = (
     {
         style,
         onSave,
+        onQuickSale,
         form,
         setForm,
         type,
@@ -98,6 +99,7 @@ const HeaderCreateAndUpdateInvoice = (
                         value={form.person}
                         onChange={handlePersonChange}
                         uri={getExtraAccountByTypeURL}
+                        cursorPagination
                         linkParams={"person"}
                         childBy={i => i.name}
                         icon={<Person color={'primary'} fontSize={'small'}  style={{fontSize: 20}} />}
@@ -109,6 +111,12 @@ const HeaderCreateAndUpdateInvoice = (
                         <MenuItem value="">—</MenuItem>
                         {priceLevels.map(level => <MenuItem key={level.id} value={level.id}>{level.name}</MenuItem>)}
                     </TextField>}
+                    {(isSale || type === INVOICE_TYPES.returnSale) && <SearchableList
+                        isDefaultStyle={false} cursorPagination uri={getExtraAccountByTypeURL} linkParams="person"
+                        label={t('invoice-commission.visitor')} value={form.visitor}
+                        onChange={visitor => setForm.visitor.set(visitor?.id ? visitor : null)}
+                        childBy={visitor => visitor.name}
+                    />}
                     <SearchableList
                         isDefaultStyle={false}
                         variant={'outlined'}
@@ -162,10 +170,13 @@ const HeaderCreateAndUpdateInvoice = (
                     />}
                 </div>
 
-                <div style={{display: 'flex', flexDirection: 'row'}}>
+                <div style={{display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
                     <Button startIcon={<SaveIcon/>} variant={"contained"} color={'primary'} onClick={onSave}>
                         ذخیره
                     </Button>
+                    {type === INVOICE_TYPES.sale && !form.id && !form.payment &&
+                        !form.context?.order_conversion && !form.context?.proforma_conversion &&
+                        <Button variant="outlined" onClick={onQuickSale}>{t('quick-sale.submit')}</Button>}
                 </div>
             </div>
             {form.id && form.context ? (

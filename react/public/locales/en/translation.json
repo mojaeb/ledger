@@ -1,4 +1,110 @@
 {
+  "quick-sale": {
+    "submit": "Record sale and cash receipt",
+    "positive-total": "The cash sale total must be positive."
+  },
+  "invoice-print-settings": {
+    "title": "Invoice print designer",
+    "template": "Template",
+    "new": "New template",
+    "name": "Template name",
+    "paper": "Paper size",
+    "heading": "Print heading",
+    "hide_business": "Hide business name",
+    "hide_description": "Hide description",
+    "hide_unit_price": "Hide unit price",
+    "preview": "Preview",
+    "delete": "Delete template",
+    "saved": "Template saved.",
+    "error": "Template operation failed.",
+    "confirm-delete": "Delete “{{name}}”?"
+  },
+  "invoice-print": {
+    "title": "Print invoice",
+    "standard": "Standard print",
+    "thermal": "80 mm thermal",
+    "error": "Could not generate the invoice PDF."
+  },
+  "invoice-form-settings": {
+    "title": "Invoice form settings",
+    "type": "Invoice type",
+    "types": {
+      "1": "Sales",
+      "2": "Proforma",
+      "3": "Sales return",
+      "4": "Purchase",
+      "5": "Purchase return"
+    },
+    "goods_account_code": "Goods account",
+    "services_account_code": "Services account",
+    "discount_account_code": "Discount account",
+    "tax_account_code": "Tax account",
+    "rounding": "Amount rounding",
+    "rounding-modes": {
+      "1": "System default",
+      "2": "Nearest rial",
+      "3": "Truncate fractions"
+    },
+    "footer": "Invoice footer message",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "load-error": "Could not load settings.",
+    "save-error": "Could not save settings."
+  },
+  "invoice-commission": {
+    "visitor": "Sales representative",
+    "amount": "Commission"
+  },
+  "outstanding-invoices": {
+    "receivable": "Outstanding sales invoices",
+    "payable": "Outstanding purchase invoices",
+    "invoiced": "Total invoiced",
+    "paid": "Total paid",
+    "balance": "Total outstanding"
+  },
+  "orders": {
+    "title": "Orders",
+    "type": "Order type",
+    "status": "Status",
+    "all": "All",
+    "add": "New order",
+    "load-error": "Could not load orders.",
+    "save-error": "The order operation failed.",
+    "conflict": "The order has changed. Reopen it and try again.",
+    "serial": "Number",
+    "person": "Counterparty",
+    "amount": "Amount",
+    "empty": "No orders found.",
+    "details": "Order details",
+    "warehouse": "Warehouse",
+    "ref_number": "Reference",
+    "description": "Description",
+    "product": "Product or service",
+    "quantity": "Quantity",
+    "unit_price": "Unit price",
+    "discount_amount": "Discount",
+    "converted": "Converted quantity",
+    "remove": "Remove line",
+    "add-product": "Add product or service",
+    "close": "Close",
+    "cancel-order": "Cancel order",
+    "cancel-confirm": "Cancel this order?",
+    "save": "Save",
+    "convert": "Convert to invoice",
+    "open-invoice": "Open invoice form",
+    "remaining": "Remaining: {{quantity}}",
+    "types": {
+      "sale": "Sales",
+      "purchase": "Purchase"
+    },
+    "statuses": {
+      "new": "New",
+      "in_progress": "In progress",
+      "partially_delivered": "Partially delivered",
+      "completed": "Completed",
+      "canceled": "Canceled"
+    }
+  },
   "configs": {
     "app-name": "Darik cloud"
   },
@@ -714,6 +820,7 @@
       "tax": "Tax account",
       "people": "People account",
       "cash": "Cash account",
+      "shipping": "Sales shipping account",
       "bank": "Bank account",
       "receivable_docs": "Receivable documents",
       "payable_docs": "Payable documents",

@@ -99,6 +99,7 @@ export default function Invoice({
         handleContinuePaymentAndSave,
         handleSavePayment,
         handleValidation,
+        handleQuickSale,
         queryId,
         playLoading,
         stopLoading,
@@ -110,6 +111,7 @@ export default function Invoice({
         handleClosePaymentQuestionModal,
         unitPriceAnchorEl,
         totalAmounts,
+        invoiceSettings,
         handleClosePayModal,
         totalTaxes,
         handleChangeRecordText,
@@ -165,6 +167,7 @@ export default function Invoice({
                     ) : null}
                     <HeaderCreateAndUpdateInvoice
                         onSave={handleValidation}
+                        onQuickSale={handleQuickSale}
                         style={{ margin: 10 }}
                         form={form}
                         type={type}
@@ -185,6 +188,7 @@ export default function Invoice({
                                 <Header/>
                                 <Records
                                     form={form}
+                                    decimalRoundType={invoiceSettings?.decimal_round_type}
                                     onAddNewProduct={handleOpenProductModal}
                                     onChangeText={handleChangeRecordText}
                                     onChangeQuantity={handleChangeQuantity}
@@ -225,6 +229,7 @@ export default function Invoice({
                         totalTaxesAmount={totalTaxesAmount}
                         totalDiscount={totalDiscount}
                     />
+                    {invoiceSettings?.footer_message && <div style={{ padding: '4px 12px', whiteSpace: 'pre-wrap' }}>{invoiceSettings.footer_message}</div>}
                 </GridView>
                 <Dialog style={{transitionDelay: -200}}  fullScreen open={payModalStatus} TransitionComponent={ModalTransition}>
                     <AppBar className={classes.appBar}>

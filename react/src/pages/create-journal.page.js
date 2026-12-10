@@ -492,6 +492,7 @@ const ChequeDialog = ({ open, onClose, onChange, state, row, req } ) => {
                                 fullWidth
                                 value={form.extra}
                                 uri={getExtraAccountByTypeURL}
+                                cursorPagination
                                 linkParams={docAccount.extraAccountType}
                                 childBy={i => i.name}
                                 label={'شخص'}

@@ -82,7 +82,7 @@ const useProductFullSearchStyle = makeStyles()(theme => ({
 
 
 
-const ProductAndServiceFullSearchModal = ({open, onClose, onChange}) => {
+const ProductAndServiceFullSearchModal = ({open, onClose, onChange, excludeServices = true}) => {
     const { classes } = useProductFullSearchStyle()
     const [searchText, setSearchText] = useState('')
     const [categoryData, setCategoryData] = useState({data : [], filters: {value: ""}} )
@@ -130,7 +130,7 @@ const ProductAndServiceFullSearchModal = ({open, onClose, onChange}) => {
         if (open) {
             if (searchText.length > 1 || searchText.length === 0) {
                 playLoading()
-                req(fastSearchProductURL(searchText, selectedCategoryId, true))
+                req(fastSearchProductURL(searchText, selectedCategoryId, excludeServices))
                     .then(res => {
                         setList(res.data.data)
                         stopLoading()
@@ -140,7 +140,7 @@ const ProductAndServiceFullSearchModal = ({open, onClose, onChange}) => {
             handleGetCategories()
         }
 
-    }, [searchText, open, categoryStackHistory])
+    }, [searchText, open, categoryStackHistory, excludeServices])
 
 
     // reset all states to initial state

@@ -43,6 +43,7 @@ const useStyles = makeStyles()(theme => ({
 export default function Records(
     {
         form,
+        decimalRoundType,
         onRemove,
         onFilterProduct,
         onChangeProduct,
@@ -59,7 +60,7 @@ export default function Records(
         <TableBody>
             {form.records.map((r, rowIndex) => {
                 const hasProduct = Boolean(r.product)
-                const { tax, discountPercent, totalAmount, price, selectedUnit, taxAmount } = generateRowValues(r)
+                const { tax, discountPercent, totalAmount, price, selectedUnit, taxAmount } = generateRowValues(r, decimalRoundType)
                 return (
                     <TableRow key={rowIndex}>
                         <TableCell

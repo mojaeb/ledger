@@ -32,7 +32,8 @@ type AccountCodesSettingDto struct {
 
 	PeopleAccountCode int `json:"people_account_code"`
 
-	CashAccountCode int `json:"cash_account_code"`
+	CashAccountCode     int  `json:"cash_account_code"`
+	ShippingAccountCode *int `json:"shipping_account_code"`
 
 	BankAccountCode int `json:"bank_account_code"`
 

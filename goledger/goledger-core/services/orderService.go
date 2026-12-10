@@ -107,8 +107,8 @@ func (s *OrderService) List(tenantID int64, bookID uint64, filter OrderFilter) (
 func (s *OrderService) Get(tenantID int64, id uint64) (*models.Order, error) {
 	tx := schemaHelper.Start(s.DB, tenantID)
 	var order models.Order
-	if err := tx.Preload("Person").Preload("Lines", func(db *gorm.DB) *gorm.DB { return db.Order("id asc") }).
-		Preload("Lines.Product").First(&order, id).Error; err != nil {
+	if err := tx.Preload("Person").Preload("Warehouse").Preload("Lines", func(db *gorm.DB) *gorm.DB { return db.Order("id asc") }).
+		Preload("Lines.Product.Unit").Preload("Lines.Product.Taxes").First(&order, id).Error; err != nil {
 		schemaHelper.Rollback(tx)
 		return nil, err
 	}
@@ -252,7 +252,9 @@ func (s *OrderService) DraftInvoice(tenantID int64, id uint64, requested []float
 	}
 	draft := &models.Invoice{
 		InvoiceType:  invoiceType,
+		Person:       order.Person,
 		PersonId:     order.PersonId,
+		Warehouse:    order.Warehouse,
 		WarehouseId:  order.WarehouseId,
 		PriceLevelId: order.PriceLevelId,
 		VisitorId:    order.VisitorId,
@@ -265,6 +267,7 @@ func (s *OrderService) DraftInvoice(tenantID int64, id uint64, requested []float
 			continue
 		}
 		draft.Lines = append(draft.Lines, &models.InvoiceLine{
+			Product:        line.Product,
 			ProductId:      line.ProductId,
 			UnitId:         line.UnitId,
 			Description:    line.Description,
@@ -283,66 +286,113 @@ func (s *OrderService) MarkConverted(tenantID int64, id uint64, invoiceID uint64
 		return nil, ErrInvalidOrder
 	}
 	tx := schemaHelper.Start(s.DB, tenantID)
-	var order models.Order
-	if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&order, id).Error; err != nil {
-		schemaHelper.Rollback(tx)
-		return nil, err
-	}
-	if err := CheckVersion(order.Version, version, false); err != nil {
-		schemaHelper.Rollback(tx)
-		return nil, err
-	}
-	var lines []*models.OrderLine
-	if err := tx.Where("order_id = ?", order.ID).Order("id asc").Find(&lines).Error; err != nil {
-		schemaHelper.Rollback(tx)
-		return nil, err
-	}
-	updated, err := PlanOrderConversion(order.Status, lineQuantities(lines), requested)
+	defer tx.Rollback()
+	order, err := loadOrderForConversion(tx, id, version)
 	if err != nil {
-		schemaHelper.Rollback(tx)
 		return nil, err
 	}
-	for i, line := range lines {
-		if err := tx.Model(line).Update("converted_quantity", updated[i]).Error; err != nil {
-			schemaHelper.Rollback(tx)
-			return nil, err
-		}
-		line.ConvertedQuantity = updated[i]
-	}
-	var already int64
-	if err := tx.Model(&models.OrderInvoice{}).Where("order_id = ? AND invoice_id = ?", order.ID, invoiceID).Count(&already).Error; err != nil {
-		schemaHelper.Rollback(tx)
-		return nil, err
-	}
-	if already > 0 {
-		schemaHelper.Rollback(tx)
-		return nil, ErrInvalidOrder // the same invoice cannot consume the order twice
-	}
-	quantities, err := json.Marshal(requested)
-	if err != nil {
-		schemaHelper.Rollback(tx)
-		return nil, err
-	}
-	link := models.OrderInvoice{OrderId: order.ID, InvoiceId: invoiceID, Quantities: string(quantities)}
-	if err := tx.Create(&link).Error; err != nil {
-		schemaHelper.Rollback(tx)
-		return nil, err
-	}
-	status := OrderStatusFromLines(order.Status, lineQuantities(lines))
-	if err := tx.Model(&order).Updates(map[string]interface{}{
-		"status":  status,
-		"version": order.Version + 1,
-	}).Error; err != nil {
-		schemaHelper.Rollback(tx)
+	if err := saveOrderConversion(tx, order, invoiceID, requested); err != nil {
 		return nil, err
 	}
 	if err := schemaHelper.Commit(tx).Error; err != nil {
 		return nil, err
 	}
-	order.Status = status
-	order.Version++
-	order.Lines = lines
+	return order, nil
+}
+
+type OrderConversion struct {
+	OrderID    uint64    `json:"order_id"`
+	Version    int       `json:"version"`
+	Quantities []float64 `json:"quantities"`
+}
+
+func (conversion OrderConversion) validateInvoice(order *models.Order, invoice *models.Invoice) error {
+	invoiceType := models.InvoiceTypeSale
+	if order.Type == models.OrderTypePurchase {
+		invoiceType = models.InvoiceTypePurchase
+	}
+	if invoice.BookId != order.BookId || invoice.PersonId != order.PersonId || invoice.InvoiceType != invoiceType {
+		return ErrOrderConversionMismatch
+	}
+	if _, err := PlanOrderConversion(order.Status, lineQuantities(order.Lines), conversion.Quantities); err != nil {
+		return err
+	}
+	position := 0
+	for index, line := range order.Lines {
+		requested := conversion.Quantities[index]
+		if requested == 0 {
+			continue
+		}
+		if position >= len(invoice.Lines) {
+			return ErrOrderConversionMismatch
+		}
+		actual := invoice.Lines[position]
+		if actual == nil || actual.ProductId != line.ProductId || actual.UnitId != line.UnitId ||
+			actual.QuantityUnit != requested || actual.QuantityBigUnit != 0 {
+			return ErrOrderConversionMismatch
+		}
+		position++
+	}
+	if position != len(invoice.Lines) {
+		return ErrOrderConversionMismatch
+	}
+	return nil
+}
+
+func loadOrderForConversion(tx *gorm.DB, id uint64, version int) (*models.Order, error) {
+	if id == 0 {
+		return nil, ErrInvalidOrder
+	}
+	var order models.Order
+	if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&order, id).Error; err != nil {
+		return nil, err
+	}
+	if err := CheckVersion(order.Version, version, false); err != nil {
+		return nil, err
+	}
+	if err := tx.Where("order_id = ?", order.ID).Order("id asc").Find(&order.Lines).Error; err != nil {
+		return nil, err
+	}
 	return &order, nil
+}
+
+func saveOrderConversion(tx *gorm.DB, order *models.Order, invoiceID uint64, requested []float64) error {
+	updated, err := PlanOrderConversion(order.Status, lineQuantities(order.Lines), requested)
+	if err != nil {
+		return err
+	}
+	for i, line := range order.Lines {
+		if err := tx.Model(line).Update("converted_quantity", updated[i]).Error; err != nil {
+			return err
+		}
+		line.ConvertedQuantity = updated[i]
+	}
+	var already int64
+	if err := tx.Model(&models.OrderInvoice{}).Where("order_id = ? AND invoice_id = ?", order.ID, invoiceID).Count(&already).Error; err != nil {
+		return err
+	}
+	if already > 0 {
+		return ErrInvalidOrder
+	}
+	quantities, err := json.Marshal(requested)
+	if err != nil {
+		return err
+	}
+	link := models.OrderInvoice{OrderId: order.ID, InvoiceId: invoiceID, Quantities: string(quantities)}
+	if err := tx.Create(&link).Error; err != nil {
+		return err
+	}
+	status := OrderStatusFromLines(order.Status, lineQuantities(order.Lines))
+	version := order.Version + 1
+	if err := tx.Model(order).Updates(map[string]interface{}{
+		"status":  status,
+		"version": version,
+	}).Error; err != nil {
+		return err
+	}
+	order.Status = status
+	order.Version = version
+	return nil
 }
 
 // UndoConversion removes the link between an order and an invoice and gives the invoiced quantities

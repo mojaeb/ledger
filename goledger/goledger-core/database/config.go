@@ -16,10 +16,14 @@ func getDBConnectionString(c *config.AppConfig) string {
 	switch strings.TrimSpace(dbConfig.Engine) {
 
 	case "postgres":
-		return fmt.Sprintf(
-			"host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
-			dbConfig.Host, dbConfig.Port, dbConfig.User, dbConfig.Password, dbConfig.DbName, dbConfig.SSLMode,
+		connectionString := fmt.Sprintf(
+			"host=%s port=%s user=%s dbname=%s sslmode=%s",
+			dbConfig.Host, dbConfig.Port, dbConfig.User, dbConfig.DbName, dbConfig.SSLMode,
 		)
+		if dbConfig.Password != "" {
+			connectionString += fmt.Sprintf(" password=%s", dbConfig.Password)
+		}
+		return connectionString
 
 	case "mysql":
 		return fmt.Sprintf(
@@ -44,10 +48,14 @@ func getDBConnectionString(c *config.AppConfig) string {
 
 func getConnectionStringWithSchema(schema string) string {
 	dbConfig := appConfig().Database
-	return fmt.Sprintf(
-		"host=%s port=%s user=%s password=%s dbname=%s sslmode=%s search_path=%s",
-		dbConfig.Host, dbConfig.Port, dbConfig.User, dbConfig.Password, dbConfig.DbName, dbConfig.SSLMode, schema,
+	connectionString := fmt.Sprintf(
+		"host=%s port=%s user=%s dbname=%s sslmode=%s search_path=%s",
+		dbConfig.Host, dbConfig.Port, dbConfig.User, dbConfig.DbName, dbConfig.SSLMode, schema,
 	)
+	if dbConfig.Password != "" {
+		connectionString += fmt.Sprintf(" password=%s", dbConfig.Password)
+	}
+	return connectionString
 }
 
 // get database configuration properties from .env file or OS environment variables and set to AppConfig.DataBase

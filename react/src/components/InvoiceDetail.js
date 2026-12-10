@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import useReq from '../utils/services/journals/useReq'
-import { invoiceByIdURL } from '../utils/urls'
+import { invoiceByIdURL, invoicePrintTemplatesURL } from '../utils/urls'
 import GridView from './shared/GridView'
 import Paper from '@mui/material/Paper'
 import FooterPaper from './shared/FooterPaper'
@@ -9,7 +9,7 @@ import Table from '@mui/material/Table'
 import TableHead from '@mui/material/TableHead'
 import TableBody from '@mui/material/TableBody'
 import { StyledTableCell } from './shared/CustomTable'
-import { alpha, TableRow, Typography } from '@mui/material'
+import { alpha, Menu, MenuItem, TableRow, Typography } from '@mui/material'
 import useLoading, { LoadingView } from '../utils/hooks/useLoading'
 import Grid from '@mui/material/Grid'
 import IconButton from '@mui/material/IconButton'
@@ -25,6 +25,8 @@ import useTheme from '@mui/material/styles/useTheme'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { makeStyles } from 'tss-react/mui'
 import ThousandSeparate from '../utils/thousandSeparate'
+import { useTranslation } from 'react-i18next'
+import { useSnackbar } from 'notistack'
 
 
 const INVOICE_GROUPS = {
@@ -52,8 +54,12 @@ const useStyles = makeStyles()((theme) => {
 })
 
 
-function InvoiceDetail({ id, onSuccessDelete, onEdit, style, isModal, onClose }) {
+function InvoiceDetail({ id, onSuccessDelete, onEdit, style, isModal, onClose, actions, readOnly }) {
     const [req] = useReq()
+    const { t } = useTranslation()
+    const { enqueueSnackbar } = useSnackbar()
+    const [printMenu, setPrintMenu] = useState(null)
+    const [printPresets, setPrintPresets] = useState([])
     const deleteRef = useRef()
     const { classes } = useStyles();
     const theme = useTheme()
@@ -116,8 +122,19 @@ function InvoiceDetail({ id, onSuccessDelete, onEdit, style, isModal, onClose })
         }
         return { invoiceName, editRoute, payLabel, hasPdfGenerator }
     })()
-    const handleGeneratePdf = () => {
-        onGeneratePdf({ url: invoiceByIdURL(id, false) })
+    const openPrintMenu = event => {
+        setPrintMenu(event.currentTarget)
+        req(invoicePrintTemplatesURL).then(({ data }) => setPrintPresets(data.data || [])).catch(() => setPrintPresets([]))
+    }
+    const handleGeneratePdf = (paper, templateId) => {
+        setPrintMenu(null)
+        const layout = templateId ? `template_id=${templateId}` : `template=${paper}`
+        const url = paper ? `invoices/${id}/print?${layout}` : invoiceByIdURL(id, false)
+        onGeneratePdf({
+            url,
+            downloadName: paper ? `invoice-${id}-${paper}.pdf` : undefined,
+            onError: () => enqueueSnackbar(t('invoice-print.error'), { variant: 'error' }),
+        })
     }
     const handleRemove = () => {
         deleteRef.current.onOpen()
@@ -172,11 +189,11 @@ function InvoiceDetail({ id, onSuccessDelete, onEdit, style, isModal, onClose })
                     </Grid>
                     <Grid item
                           style={{ display: 'flex', flexDirection: 'row-reverse', alignItems: 'flex-start', gap: 10 }}>
-                        <IconButton onClick={handleRemove} style={isModal ? { color: '#fff' } : null}
-                                    size={'small'}><DeleteIcon/></IconButton>
-                        {hasPdfGenerator ?
-                            <IconButton onClick={handleGeneratePdf} style={isModal ? { color: '#fff' } : null}
-                                        size={'small'}><PrintIcon/></IconButton> : null}
+                        {!loading && id === data.id && actions?.(data)}
+                        {!readOnly && <IconButton onClick={handleRemove} style={isModal ? { color: '#fff' } : null}
+                                    size={'small'}><DeleteIcon/></IconButton>}
+                        {data.id === id && <IconButton onClick={openPrintMenu} style={isModal ? { color: '#fff' } : null}
+                            aria-label={t('invoice-print.title')} disabled={loadingGeneratePdf} size="small"><PrintIcon /></IconButton>}
                         <IconButton onClick={getInvoice} style={isModal ? { color: '#fff' } : null}
                                     size={'small'}><RefreshIcon/></IconButton>
                     </Grid>
@@ -189,8 +206,16 @@ function InvoiceDetail({ id, onSuccessDelete, onEdit, style, isModal, onClose })
                         label={'شرح'}
                         value={data.description}
                     />
+                    {data.visitor && <HeaderProperty isModal={isModal} label={t('invoice-commission.visitor')} value={data.visitor.name} />}
                 </Grid>
             </Paper>
+            <Menu anchorEl={printMenu} open={Boolean(printMenu)} onClose={() => setPrintMenu(null)}>
+                {hasPdfGenerator && <MenuItem onClick={() => handleGeneratePdf(null)}>{t('invoice-print.standard')}</MenuItem>}
+                <MenuItem onClick={() => handleGeneratePdf('a4')}>A4</MenuItem>
+                <MenuItem onClick={() => handleGeneratePdf('a5')}>A5</MenuItem>
+                <MenuItem onClick={() => handleGeneratePdf('thermal')}>{t('invoice-print.thermal')}</MenuItem>
+                {printPresets.map(preset => <MenuItem key={preset.id} onClick={() => handleGeneratePdf(preset.paper, preset.id)}>{preset.name}</MenuItem>)}
+            </Menu>
             <Paper style={{ height: '100%', overflow: 'hidden' }}>
                 <LoadingView loading={loading || loadingGeneratePdf}/>
                 <TableContainer style={{ height: '100%', overflow: 'auto' }} onScroll={onScrollTable}>
@@ -224,29 +249,31 @@ function InvoiceDetail({ id, onSuccessDelete, onEdit, style, isModal, onClose })
                         </TableBody>
                     </Table>
                 </TableContainer>
-                <FabScroll
+                {!readOnly && <FabScroll
                     onClick={handleEdit}
                     bottomSpacing={6}
                     isAddButton={false}
                     show={showFab}
                     style={{ zIndex: 2 }}
                     Icon={EditIcon}
-                />
+                />}
             </Paper>
             <FooterPaper items={[
                 { key: 'جمع کل', value: data.amount },
                 payLabel ? { key: 'مبلغ ' + payLabel, value: data.payed_amount } : null,
                 { key: 'جمع مالیات', value: data.tax_amount },
-                { key: "جمع تخفیف", value: data.discount_amount, }
+                { key: "جمع تخفیف", value: data.discount_amount },
+                data.commission_percent != null ? { key: t('invoice-commission.amount'), value: data.commission_amount } : null,
             ]}
             />
-            <DeleteActionDialog
+            {!readOnly && <DeleteActionDialog
                 ref={deleteRef}
                 url={invoiceByIdURL(id)}
                 name={'فاکتور'}
                 placeholder={data.description}
                 onSuccessDelete={onSuccessDelete}
-            />
+            />}
+            {data.meta?.config?.footer_message && <Typography sx={{ px: 1, whiteSpace: 'pre-wrap' }}>{data.meta.config.footer_message}</Typography>}
         </GridView>
     )
 }

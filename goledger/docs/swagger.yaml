@@ -283,6 +283,125 @@ definitions:
       total:
         $ref: '#/definitions/dtos.GeneralJournalTotal'
     type: object
+  controllers.InvoiceCreateRequest:
+    properties:
+      after_discount_amount:
+        type: number
+      amount:
+        type: number
+      before_discount_amount:
+        type: number
+      book:
+        $ref: '#/definitions/models.Book'
+      book_id:
+        type: integer
+      commission_amount:
+        type: number
+      commission_percent:
+        type: number
+      contact_name:
+        type: string
+      contact_phone:
+        type: string
+      counterparty_name:
+        type: string
+      created_at:
+        type: string
+      date_time:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      discount_amount:
+        type: number
+      due_date:
+        description: DueDate is when the unsettled amount is due (used by reminders)
+        type: string
+      extra_cost_amount:
+        type: number
+      id:
+        type: integer
+      inventory_sheet:
+        $ref: '#/definitions/models.InventorySheet'
+      inventory_sheet_id:
+        type: integer
+      invoice_type:
+        $ref: '#/definitions/models.InvoiceType'
+      is_automatic:
+        type: boolean
+      is_cleared:
+        type: boolean
+      journal:
+        $ref: '#/definitions/models.Journal'
+      journal_id:
+        type: integer
+      lines:
+        items:
+          $ref: '#/definitions/models.InvoiceLine'
+        type: array
+      meta:
+        $ref: '#/definitions/commons.JSONB'
+      order_conversion:
+        $ref: '#/definitions/services.OrderConversion'
+      payed_amount:
+        type: number
+      payment:
+        $ref: '#/definitions/models.Payment'
+      payment_id:
+        type: integer
+      person:
+        $ref: '#/definitions/models.ExtraAccount'
+      person_external_code:
+        type: string
+      person_external_meta:
+        $ref: '#/definitions/commons.JSONB'
+      person_external_name:
+        type: string
+      person_id:
+        type: integer
+      price_level_id:
+        description: phase 2
+        type: integer
+      proforma_conversion:
+        $ref: '#/definitions/services.ProformaConversion'
+      ref_number:
+        type: string
+      round_amount:
+        type: number
+      serial:
+        type: integer
+      shipping_amount:
+        type: number
+      source_proforma_id:
+        type: integer
+      tax_amount:
+        type: number
+      tenant_id:
+        type: integer
+      total_goods_amount:
+        type: number
+      total_service_amount:
+        type: number
+      updated_at:
+        type: string
+      version:
+        description: 'Version is the optimistic-lock counter: every update must send
+          the version it read.'
+        type: integer
+      visitor:
+        $ref: '#/definitions/models.ExtraAccount'
+      visitor_id:
+        type: integer
+      void_invoice:
+        $ref: '#/definitions/models.Invoice'
+      void_invoice_id:
+        type: integer
+      warehouse:
+        $ref: '#/definitions/models.Warehouse'
+      warehouse_id:
+        type: integer
+    type: object
   controllers.Journal:
     properties:
       approved:
@@ -508,6 +627,8 @@ definitions:
       retained_earning_account_code:
         type: integer
       return_cheque_account_code:
+        type: integer
+      shipping_account_code:
         type: integer
       stock_take_shortage_sheet_type_id:
         type: integer
@@ -1981,6 +2102,10 @@ definitions:
         $ref: '#/definitions/models.Book'
       book_id:
         type: integer
+      commission_amount:
+        type: number
+      commission_percent:
+        type: number
       contact_name:
         type: string
       contact_phone:
@@ -2051,6 +2176,8 @@ definitions:
         type: integer
       shipping_amount:
         type: number
+      source_proforma_id:
+        type: integer
       tax_amount:
         type: number
       tenant_id:
@@ -2208,6 +2335,25 @@ definitions:
       unit_ratio:
         type: number
       updated_at:
+        type: string
+    type: object
+  models.InvoicePrintPreset:
+    properties:
+      footer:
+        type: string
+      hide_business:
+        type: boolean
+      hide_description:
+        type: boolean
+      hide_unit_price:
+        type: boolean
+      id:
+        type: integer
+      name:
+        type: string
+      paper:
+        type: string
+      title:
         type: string
     type: object
   models.InvoiceType:
@@ -3749,6 +3895,8 @@ definitions:
         type: integer
       return_cheque_account_code:
         type: integer
+      shipping_account_code:
+        type: integer
       stock_take_shortage_sheet_type_id:
         type: integer
       stock_take_surplus_sheet_type_id:
@@ -4396,6 +4544,21 @@ definitions:
       worked_days:
         type: number
     type: object
+  services.InvoiceFormSettings:
+    properties:
+      decimal_round_type:
+        $ref: '#/definitions/models.DecimalRoundType'
+      discount_account_code:
+        type: integer
+      footer_message:
+        type: string
+      goods_account_code:
+        type: integer
+      services_account_code:
+        type: integer
+      tax_account_code:
+        type: integer
+    type: object
   services.InvoiceGuardRequest:
     properties:
       amount:
@@ -4465,6 +4628,17 @@ definitions:
         type: number
       variance:
         type: number
+    type: object
+  services.OrderConversion:
+    properties:
+      order_id:
+        type: integer
+      quantities:
+        items:
+          type: number
+        type: array
+      version:
+        type: integer
     type: object
   services.PayslipPrint:
     properties:
@@ -4594,6 +4768,13 @@ definitions:
         type: number
       sales:
         type: number
+    type: object
+  services.ProformaConversion:
+    properties:
+      invoice_id:
+        type: integer
+      version:
+        type: integer
     type: object
   services.SalesReport:
     properties:
@@ -8499,6 +8680,11 @@ paths:
         in: query
         name: filters
         type: string
+      - description: 'Outstanding mode: receivable or payable, with filtered totals
+          in JSON'
+        in: query
+        name: custom_outstanding
+        type: string
       - description: pdf
         in: query
         name: output
@@ -8526,12 +8712,12 @@ paths:
         name: X-TenantID
         required: true
         type: integer
-      - description: Invoice
+      - description: Invoice and optional source conversion
         in: body
         name: Invoice
         required: true
         schema:
-          $ref: '#/definitions/models.Invoice'
+          $ref: '#/definitions/controllers.InvoiceCreateRequest'
       produces:
       - application/json
       responses:
@@ -8631,6 +8817,60 @@ paths:
       security:
       - OAuth2Password: []
       summary: update Invoice
+      tags:
+      - Invoice
+  /invoices/{id}/print:
+    get:
+      parameters:
+      - description: Invoice ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: a4, a5 or thermal
+        in: query
+        name: template
+        type: string
+      - description: Saved template ID
+        in: query
+        name: template_id
+        type: integer
+      - description: pdf (default) or html
+        in: query
+        name: format
+        type: string
+      produces:
+      - application/pdf
+      - text/html
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - OAuth2Password: []
+      summary: Render an invoice using an A4, A5 or thermal layout
+      tags:
+      - Invoice
+  /invoices/quick-sale:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Sales invoice
+        in: body
+        name: Invoice
+        required: true
+        schema:
+          $ref: '#/definitions/models.Invoice'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/commons.ApiResponse'
+      security:
+      - OAuth2Password: []
+      summary: Register a sale and its full cash receipt in one transaction
       tags:
       - Invoice
   /journal-ops/finalize:
@@ -12676,6 +12916,138 @@ paths:
       security:
       - OAuth2Password: []
       summary: update settings
+      tags:
+      - Setting
+  /settings/invoice-forms:
+    get:
+      parameters:
+      - description: Invoice type
+        in: query
+        name: invoice_type
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commons.ApiResponse'
+      security:
+      - OAuth2Password: []
+      summary: Read invoice form settings for a document type
+      tags:
+      - Setting
+    put:
+      parameters:
+      - description: Invoice type
+        in: query
+        name: invoice_type
+        required: true
+        type: integer
+      - description: Form settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/services.InvoiceFormSettings'
+      responses:
+        "204":
+          description: No Content
+      security:
+      - OAuth2Password: []
+      summary: Update invoice form settings for a document type
+      tags:
+      - Setting
+  /settings/invoice-print-templates:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commons.ApiResponse'
+      security:
+      - OAuth2Password: []
+      summary: List saved invoice print presets
+      tags:
+      - Setting
+    post:
+      parameters:
+      - description: Preset ID for updates
+        in: path
+        name: template_id
+        type: integer
+      - description: Invoice print preset
+        in: body
+        name: preset
+        required: true
+        schema:
+          $ref: '#/definitions/models.InvoicePrintPreset'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commons.ApiResponse'
+      security:
+      - OAuth2Password: []
+      summary: Create or update an invoice print preset
+      tags:
+      - Setting
+  /settings/invoice-print-templates/{template_id}:
+    delete:
+      parameters:
+      - description: Preset ID
+        in: path
+        name: template_id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      security:
+      - OAuth2Password: []
+      summary: Delete an invoice print preset
+      tags:
+      - Setting
+    put:
+      parameters:
+      - description: Preset ID for updates
+        in: path
+        name: template_id
+        type: integer
+      - description: Invoice print preset
+        in: body
+        name: preset
+        required: true
+        schema:
+          $ref: '#/definitions/models.InvoicePrintPreset'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commons.ApiResponse'
+      security:
+      - OAuth2Password: []
+      summary: Create or update an invoice print preset
+      tags:
+      - Setting
+  /settings/invoice-print-templates/preview:
+    post:
+      parameters:
+      - description: Invoice print preset
+        in: body
+        name: preset
+        required: true
+        schema:
+          $ref: '#/definitions/models.InvoicePrintPreset'
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      security:
+      - OAuth2Password: []
+      summary: Preview a print preset with sample invoice data
       tags:
       - Setting
   /tax-brackets:

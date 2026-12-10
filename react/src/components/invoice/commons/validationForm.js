@@ -8,7 +8,7 @@ export const ERROR_TYPES = {
 }
 
 
-const validationForm = (formState, totalAmount, invoiceType) => {
+const validationForm = (formState, totalAmount, invoiceType, requirePayment = true) => {
     return new Promise((resolve, reject) => {
         if (!formState.person)
             return reject({ message: 'شخص خالی است' })
@@ -31,7 +31,7 @@ const validationForm = (formState, totalAmount, invoiceType) => {
             const incompleteLines = formState.records.reduce((acc, curr) => {
                 if (!curr.product)
                     acc = true
-                if (!parseInt(curr.quantity))
+                if (!Number.isFinite(Number(curr.quantity)) || Number(curr.quantity) <= 0)
                     acc = true
 
                 return acc
@@ -40,7 +40,7 @@ const validationForm = (formState, totalAmount, invoiceType) => {
                 return reject({ message: 'مقادیر رکورد ها ناقص است' })
             }
         }
-        if (!formState.payment && invoiceType !== INVOICE_TYPES.perSale)
+        if (requirePayment && !formState.payment && invoiceType !== INVOICE_TYPES.perSale)
             return reject({message: "", type: ERROR_TYPES.notFoundPayment})
         return resolve()
     })

@@ -93,4 +93,6 @@ var TrustedPermissions = [][]string{
 	{"/v1/warehouses/search", "post"},
 	{"/v1/settings/business", "get"},
 	{"/v1/settings/accounts", "get"},
+	{"/v1/settings/invoice-forms", "get"},
+	{"/v1/settings/invoice-print-templates", "get"},
 }

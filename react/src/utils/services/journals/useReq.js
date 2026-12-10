@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useSelector } from 'react-redux'
 import Axios from 'axios'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +26,7 @@ export default function useReq() {
     const { enqueueSnackbar } = useSnackbar()
 
 
-    const get = (
+    const get = useCallback((
         url,
         method = 'get',
         data = {},
@@ -83,7 +84,7 @@ export default function useReq() {
                     }
                 })
         })
-    }
+    }, [enqueueSnackbar, t, tenant, token, zoneAddress])
 
 
     return [get]

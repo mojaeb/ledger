@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"os"
 	"testing"
 	"time"
@@ -9,9 +10,44 @@ import (
 	"goledger/goledger-core/enums"
 	"goledger/goledger-core/error_messages"
 	"goledger/goledger-core/models"
+	"goledger/goledger-core/schemaHelper"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
+
+func TestFindExtraAccountsByTypePage(t *testing.T) {
+	tx := openPostgresTestTransaction(t)
+	for _, statement := range []string{
+		"CREATE TEMP TABLE extra_account_types (id bigint PRIMARY KEY, key text) ON COMMIT DROP",
+		"CREATE TEMP TABLE extra_accounts (id bigint PRIMARY KEY, extra_account_type_id bigint, name text, deleted_at timestamptz) ON COMMIT DROP",
+		"INSERT INTO extra_account_types VALUES (1, 'person'), (2, 'bank')",
+		"INSERT INTO extra_accounts (id, extra_account_type_id, name) SELECT id, 1, 'Person ' || id FROM generate_series(1, 53) AS id",
+		"UPDATE extra_accounts SET deleted_at = now() WHERE id = 2",
+		"UPDATE extra_accounts SET extra_account_type_id = 2 WHERE id = 52",
+	} {
+		require.NoError(t, tx.Exec(statement).Error)
+	}
+	tx = tx.WithContext(context.WithValue(context.Background(), "meta", &schemaHelper.TransactionContext{IsTransaction: true}))
+	service := NewExtraAccountService(tx)
+
+	first, next, err := service.FindByTypePage("", "person", 1, 0)
+	require.NoError(t, err)
+	require.Len(t, first, 50)
+	require.EqualValues(t, 51, next)
+	require.EqualValues(t, 3, first[1].ID)
+
+	last, next, err := service.FindByTypePage("", "person", 1, next)
+	require.NoError(t, err)
+	require.Len(t, last, 1)
+	require.EqualValues(t, 53, last[0].ID)
+	require.Zero(t, next)
+
+	filtered, next, err := service.FindByTypePage("person 53", "person", 1, 0)
+	require.NoError(t, err)
+	require.Len(t, filtered, 1)
+	require.EqualValues(t, last[0].ID, filtered[0].ID)
+	require.Zero(t, next)
+}
 
 func openPostgresTestTransaction(t *testing.T) *gorm.DB {
 	t.Helper()

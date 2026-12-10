@@ -269,6 +269,7 @@ export default function CreateAndUpdateInventory(props) {
                                     onChange={setForm.person.set}
                                     style={{ width: '100%'}}
                                     uri={getExtraAccountByTypeURL}
+                                    cursorPagination
                                     childBy={i => `${i.code} ${i.name}`}
                                     linkParams={"person"}
                                 />

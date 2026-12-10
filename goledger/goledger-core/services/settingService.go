@@ -143,25 +143,28 @@ func (settingService *SettingService) UpdateBusinessProps(model *dtos.UpdateSett
 func (settingService *SettingService) UpdateAccountSetting(model *dtos.AccountCodesSettingDto) error {
 	tx := schemaHelper.Start(settingService.DB, model.TenantId)
 
-	err := tx.Model(&models.Setting{}).Where("id > ?", model.Id).Select(
-		"ReceivableAccountCode",
-		"PayableAccountCode",
-		"TaxAccountCode",
-		"PeopleAccountCode",
-		"CashAccountCode",
-		"BankAccountCode",
-		"ReceivableDocsAccountCode",
-		"PayableDocsAccountCode",
-		"PassingDocsAccountCode",
-		"ReturnChequeAccountCode",
-		"EarningSummaryAccountCode",
-		"RetainedEarningAccountCode",
-		"DefaultOperationalTaxPercent",
-		"OperationalTaxAccountCode",
-		"EndingAccountCode",
-		"OpeningAccountCode",
-		"InventoryAccountcode",
-	).Updates(&model).Error
+	accounts := map[string]interface{}{
+		"receivable_account_code":         model.ReceivableAccountCode,
+		"payable_account_code":            model.PayableAccountCode,
+		"tax_account_code":                model.TaxAccountCode,
+		"people_account_code":             model.PeopleAccountCode,
+		"cash_account_code":               model.CashAccountCode,
+		"bank_account_code":               model.BankAccountCode,
+		"receivable_docs_account_code":    model.ReceivableDocsAccountCode,
+		"payable_docs_account_code":       model.PayableDocsAccountCode,
+		"passing_docs_account_code":       model.PassingDocsAccountCode,
+		"return_cheque_account_code":      model.ReturnChequeAccountCode,
+		"earning_summary_account_code":    model.EarningSummaryAccountCode,
+		"retained_earning_account_code":   model.RetainedEarningAccountCode,
+		"default_operational_tax_percent": model.DefaultOperationalTaxPercent,
+		"operational_tax_account_code":    model.OperationalTaxAccountCode,
+		"ending_account_code":             model.EndingAccountCode,
+		"opening_account_code":            model.OpeningAccountCode,
+	}
+	if model.ShippingAccountCode != nil {
+		accounts["shipping_account_code"] = *model.ShippingAccountCode
+	}
+	err := tx.Model(&models.Setting{}).Where("id = ?", model.Id).Updates(accounts).Error
 
 	if err != nil {
 		utils.Log("error", err.Error())

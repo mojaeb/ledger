@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Foundation
+- Omit the PostgreSQL password parameter when the configured password is empty, and use the extended protocol required by Casbin's parameterized queries.
 - Remove the database password from the test environment helper and move Compose credentials to required environment variables.
 - Stop copying `.env` into the API image, ignore local environment files, and provide blank example files.
 - Return database open errors before using the GORM connection pool and stop tenant migrations at the first failure.
@@ -57,6 +58,10 @@
 - Add `price_level_id`, `shipping_amount`, `extra_cost_amount`, `counterparty_name` and `version` to invoices and `landed_cost_share` to invoice lines; invoice update now rejects stale versions with HTTP 409 and persists the new header fields.
 - Fix invoice totals: service/goods totals were accumulated on top of previous values on update and were never saved; remove a debug print of every invoice line.
 - Fix compile errors where `schemaHelper.Commit` (returns `*gorm.DB`) was used as an `error` in the opening and person-details services.
+- Convert orders and proformas from the invoice form and save source links in the invoice transaction. Reject stale or repeated conversions.
+- Add one-step cash sales with a receipt and accounting journals in the same transaction.
+- Allocate purchase landed cost, post sales shipping to its configured account, and record representative commissions on invoices.
+- Add outstanding invoice totals, per-type invoice form settings, and HTML/PDF printing with saved templates and A4, A5 and thermal layouts.
 
 ### Phase 3
 - Add a cheque status state machine (`ChequeService.ChangeStatus`), batch status change endpoint and a block on status changes of trust cheques; the single change-status endpoint now goes through the same rules.

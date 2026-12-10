@@ -11,8 +11,8 @@ import (
 )
 
 var (
-	ErrUnknownGroupBy = errors.New("unknown group_by value")
-	ErrInvalidRange   = errors.New("the date range is invalid: from must not be after to")
+	ErrUnknownGroupBy       = errors.New("unknown group_by value")
+	ErrInvalidRange         = errors.New("the date range is invalid: from must not be after to")
 	ErrInvalidReportRequest = errors.New("invalid report request")
 )
 
@@ -67,12 +67,12 @@ var salesDimensions = map[string]salesDimension{
 
 // SalesRow is one group of the sales report.
 type SalesRow struct {
-	Key         uint64  `json:"key"`
-	Label       string  `json:"label"`
-	Quantity    float64 `json:"quantity"`
-	Amount      float64 `json:"amount"`
-	Invoices    int     `json:"invoices"`
-	Commission  float64 `json:"commission,omitempty"`
+	Key        uint64  `json:"key"`
+	Label      string  `json:"label"`
+	Quantity   float64 `json:"quantity"`
+	Amount     float64 `json:"amount"`
+	Invoices   int     `json:"invoices"`
+	Commission float64 `json:"commission,omitempty"`
 }
 
 // SalesReport is a paged sales report.
@@ -97,6 +97,16 @@ func salesSelect(d salesDimension) string {
 		COUNT(DISTINCT i.id) AS invoices ` + fmt.Sprintf(salesCore, d.joins) + ` GROUP BY ` + d.key + `, ` + d.label
 }
 
+func visitorSalesSelect(d salesDimension) string {
+	return `SELECT key, label, SUM(quantity) AS quantity, SUM(amount) AS amount,
+		COUNT(*) AS invoices, SUM(commission) AS commission FROM (
+		SELECT i.visitor_id AS key, COALESCE(v.name, '') AS label,
+			COALESCE(SUM(CASE WHEN i.invoice_type = 3 THEN -l.quantity_unit ELSE l.quantity_unit END), 0) AS quantity,
+			COALESCE(SUM(CASE WHEN i.invoice_type = 3 THEN -l.amount_net ELSE l.amount_net END), 0) AS amount,
+			COALESCE(CASE WHEN i.invoice_type = 3 THEN -i.commission_amount ELSE i.commission_amount END, 0) AS commission ` +
+		fmt.Sprintf(salesCore, d.joins) + ` GROUP BY i.id, v.name
+	) invoices_by_visitor GROUP BY key, label`
+}
 
 // Sales groups net sales by customer, visitor, product, category or invoice. commissionPercent is only
 // used for the visitor grouping.
@@ -111,6 +121,9 @@ func (s *AdvancedReportService) Sales(tenantID int64, bookID uint64, groupBy str
 	from, to := rng.bounds()
 	limit, offset, page, perPage := NormalizePaging(page, perPage)
 	inner := salesSelect(dim)
+	if groupBy == "visitor" {
+		inner = visitorSalesSelect(dim)
+	}
 
 	tx := schemaHelper.Start(s.DB, tenantID)
 	defer schemaHelper.Rollback(tx) // read-only: nothing to commit

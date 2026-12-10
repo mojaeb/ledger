@@ -6045,6 +6045,12 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "Outstanding mode: receivable or payable, with filtered totals in JSON",
+                        "name": "custom_outstanding",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "pdf",
                         "name": "output",
                         "in": "query"
@@ -6087,7 +6093,42 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "Invoice",
+                        "description": "Invoice and optional source conversion",
+                        "name": "Invoice",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/controllers.InvoiceCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.Invoice"
+                        }
+                    }
+                }
+            }
+        },
+        "/invoices/quick-sale": {
+            "post": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Invoice"
+                ],
+                "summary": "Register a sale and its full cash receipt in one transaction",
+                "parameters": [
+                    {
+                        "description": "Sales invoice",
                         "name": "Invoice",
                         "in": "body",
                         "required": true,
@@ -6097,10 +6138,10 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "OK",
+                    "201": {
+                        "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.Invoice"
+                            "$ref": "#/definitions/commons.ApiResponse"
                         }
                     }
                 }
@@ -6241,6 +6282,58 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/models.Invoice"
+                        }
+                    }
+                }
+            }
+        },
+        "/invoices/{id}/print": {
+            "get": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "produces": [
+                    "application/pdf",
+                    "text/html"
+                ],
+                "tags": [
+                    "Invoice"
+                ],
+                "summary": "Render an invoice using an A4, A5 or thermal layout",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Invoice ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "a4, a5 or thermal",
+                        "name": "template",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Saved template ID",
+                        "name": "template_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "pdf (default) or html",
+                        "name": "format",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
                         }
                     }
                 }
@@ -12489,6 +12582,225 @@ const docTemplate = `{
                 }
             }
         },
+        "/settings/invoice-forms": {
+            "get": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "tags": [
+                    "Setting"
+                ],
+                "summary": "Read invoice form settings for a document type",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Invoice type",
+                        "name": "invoice_type",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commons.ApiResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "tags": [
+                    "Setting"
+                ],
+                "summary": "Update invoice form settings for a document type",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Invoice type",
+                        "name": "invoice_type",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "description": "Form settings",
+                        "name": "settings",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/services.InvoiceFormSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/settings/invoice-print-templates": {
+            "get": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "tags": [
+                    "Setting"
+                ],
+                "summary": "List saved invoice print presets",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commons.ApiResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "tags": [
+                    "Setting"
+                ],
+                "summary": "Create or update an invoice print preset",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Preset ID for updates",
+                        "name": "template_id",
+                        "in": "path"
+                    },
+                    {
+                        "description": "Invoice print preset",
+                        "name": "preset",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.InvoicePrintPreset"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commons.ApiResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/settings/invoice-print-templates/preview": {
+            "post": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "Setting"
+                ],
+                "summary": "Preview a print preset with sample invoice data",
+                "parameters": [
+                    {
+                        "description": "Invoice print preset",
+                        "name": "preset",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.InvoicePrintPreset"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/settings/invoice-print-templates/{template_id}": {
+            "put": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "tags": [
+                    "Setting"
+                ],
+                "summary": "Create or update an invoice print preset",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Preset ID for updates",
+                        "name": "template_id",
+                        "in": "path"
+                    },
+                    {
+                        "description": "Invoice print preset",
+                        "name": "preset",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.InvoicePrintPreset"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commons.ApiResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "OAuth2Password": []
+                    }
+                ],
+                "tags": [
+                    "Setting"
+                ],
+                "summary": "Delete an invoice print preset",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Preset ID",
+                        "name": "template_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
         "/settings/{id}": {
             "get": {
                 "security": [
@@ -14504,6 +14816,182 @@ const docTemplate = `{
                 }
             }
         },
+        "controllers.InvoiceCreateRequest": {
+            "type": "object",
+            "properties": {
+                "after_discount_amount": {
+                    "type": "number"
+                },
+                "amount": {
+                    "type": "number"
+                },
+                "before_discount_amount": {
+                    "type": "number"
+                },
+                "book": {
+                    "$ref": "#/definitions/models.Book"
+                },
+                "book_id": {
+                    "type": "integer"
+                },
+                "commission_amount": {
+                    "type": "number"
+                },
+                "commission_percent": {
+                    "type": "number"
+                },
+                "contact_name": {
+                    "type": "string"
+                },
+                "contact_phone": {
+                    "type": "string"
+                },
+                "counterparty_name": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "date_time": {
+                    "type": "string"
+                },
+                "deleted_at": {
+                    "$ref": "#/definitions/gorm.DeletedAt"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "discount_amount": {
+                    "type": "number"
+                },
+                "due_date": {
+                    "description": "DueDate is when the unsettled amount is due (used by reminders)",
+                    "type": "string"
+                },
+                "extra_cost_amount": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "inventory_sheet": {
+                    "$ref": "#/definitions/models.InventorySheet"
+                },
+                "inventory_sheet_id": {
+                    "type": "integer"
+                },
+                "invoice_type": {
+                    "$ref": "#/definitions/models.InvoiceType"
+                },
+                "is_automatic": {
+                    "type": "boolean"
+                },
+                "is_cleared": {
+                    "type": "boolean"
+                },
+                "journal": {
+                    "$ref": "#/definitions/models.Journal"
+                },
+                "journal_id": {
+                    "type": "integer"
+                },
+                "lines": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.InvoiceLine"
+                    }
+                },
+                "meta": {
+                    "$ref": "#/definitions/commons.JSONB"
+                },
+                "order_conversion": {
+                    "$ref": "#/definitions/services.OrderConversion"
+                },
+                "payed_amount": {
+                    "type": "number"
+                },
+                "payment": {
+                    "$ref": "#/definitions/models.Payment"
+                },
+                "payment_id": {
+                    "type": "integer"
+                },
+                "person": {
+                    "$ref": "#/definitions/models.ExtraAccount"
+                },
+                "person_external_code": {
+                    "type": "string"
+                },
+                "person_external_meta": {
+                    "$ref": "#/definitions/commons.JSONB"
+                },
+                "person_external_name": {
+                    "type": "string"
+                },
+                "person_id": {
+                    "type": "integer"
+                },
+                "price_level_id": {
+                    "description": "phase 2",
+                    "type": "integer"
+                },
+                "proforma_conversion": {
+                    "$ref": "#/definitions/services.ProformaConversion"
+                },
+                "ref_number": {
+                    "type": "string"
+                },
+                "round_amount": {
+                    "type": "number"
+                },
+                "serial": {
+                    "type": "integer"
+                },
+                "shipping_amount": {
+                    "type": "number"
+                },
+                "source_proforma_id": {
+                    "type": "integer"
+                },
+                "tax_amount": {
+                    "type": "number"
+                },
+                "tenant_id": {
+                    "type": "integer"
+                },
+                "total_goods_amount": {
+                    "type": "number"
+                },
+                "total_service_amount": {
+                    "type": "number"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version is the optimistic-lock counter: every update must send the version it read.",
+                    "type": "integer"
+                },
+                "visitor": {
+                    "$ref": "#/definitions/models.ExtraAccount"
+                },
+                "visitor_id": {
+                    "type": "integer"
+                },
+                "void_invoice": {
+                    "$ref": "#/definitions/models.Invoice"
+                },
+                "void_invoice_id": {
+                    "type": "integer"
+                },
+                "warehouse": {
+                    "$ref": "#/definitions/models.Warehouse"
+                },
+                "warehouse_id": {
+                    "type": "integer"
+                }
+            }
+        },
         "controllers.Journal": {
             "type": "object",
             "properties": {
@@ -14843,6 +15331,9 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "return_cheque_account_code": {
+                    "type": "integer"
+                },
+                "shipping_account_code": {
                     "type": "integer"
                 },
                 "stock_take_shortage_sheet_type_id": {
@@ -17047,6 +17538,12 @@ const docTemplate = `{
                 "book_id": {
                     "type": "integer"
                 },
+                "commission_amount": {
+                    "type": "number"
+                },
+                "commission_percent": {
+                    "type": "number"
+                },
                 "contact_name": {
                     "type": "string"
                 },
@@ -17150,6 +17647,9 @@ const docTemplate = `{
                 },
                 "shipping_amount": {
                     "type": "number"
+                },
+                "source_proforma_id": {
+                    "type": "integer"
                 },
                 "tax_amount": {
                     "type": "number"
@@ -17382,6 +17882,35 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.InvoicePrintPreset": {
+            "type": "object",
+            "properties": {
+                "footer": {
+                    "type": "string"
+                },
+                "hide_business": {
+                    "type": "boolean"
+                },
+                "hide_description": {
+                    "type": "boolean"
+                },
+                "hide_unit_price": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "paper": {
+                    "type": "string"
+                },
+                "title": {
                     "type": "string"
                 }
             }
@@ -19668,6 +20197,9 @@ const docTemplate = `{
                 "return_cheque_account_code": {
                     "type": "integer"
                 },
+                "shipping_account_code": {
+                    "type": "integer"
+                },
                 "stock_take_shortage_sheet_type_id": {
                     "type": "integer"
                 },
@@ -20653,6 +21185,29 @@ const docTemplate = `{
                 }
             }
         },
+        "services.InvoiceFormSettings": {
+            "type": "object",
+            "properties": {
+                "decimal_round_type": {
+                    "$ref": "#/definitions/models.DecimalRoundType"
+                },
+                "discount_account_code": {
+                    "type": "integer"
+                },
+                "footer_message": {
+                    "type": "string"
+                },
+                "goods_account_code": {
+                    "type": "integer"
+                },
+                "services_account_code": {
+                    "type": "integer"
+                },
+                "tax_account_code": {
+                    "type": "integer"
+                }
+            }
+        },
         "services.InvoiceGuardRequest": {
             "type": "object",
             "properties": {
@@ -20757,6 +21312,23 @@ const docTemplate = `{
                 },
                 "variance": {
                     "type": "number"
+                }
+            }
+        },
+        "services.OrderConversion": {
+            "type": "object",
+            "properties": {
+                "order_id": {
+                    "type": "integer"
+                },
+                "quantities": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "version": {
+                    "type": "integer"
                 }
             }
         },
@@ -20953,6 +21525,17 @@ const docTemplate = `{
                 },
                 "sales": {
                     "type": "number"
+                }
+            }
+        },
+        "services.ProformaConversion": {
+            "type": "object",
+            "properties": {
+                "invoice_id": {
+                    "type": "integer"
+                },
+                "version": {
+                    "type": "integer"
                 }
             }
         },

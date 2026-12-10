@@ -364,29 +364,51 @@ func (extraAccountService *ExtraAccountService) FindByName(name string, extraAcc
 }
 
 func (extraAccountService *ExtraAccountService) FindByType(filter string, accountType string, tenantId uint64) *[]models.ExtraAccount {
-	var result []models.ExtraAccount
-	tx := schemaHelper.Start(extraAccountService.DB, int64(tenantId))
-	filter = strings.Trim(filter, " ")
-	tx = tx.Model(&models.ExtraAccount{}).
-		Joins("join extra_account_types t on t.id = extra_accounts.extra_account_type_id and t.key=? ", accountType)
-
-	if filter != "" {
-		tx = tx.Where("extra_accounts.name like ?", "%"+filter+"%")
-	}
-
-	tx = tx.Order("extra_accounts.name asc")
-
-	err := tx.Find(&result).Error
-
+	result, err := extraAccountService.findByType(filter, accountType, tenantId, 0, 0)
 	if err != nil {
-		schemaHelper.Rollback(tx)
 		utils.Log("error", err.Error)
 		return &[]models.ExtraAccount{}
 	}
+	return &result
+}
+
+func (extraAccountService *ExtraAccountService) FindByTypePage(filter, accountType string, tenantId, afterID uint64) ([]models.ExtraAccount, uint64, error) {
+	const pageSize = 50
+	accounts, err := extraAccountService.findByType(filter, accountType, tenantId, afterID, pageSize+1)
+	if err != nil {
+		return nil, 0, err
+	}
+	if len(accounts) > pageSize {
+		return accounts[:pageSize], accounts[pageSize-1].ID, nil
+	}
+	return accounts, 0, nil
+}
+
+func (extraAccountService *ExtraAccountService) findByType(filter, accountType string, tenantId, afterID uint64, limit int) ([]models.ExtraAccount, error) {
+	result := []models.ExtraAccount{}
+	tx := schemaHelper.Start(extraAccountService.DB, int64(tenantId))
+	filter = strings.Trim(filter, " ")
+	query := tx.Model(&models.ExtraAccount{}).Select("extra_accounts.*").
+		Joins("join extra_account_types t on t.id = extra_accounts.extra_account_type_id and t.key=? ", accountType)
+
+	if limit > 0 {
+		if filter != "" {
+			query = query.Where("extra_accounts.name ILIKE ?", "%"+filter+"%")
+		}
+		query = query.Where("extra_accounts.id > ?", afterID).Order("extra_accounts.id asc").Limit(limit)
+	} else {
+		if filter != "" {
+			query = query.Where("extra_accounts.name like ?", "%"+filter+"%")
+		}
+		query = query.Order("extra_accounts.name asc")
+	}
+	if err := query.Find(&result).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
 
 	schemaHelper.Commit(tx)
-	return &result
-
+	return result, nil
 }
 
 func (extraAccountService *ExtraAccountService) CreateByExternalCode(

@@ -15,17 +15,29 @@ import (
 	"goledger/goledger-core/schemaHelper"
 	"goledger/helpers"
 	"goledger/utils"
+	"math"
 	"strings"
 	"time"
 
 	"github.com/360EntSecGroup-Skylar/excelize/v2"
 	ptime "github.com/yaa110/go-persian-calendar"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type InvoiceService struct {
 	DB *gorm.DB
 }
+
+type invoiceCreateOptions struct {
+	ignoreJournal bool
+	forceCash     bool
+	quickSale     bool
+	order         *OrderConversion
+	proforma      *ProformaConversion
+}
+
+var ErrQuickSaleConfig = errors.New("quick sale requires a positive total, a sales journal and the configured cash receipt account")
 
 func NewInvoiceService(db *gorm.DB) *InvoiceService {
 
@@ -34,7 +46,26 @@ func NewInvoiceService(db *gorm.DB) *InvoiceService {
 
 // This function reads the Payment model from the input and stores it in the database.
 func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, tenantId int64, ignoreJournal bool, force_cash bool) (*models.Invoice, error) {
+	return service.create(entity, configId, tenantId, invoiceCreateOptions{ignoreJournal: ignoreJournal, forceCash: force_cash})
+}
 
+func (service *InvoiceService) CreateFromOrder(entity *models.Invoice, configID uint64, tenantID int64, forceCash bool, conversion OrderConversion) (*models.Invoice, error) {
+	return service.create(entity, configID, tenantID, invoiceCreateOptions{forceCash: forceCash, order: &conversion})
+}
+
+func (service *InvoiceService) CreateFromProforma(entity *models.Invoice, configID uint64, tenantID int64, forceCash bool, conversion ProformaConversion) (*models.Invoice, error) {
+	return service.create(entity, configID, tenantID, invoiceCreateOptions{forceCash: forceCash, proforma: &conversion})
+}
+
+func (service *InvoiceService) CreateQuickSale(entity *models.Invoice, tenantID int64) (*models.Invoice, error) {
+	if entity == nil || entity.InvoiceType != models.InvoiceTypeSale || entity.ID != 0 ||
+		entity.JournalId != 0 || entity.InventorySheetId != 0 || entity.PaymentId != 0 || entity.Payment != nil {
+		return nil, ErrQuickSaleConfig
+	}
+	return service.create(entity, 0, tenantID, invoiceCreateOptions{forceCash: true, quickSale: true})
+}
+
+func (service *InvoiceService) create(entity *models.Invoice, configId uint64, tenantId int64, options invoiceCreateOptions) (*models.Invoice, error) {
 	var err error
 	if entity == nil || entity.Lines == nil || len(entity.Lines) == 0 {
 		err = errors.New(error_messages.EmptyInvoice)
@@ -43,6 +74,27 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 	}
 
 	tx := schemaHelper.Start(service.DB, tenantId)
+	defer tx.Rollback()
+
+	entity.SourceProformaID = nil
+	if options.proforma != nil {
+		if err := options.proforma.linkInvoice(tx, entity); err != nil {
+			return nil, err
+		}
+	}
+
+	var sourceOrder *models.Order
+	conversion := options.order
+	if conversion != nil {
+		var err error
+		sourceOrder, err = loadOrderForConversion(tx, conversion.OrderID, conversion.Version)
+		if err != nil {
+			return nil, err
+		}
+		if err := conversion.validateInvoice(sourceOrder, entity); err != nil {
+			return nil, err
+		}
+	}
 
 	configService := NewInvoiceConfigService(tx)
 	inventoryService := NewInventoryService(tx)
@@ -83,7 +135,23 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 		return nil, err
 	}
 
-	if force_cash == true {
+	if options.quickSale && (!config.InsertJournal || config.PaymentType != models.RECEIVE || config.DefaultCashExtraAccountCode == 0) {
+		return nil, ErrQuickSaleConfig
+	}
+	if options.quickSale {
+		var cashAccounts int64
+		err := tx.Model(&models.ExtraAccount{}).
+			Joins("JOIN extra_account_types ON extra_account_types.id = extra_accounts.extra_account_type_id").
+			Where("extra_accounts.code = ? AND extra_account_types.key = ? AND extra_account_types.deleted_at IS NULL", config.DefaultCashExtraAccountCode, "cash").
+			Count(&cashAccounts).Error
+		if err != nil {
+			return nil, err
+		}
+		if cashAccounts != 1 {
+			return nil, ErrQuickSaleConfig
+		}
+	}
+	if options.forceCash {
 		config.IsCash = true
 	}
 
@@ -115,11 +183,26 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 			return nil, err
 		}
 	}
-	ids, err := entity.CalculateAmounts(tx)
+	ids, err := entity.CalculateAmountsWithRounding(tx, config.DecimalRoundType)
 	if err != nil {
 		utils.Log("error", err.Error())
 		schemaHelper.Rollback(tx)
 		return nil, err
+	}
+	if err := applyInvoiceCommission(tx, entity, nil); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	if err := applyPurchaseLandedCost(entity); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	if err := applySalesShipping(entity, settings, config.InsertJournal && !options.ignoreJournal); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	if options.quickSale && entity.Amount <= 0 {
+		return nil, ErrQuickSaleConfig
 	}
 	if err := validateInvoicePriceLevelRange(tx, entity); err != nil {
 		schemaHelper.Rollback(tx)
@@ -153,6 +236,7 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 	}
 
 	entity.Payment = nil
+	entity.Visitor = nil
 
 	err = tx.Model(&models.Invoice{}).Create(entity).Error
 	if err != nil {
@@ -185,7 +269,7 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 		entity.Description = fmt.Sprintf("%s به شماره سریال %d و شناسه %d", typeStr, entity.Serial, entity.ID)
 	}
 
-	if config.InsertJournal == true && ignoreJournal == false {
+	if config.InsertJournal == true && !options.ignoreJournal {
 		err, journal = makeInvoiceJournal(entity, config, settings, person)
 		if err != nil {
 			utils.Log("error", err.Error())
@@ -223,7 +307,7 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 	}
 
 	if config.InsertJournal == true &&
-		ignoreJournal == false &&
+		!options.ignoreJournal &&
 		journal != nil &&
 		journal.Transactions != nil &&
 		len(journal.Transactions) > 0 {
@@ -240,6 +324,9 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 	paymentId := uint64(0)
 	if payment != nil && payment.ID > 0 {
 		paymentId = payment.ID
+	}
+	if options.quickSale && (paymentId == 0 || payment.JournalId == 0 || entity.JournalId == 0) {
+		return nil, ErrQuickSaleConfig
 	}
 
 	sheetId := uint64(0)
@@ -262,7 +349,17 @@ func (service *InvoiceService) Create(entity *models.Invoice, configId uint64, t
 		schemaHelper.Rollback(tx)
 		return nil, err
 	}
-	schemaHelper.Commit(tx)
+	entity.PaymentId = paymentId
+	entity.InventorySheetId = sheetId
+	if conversion != nil {
+		if err := saveOrderConversion(tx, sourceOrder, entity.ID, conversion.Quantities); err != nil {
+			schemaHelper.Rollback(tx)
+			return nil, err
+		}
+	}
+	if err := schemaHelper.Commit(tx).Error; err != nil {
+		return nil, err
+	}
 	if entity.InvoiceType == models.InvoiceTypePurchase {
 		go calculateCostAmount(ids, service.DB, tenantId)
 	}
@@ -363,6 +460,7 @@ func (service *InvoiceService) FindById(id uint64, tenantId int64) (*models.Invo
 		//	Preload("Lines.Meta").
 		Preload("Warehouse").
 		Preload("Person").
+		Preload("Visitor").
 		Preload("Payment").
 		Preload("Payment.Person").
 		Preload("Payment.Lines").
@@ -393,7 +491,7 @@ func (service *InvoiceService) DeleteById(id uint, tenantId int64) (int64, error
 	tx := schemaHelper.Start(service.DB, tenantId)
 
 	var invoice models.Invoice
-	err := tx.Model(&models.Invoice{}).Where("id=?", id).Preload("Lines").Find(&invoice).Error
+	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id=?", id).Preload("Lines").Find(&invoice).Error
 	if err != nil {
 		schemaHelper.Rollback(tx)
 		utils.Log("error", err.Error())
@@ -409,6 +507,12 @@ func (service *InvoiceService) DeleteById(id uint, tenantId int64) (int64, error
 	if err = ensureJournalMutable(tx, invoice.JournalId); err != nil {
 		schemaHelper.Rollback(tx)
 		return -2, err
+	}
+	if invoice.InvoiceType == models.InvoiceTypePerSale {
+		if err := ensureProformaUnconverted(tx, invoice.ID); err != nil {
+			schemaHelper.Rollback(tx)
+			return -6, err
+		}
 	}
 
 	// an invoice that other documents depend on cannot simply disappear
@@ -627,6 +731,14 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 		model.Description = fmt.Sprintf("فاکتور به شماره %d", invoice.ID)
 	}
 
+	if model.Meta == nil {
+		model.Meta = invoice.Meta
+	}
+	if model.Meta == nil || *model.Meta == nil {
+		model.Meta = &commons2.JSONB{}
+	}
+	(*model.Meta)["config"] = config
+
 	err = tx.Model(&models.Invoice{}).
 		Where("id=?", invoice.ID).Select("PersonId", "DateTime", "Meta", "Description", "RefNumber", "BookId", "ContactName", "ContactPhone", "VisitorId", "WarehouseId", "PriceLevelId", "ShippingAmount", "ExtraCostAmount", "CounterpartyName", "DueDate").Updates(models.Invoice{
 		DueDate:          model.DueDate,
@@ -666,7 +778,7 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 
 	for _, modelLine := range model.Lines {
 
-		err = modelLine.CalculateInvoiceLine(tx)
+		err = modelLine.CalculateInvoiceLineWithRounding(tx, config.DecimalRoundType)
 		if err != nil {
 			utils.Log("error", err)
 			schemaHelper.Rollback(tx)
@@ -692,6 +804,18 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 		modelLine.BookId = model.BookId
 		modelLine.InvoiceId = invoice.ID
 
+	}
+	if err := applyInvoiceCommission(tx, model, &invoice); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	if err := applyPurchaseLandedCost(model); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
+	if err := applySalesShipping(model, settings, config.InsertJournal && !ignoreJournal); err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
 	}
 	if err := validateInvoicePriceLevelRange(tx, model); err != nil {
 		schemaHelper.Rollback(tx)
@@ -961,11 +1085,15 @@ func (service *InvoiceService) Update(model *models.Invoice, configId uint64, te
 	model.IsCleared = InvoiceIsCleared(model.Amount, model.PayedAmount)
 
 	err = tx.Model(&models.Invoice{}).Where("id=?", invoice.ID).
-		Select("Amount", "TaxAmount", "InventorySheetId", "JournalId", "PaymentId", "PayedAmount", "IsCleared", "DiscountAmount", "TotalServiceAmount", "TotalGoodsAmount", "Version").
+		Select("Amount", "TaxAmount", "InventorySheetId", "JournalId", "PaymentId", "PayedAmount", "IsCleared", "DiscountAmount", "TotalServiceAmount", "TotalGoodsAmount", "ExtraCostAmount", "ShippingAmount", "CommissionPercent", "CommissionAmount", "Version").
 		Updates(&models.Invoice{
 			IsCleared:          model.IsCleared,
 			TotalServiceAmount: model.TotalServiceAmount,
 			TotalGoodsAmount:   model.TotalGoodsAmount,
+			ExtraCostAmount:    model.ExtraCostAmount,
+			ShippingAmount:     model.ShippingAmount,
+			CommissionPercent:  model.CommissionPercent,
+			CommissionAmount:   model.CommissionAmount,
 			Version:            nextInvoiceVersion(invoice.Version),
 			Amount:             model.Amount,
 			TaxAmount:          model.TaxAmount,
@@ -1019,6 +1147,49 @@ func calculateCostAmount(ids []uint64, db *gorm.DB, tenantId int64) {
 	//	}
 	//}
 
+}
+
+func applySalesShipping(invoice *models.Invoice, setting *models.Setting, insertJournal bool) error {
+	if invoice.InvoiceType != models.InvoiceTypeSale && invoice.InvoiceType != models.InvoiceTypePerSale {
+		return nil
+	}
+	if invoice.ShippingAmount < 0 || math.IsNaN(invoice.ShippingAmount) || math.IsInf(invoice.ShippingAmount, 0) {
+		return errors.New("shipping amount must be a non-negative number")
+	}
+	invoice.ShippingAmount = utils.RoundAmount(invoice.ShippingAmount)
+	if invoice.InvoiceType == models.InvoiceTypeSale && insertJournal && invoice.ShippingAmount > 0 && setting.ShippingAccountCode <= 0 {
+		return errors.New("configure the shipping account in business settings before posting shipping charges")
+	}
+	invoice.Amount += invoice.ShippingAmount
+	return nil
+}
+
+func applyPurchaseLandedCost(invoice *models.Invoice) error {
+	for _, line := range invoice.Lines {
+		line.LandedCostShare = 0
+	}
+	if invoice.InvoiceType != models.InvoiceTypePurchase || invoice.ExtraCostAmount == 0 {
+		return nil
+	}
+
+	var goods []*models.InvoiceLine
+	var weights []float64
+	for _, line := range invoice.Lines {
+		if !line.Product.IsService {
+			goods = append(goods, line)
+			weights = append(weights, line.AfterDiscountAmount)
+		}
+	}
+	shares, err := AllocateLandedCost(weights, invoice.ExtraCostAmount)
+	if err != nil {
+		return err
+	}
+	invoice.ExtraCostAmount = utils.RoundAmount(invoice.ExtraCostAmount)
+	invoice.Amount += invoice.ExtraCostAmount
+	for index, line := range goods {
+		line.LandedCostShare = shares[index]
+	}
+	return nil
 }
 
 func makeInventorySheet(invoice *models.Invoice, config *models.InvoiceConfig) (error, *models.InventorySheet) {
@@ -1083,8 +1254,11 @@ func makeInventorySheet(invoice *models.Invoice, config *models.InvoiceConfig) (
 			}
 
 			record.Amount = line.AmountNet
+			if invoice.InvoiceType == models.InvoiceTypePurchase {
+				record.Amount += line.LandedCostShare
+			}
 			if line.Quantity > 0 {
-				record.UnitAmount = line.AmountNet / line.Quantity
+				record.UnitAmount = record.Amount / line.Quantity
 			}
 
 			//if sheet.InventoryEffect == models.InventoryEffectIncrease {
@@ -1249,6 +1423,13 @@ func makeInvoiceJournal(invoice *models.Invoice, config *models.InvoiceConfig, s
 		personTnx.ExtraAccountID = uint64(person.Code)
 		personTnx.Memo = fmt.Sprintf("فاکتور فروش شماره %d", invoice.ID)
 		journal.Transactions = append(journal.Transactions, personTnx)
+		if invoice.ShippingAmount > 0 {
+			journal.Transactions = append(journal.Transactions, &models.Transaction{
+				DefaultAccountID: uint64(setting.ShippingAccountCode),
+				Credit:           invoice.ShippingAmount,
+				Memo:             "کرایه حمل فاکتور فروش",
+			})
+		}
 
 		//discount
 		if invoice.DiscountAmount > 0 {
@@ -1415,7 +1596,7 @@ func makeInvoiceJournal(invoice *models.Invoice, config *models.InvoiceConfig, s
 					}
 					lineTnx := &models.Transaction{}
 					lineTnx.DefaultAccountID = debitAccount
-					lineTnx.Debit = line.AmountNet
+					lineTnx.Debit = line.AmountNet + line.LandedCostShare
 					lineTnx.TenantId = invoice.TenantId
 					lineTnx.BookID = invoice.BookId
 					lineTnx.ExtraAccountID = uint64(line.Product.ExtraAccount.Code)
@@ -1425,7 +1606,7 @@ func makeInvoiceJournal(invoice *models.Invoice, config *models.InvoiceConfig, s
 					if line.Product.IsService {
 						pendingServiceAmount += line.AmountNet
 					} else {
-						pendingGoodsAmount += line.AmountNet
+						pendingGoodsAmount += line.AmountNet + line.LandedCostShare
 					}
 				}
 			}

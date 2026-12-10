@@ -7,6 +7,7 @@ const bindResponsesIntoState = (prevState, i) => {
     return {
         ...prevState,
         person: i.person,
+        visitor: i.visitor || (i.visitor_id ? { id: i.visitor_id, name: String(i.visitor_id) } : null),
         priceLevelId: i.price_level_id || '',
         shippingAmount: i.shipping_amount || '',
         extraCostAmount: i.extra_cost_amount || '',
