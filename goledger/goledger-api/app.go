@@ -2,6 +2,7 @@ package goledger_api
 
 import (
 	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -91,6 +92,24 @@ func (a *App) Initialize() error {
 
 	a.router.GET("/swagger/*", echoSwagger.WrapHandler)
 	a.setRouters()
+	if root := utils.GetEnvProperty("LEDGER_WEB_ROOT", nil); root != "" {
+		a.router.Use(middleware.StaticWithConfig(middleware.StaticConfig{
+			Root:  root,
+			HTML5: true,
+			Skipper: func(c echo.Context) bool {
+				r := c.Request()
+				if r.Method != http.MethodGet && r.Method != http.MethodHead {
+					return true
+				}
+				prefix, _, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
+				switch prefix {
+				case "v1", "admin", "swagger", "health", "ready":
+					return true
+				}
+				return false
+			},
+		}))
+	}
 
 	return nil
 }

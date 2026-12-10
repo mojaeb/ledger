@@ -22,31 +22,19 @@ RUN CGO_ENABLED=0 go build -trimpath -o /out/api-server . \
 
 FROM ${BASE_IMAGE_REGISTRY}/postgres:16-bookworm
 COPY --from=backend /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
-ARG DEBIAN_MIRROR=https://deb.debian.org/debian
-ARG DEBIAN_SECURITY_MIRROR=https://deb.debian.org/debian-security
-RUN sed -i -E \
-        -e "s|^URIs: https?://deb.debian.org/debian$|URIs: ${DEBIAN_MIRROR}|" \
-        -e "s|^URIs: https?://deb.debian.org/debian-security$|URIs: ${DEBIAN_SECURITY_MIRROR}|" \
-        /etc/apt/sources.list.d/debian.sources \
-    && apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=15 -o Dir::Etc::sourceparts=- \
-        -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/debian.sources update --error-on=any \
-    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends nginx curl chromium fonts-noto-core \
-    && rm -rf /var/lib/apt/lists/* \
-    && rm /etc/nginx/sites-enabled/default \
-    && install -d -o www-data -g www-data /app/logs /app/backups
+RUN install -d -o www-data -g www-data /app/logs /app/backups
 
 WORKDIR /app
 COPY --from=backend /out/ /app/
 COPY --from=backend /src/data /app/data
 COPY --from=frontend /src/dist /var/www/ledger
-COPY docker/ledger.nginx.conf /etc/nginx/conf.d/ledger.conf
-COPY --chmod=755 docker/start-ledger.sh docker/chromium-ledger.sh /usr/local/bin/
+COPY --chmod=755 docker/start-web.sh /usr/local/bin/
 
-ENV PORT=8081 DB_ENGINE=postgres DB_HOST=127.0.0.1 DB_PORT=5432 \
+ENV PORT=8080 DB_ENGINE=postgres DB_HOST=127.0.0.1 DB_PORT=5432 \
     DB_SSL_MODE=disable IGNORE_AUTH=false BACKUP_DIR=/app/backups \
-    INVOICE_PDF_BROWSER=/usr/local/bin/chromium-ledger.sh
+    LEDGER_WEB_ROOT=/var/www/ledger
 EXPOSE 8080
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s \
-    CMD curl -fsS http://127.0.0.1:8080/ready || exit 1
-ENTRYPOINT ["bash", "/usr/local/bin/start-ledger.sh"]
+    CMD bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET /ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3; read -r protocol status reason <&3; [[ "$status" == 200 ]]'
+ENTRYPOINT ["bash", "/usr/local/bin/start-web.sh"]

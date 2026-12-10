@@ -1,1 +1,6 @@
 BASE_IMAGE_REGISTRY=docker.kernel.ir/library docker compose build ledger
+
+BASE_IMAGE_REGISTRY=docker.kernel.ir/library \
+DEBIAN_MIRROR=https://repo.huaweicloud.com/debian \
+DEBIAN_SECURITY_MIRROR=https://repo.huaweicloud.com/debian-security \
+docker compose build ledger

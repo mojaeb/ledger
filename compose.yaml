@@ -7,8 +7,6 @@ services:
       context: .
       args:
         BASE_IMAGE_REGISTRY: "${BASE_IMAGE_REGISTRY:-docker.io/library}"
-        DEBIAN_MIRROR: "${DEBIAN_MIRROR:-https://deb.debian.org/debian}"
-        DEBIAN_SECURITY_MIRROR: "${DEBIAN_SECURITY_MIRROR:-https://deb.debian.org/debian-security}"
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
