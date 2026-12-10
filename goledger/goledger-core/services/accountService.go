@@ -315,7 +315,7 @@ func (accountService *AccountService) FindAll(tenantId int, page uint, perPage u
 		PerPage:        perPage,
 		UseOrCondition: or,
 		PreLoads:       &[]string{"Parent", "Group"},
-		Selects:        &[]string{"id", "code", "name", "description", "is_root", "level", "has_children", "group_id", "parent_id"},
+		Selects:        &[]string{"id", "code", "name", "description", "is_root", "level", "has_children", "group_id", "parent_id", "type"},
 	}
 	resultSet := helpers.FindAllGeneric(params)
 	return resultSet

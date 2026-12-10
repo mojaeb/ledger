@@ -4,9 +4,6 @@ import (
 	"os"
 )
 
-// log file path in project root
-var logPath string = os.ExpandEnv("logs/application.log")
-
 //func Root() string {
 //	////read project root directory
 //	//_, filename, _, _ := runtime.Caller(0)

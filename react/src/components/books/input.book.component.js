@@ -16,7 +16,7 @@ export default function InputBook({onBack}) {
   const [date, setDate] = useState({start: null, end: null})
   const [loadStatus, setLoadStatus] = useState(false)
   const [req] = useReq()
-  const {successToast, errorToast, redicet} = useEnv()
+  const {errorToast} = useEnv()
   function handleSetText(e) {
     setText(e.target.value)
   }

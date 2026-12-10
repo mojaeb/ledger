@@ -197,7 +197,7 @@ func (c *ChequeBooksController) ids(ctx echo.Context) (int64, uint64, error) {
 }
 
 func (c *ChequeBooksController) chequeBookError(ctx echo.Context, err error) error {
-	if errors.Is(err, services.ErrInvalidChequeBook) || errors.Is(err, services.ErrInvalidChequeLeaf) || errors.Is(err, services.ErrChequeLeafNotAvailable) || errors.Is(err, services.ErrChequeBookInUse) {
+	if errors.Is(err, services.ErrInvalidChequeBook) || errors.Is(err, services.ErrInvalidChequeLeaf) || errors.Is(err, services.ErrChequeLeafNotAvailable) || errors.Is(err, services.ErrChequeBookInUse) || errors.Is(err, services.ErrChequeRangeOverlap) {
 		return ctx.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
 	}
 	if errors.Is(err, gorm.ErrRecordNotFound) {

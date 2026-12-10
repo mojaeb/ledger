@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import Layout from '../components/Layout.component'
-import { useTheme } from '@mui/material/styles'
 import { makeStyles } from 'tss-react/mui'
 import GridView from './shared/GridView'
 import Collapse from '@mui/material/Collapse'
@@ -28,7 +27,6 @@ import useLoading, { LoadingView } from '../utils/hooks/useLoading'
 import { PER_PAGES } from '../utils/enums'
 import { useQuery } from '../pages/create-journal.page'
 import CustomTable from './shared/CustomTable'
-import CustomFormHelper from './CustomFormHelper.component'
 import moment from 'moment'
 import PdfGenerator from './PdfGenerator'
 import { NegativeNumberWrapper } from '../utils/thousandSeparate'
@@ -53,7 +51,7 @@ const useStyles = makeStyles()(theme => ({
     },
     collapseContainer: {
         marginTop: 20,
-        borderRadius: 5,
+        borderRadius: 0,
         paddingTop: 10,
         marginBottom: 5,
         paddingBottom: 10,
@@ -62,7 +60,7 @@ const useStyles = makeStyles()(theme => ({
     prevReminder: {
         padding: '10px 10px',
         margin: '20px 0 0',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[50],
     },
     textOverflow: {
@@ -147,7 +145,7 @@ function ReportTableComponent({ reportType }) {
     const handleFilter = (takenAccount = null, type = null, extraAccountId = null) => {
         const account = (filterForm.account || filterForm.parentAccount) || takenAccount
         //validation dates and selected account
-        if (!Boolean(account) && isTurnover && !filterForm.extraAccount && !extraAccountId) {
+        if (!account && isTurnover && !filterForm.extraAccount && !extraAccountId) {
             return errorToast('turnover.alarms.errors.account-empty', true)
         }
         if ((account || filterForm.extraAccount || extraAccountId) && isTurnover) {
@@ -330,8 +328,7 @@ function ReportTableComponent({ reportType }) {
 const ReportFilter = (props) => {
     const { classes } = useStyles()
     const { t } = useEnv()
-    const theme = useTheme()
-    const { setFilterForm, filterForm, onFilter, before: beforeState, isTurnover, totalHistory, page, extraAccountId } = props
+    const { setFilterForm, filterForm, onFilter, isTurnover, extraAccountId } = props
     const handleSet = (key, value, secondary) => {
         const newState = { ...filterForm, [key]: value, updated: true }
         if (secondary && secondary.key) {
@@ -341,8 +338,6 @@ const ReportFilter = (props) => {
     }
 
     const [filterCollapse, setFilterCollapse] = useState(Boolean(extraAccountId))
-    // const showBeforeSection = isTurnover ? Boolean(beforeState) : page > 1
-    // const before = isTurnover ? beforeState : totalHistory[page - 2]
     return (
         <Paper style={{ marginBottom: 20, padding: '10px 20px' }}>
             <Grid container direction={'row'} justify={'flex-start'} alignItems={'center'}>
@@ -435,7 +430,7 @@ const ReportFilter = (props) => {
             {props.isTurnover ? (
                 <Collapse in={filterCollapse} addEndListener={() => {
                 }}>
-                    <Grid container direction={'row'} style={{ marginTop: 20, marginBottom: 5, backgroundColor: '#00000004', padding: 10, borderRadius: 5, }}>
+                    <Grid container direction={'row'} style={{ marginTop: 20, marginBottom: 5, backgroundColor: '#00000004', padding: 10, borderRadius: 0, }}>
                         <Grid item style={{ margin: '0 10px' }}>
                             <TextField
                                 value={filterForm.fromCode}
@@ -632,7 +627,7 @@ const useFooterStyles = makeStyles()(theme => ({
     footerNumber: {
         backgroundColor: theme.palette.lightPrimary,
         padding: '4px 10px',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
     },
 }))
 

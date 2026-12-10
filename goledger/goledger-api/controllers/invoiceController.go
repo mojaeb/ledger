@@ -2,9 +2,11 @@ package controllers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/labstack/echo/v4"
 	"goledger/commons"
+	"goledger/goledger-api/globals"
 	"goledger/goledger-api/localization"
 	"goledger/goledger-api/middlewares"
 	"goledger/goledger-api/response"
@@ -16,6 +18,8 @@ import (
 	"goledger/utils"
 	"gorm.io/gorm"
 	"net/http"
+	"strconv"
+	"time"
 )
 
 type InvoiceController struct {
@@ -23,6 +27,14 @@ type InvoiceController struct {
 	configService *services.InvoiceConfigService
 	logService    *services.UserLogService
 	localization  *localization.Localization
+	limitService  *services.MemberLimitService
+	auditService  *services.AuditService
+}
+
+type InvoiceCreateRequest struct {
+	models.Invoice
+	OrderConversion    *services.OrderConversion    `json:"order_conversion,omitempty"`
+	ProformaConversion *services.ProformaConversion `json:"proforma_conversion,omitempty"`
 }
 
 /*
@@ -34,12 +46,16 @@ func (controller *InvoiceController) Initialize(router *echo.Group, db *gorm.DB)
 	controller.service = services.NewInvoiceService(db)
 	controller.configService = services.NewInvoiceConfigService(db)
 	controller.logService = services.NewUserLogService(db)
+	controller.limitService = services.NewMemberLimitService(db)
+	controller.auditService = services.NewAuditService(db)
 
 	controller.localization = localization.NewLocalization()
 
 	router.POST("", controller.create)
+	router.POST("/quick-sale", controller.quickSale)
 	router.GET("", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
 	router.GET("/:id", controller.find)
+	router.GET("/:id/print", controller.printInvoice)
 	router.PUT("/:id", controller.update)
 	router.DELETE("/:id", controller.delete)
 	router.POST("/search", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
@@ -47,21 +63,102 @@ func (controller *InvoiceController) Initialize(router *echo.Group, db *gorm.DB)
 
 }
 
+// @Summary Render an invoice using an A4, A5 or thermal layout
+// @Tags Invoice
+// @Param id path int true "Invoice ID"
+// @Param template query string false "a4, a5 or thermal"
+// @Param template_id query int false "Saved template ID"
+// @Param format query string false "pdf (default) or html"
+// @Produce application/pdf,text/html
+// @Success 200 {file} file
+// @Router /invoices/{id}/print [get]
+// @Security OAuth2Password
+func (controller *InvoiceController) printInvoice(c echo.Context) error {
+	tenantID, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	id, idErr := utils.ConvertStringToInt(c.Param("id"))
+	format := c.QueryParam("format")
+	if err != nil || idErr != nil || id <= 0 || (format != "" && format != "html" && format != "pdf") {
+		return response.NewBadRequest(c)
+	}
+	book, ok := c.Get("book").(*models.Book)
+	if !ok || book == nil || book.ID == 0 {
+		return response.NewBadRequest(c)
+	}
+	document, err := controller.service.FindById(uint64(id), tenantID)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError).SetInternal(err)
+	}
+	if document.ID == 0 || document.BookId != book.ID {
+		return echo.ErrNotFound
+	}
+	businessName := ""
+	if tenant := services.NewTenantService(controller.service.DB).FindById(uint(tenantID)); tenant != nil {
+		businessName = tenant.Name
+	}
+	preset := models.InvoicePrintPreset{Paper: c.QueryParam("template")}
+	if value := c.QueryParam("template_id"); value != "" {
+		templateID, err := strconv.ParseUint(value, 10, 64)
+		if err != nil || templateID == 0 || preset.Paper != "" {
+			return response.NewBadRequest(c)
+		}
+		preset, err = (services.InvoicePrintPresets{DB: controller.service.DB}).Get(tenantID, templateID)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return echo.ErrNotFound
+		}
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError).SetInternal(err)
+		}
+	}
+	html, err := invoice.RenderInvoicePresetHTML(document, businessName, preset)
+	if errors.Is(err, invoice.ErrInvoicePrintTemplate) {
+		return response.NewBadRequest(c, err)
+	}
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError).SetInternal(err)
+	}
+	c.Response().Header().Set("Cache-Control", "no-store")
+	if format == "html" {
+		c.Response().Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
+		return c.HTMLBlob(http.StatusOK, html)
+	}
+	pdf, err := invoice.RenderInvoicePDF(c.Request().Context(), html)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusServiceUnavailable, "invoice PDF rendering is unavailable").SetInternal(err)
+	}
+	c.Response().Header().Set(echo.HeaderContentDisposition, fmt.Sprintf("inline; filename=invoice-%d.pdf", id))
+	return c.Blob(http.StatusOK, "application/pdf", pdf)
+}
+
 // @Summary create Invoice
 // @Tags Invoice
 // @Param X-TenantID header int true "X-TenantID"
-// @Param Invoice body models.Invoice true "Invoice"
+// @Param Invoice body controllers.InvoiceCreateRequest true "Invoice and optional source conversion"
 // @Accept json
 // @Produce json
 // @Success 200 {object} models.Invoice
 // @Router /invoices [post]
 // @Security OAuth2Password
 func (controller *InvoiceController) create(ctx echo.Context) error {
-	model := models.Invoice{}
+	return controller.createInvoice(ctx, false)
+}
+
+// @Summary Register a sale and its full cash receipt in one transaction
+// @Tags Invoice
+// @Accept json
+// @Param Invoice body models.Invoice true "Sales invoice"
+// @Success 201 {object} commons.ApiResponse
+// @Router /invoices/quick-sale [post]
+// @Security OAuth2Password
+func (controller *InvoiceController) quickSale(ctx echo.Context) error {
+	return controller.createInvoice(ctx, true)
+}
+
+func (controller *InvoiceController) createInvoice(ctx echo.Context, quickSale bool) error {
+	var request InvoiceCreateRequest
 	ignoreJournal := utils.ConvertStringToBool(ctx.QueryParam("ignore_journal"))
 	forceCash := utils.ConvertStringToBool(ctx.QueryParam("force_cash"))
 	tenantId, tIdErr := utils.ConvertInterfaceToInt(ctx.Get(tenantIdHeader))
-	if err := ctx.Bind(&model); err != nil || (tIdErr != nil) {
+	if err := ctx.Bind(&request); err != nil || (tIdErr != nil) {
 		utils.Log("error", err)
 		return ctx.JSON(
 			http.StatusBadRequest,
@@ -70,6 +167,7 @@ func (controller *InvoiceController) create(ctx echo.Context) error {
 				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
 			})
 	}
+	model := request.Invoice
 
 	res2B, _ := json.Marshal(model)
 	fmt.Println(string(res2B))
@@ -106,9 +204,56 @@ func (controller *InvoiceController) create(ctx echo.Context) error {
 		utils.Log("warning", err.Error())
 		configId = 0
 	}
-	result, err := controller.service.Create(&model, uint64(configId), tenantId, ignoreJournal, forceCash)
+	if controller.enforceInvoiceLimits(ctx, tenantId, &model, nil) {
+		return nil
+	}
+	var result *models.Invoice
+	if request.OrderConversion != nil && request.ProformaConversion != nil {
+		return response.NewBadRequest(ctx)
+	}
+	if quickSale {
+		activeBook, ok := book.(*models.Book)
+		if !ok || activeBook == nil || activeBook.ID == 0 || model.BookId != activeBook.ID ||
+			request.OrderConversion != nil || request.ProformaConversion != nil {
+			return response.NewBadRequest(ctx, services.ErrQuickSaleConfig)
+		}
+		result, err = controller.service.CreateQuickSale(&model, tenantId)
+	} else if conversion := request.OrderConversion; conversion != nil {
+		activeBook, ok := book.(*models.Book)
+		if !ok || activeBook.ID == 0 || model.BookId != activeBook.ID || conversion.OrderID == 0 {
+			return response.NewBadRequest(ctx, services.ErrOrderConversionMismatch)
+		}
+		orderPath := fmt.Sprintf("/v1/orders/%d/mark-converted", conversion.OrderID)
+		allowed, policyErr := globals.CasbinEnforcer.Enforce(ctx.Get("username"), fmt.Sprintf("%d", tenantId), orderPath, "post")
+		if policyErr != nil {
+			return echo.ErrInternalServerError
+		}
+		if !allowed {
+			return echo.ErrForbidden
+		}
+		result, err = controller.service.CreateFromOrder(&model, uint64(configId), tenantId, forceCash, *conversion)
+	} else if conversion := request.ProformaConversion; conversion != nil {
+		activeBook, ok := book.(*models.Book)
+		if !ok || activeBook == nil || activeBook.ID == 0 || model.BookId != activeBook.ID || conversion.InvoiceID == 0 {
+			return response.NewBadRequest(ctx, services.ErrProformaMismatch)
+		}
+		sourcePath := fmt.Sprintf("/v1/invoices/%d", conversion.InvoiceID)
+		allowed, policyErr := globals.CasbinEnforcer.Enforce(ctx.Get("username"), fmt.Sprintf("%d", tenantId), sourcePath, "get")
+		if policyErr != nil {
+			return echo.ErrInternalServerError
+		}
+		if !allowed {
+			return echo.ErrForbidden
+		}
+		result, err = controller.service.CreateFromProforma(&model, uint64(configId), tenantId, forceCash, *conversion)
+	} else {
+		result, err = controller.service.Create(&model, uint64(configId), tenantId, ignoreJournal, forceCash)
+	}
 
 	if err != nil {
+		if errors.Is(err, services.ErrVersionConflict) || errors.Is(err, services.ErrOrderNotConvertible) || errors.Is(err, services.ErrProformaConverted) {
+			return ctx.JSON(http.StatusConflict, commons.ApiResponse{Message: err.Error(), ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR})
+		}
 		return ctx.JSON(
 			http.StatusBadRequest,
 			commons.ApiResponse{
@@ -258,6 +403,9 @@ func (controller *InvoiceController) update(c echo.Context) error {
 			model.BookId = book.(*models.Book).ID
 		}
 	}
+	if controller.enforceInvoiceLimits(c, tenantId, &model, j) {
+		return nil
+	}
 	configId, err := utils.ConvertStringToInt(c.QueryParam("config_id"))
 	if err != nil {
 		utils.Log("warning", err.Error())
@@ -266,6 +414,16 @@ func (controller *InvoiceController) update(c echo.Context) error {
 	model.ID = uint64(id)
 	updated, err := controller.service.Update(&model, uint64(configId), tenantId, ignoreJournal, forceCash)
 
+	if errors.Is(err, services.ErrVersionConflict) {
+		// optimistic lock: the invoice was changed by someone else after the client loaded it
+		return c.JSON(
+			http.StatusConflict,
+			commons.ApiResponse{
+				Message:      err.Error(),
+				ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
+				Data:         nil,
+			})
+	}
 	if err != nil {
 
 		return c.JSON(
@@ -278,6 +436,7 @@ func (controller *InvoiceController) update(c echo.Context) error {
 
 	} else {
 
+		controller.auditInvoiceChange(c, tenantId, uint64(id), j, updated)
 		return c.JSON(
 			http.StatusOK,
 			commons.ApiResponse{
@@ -332,6 +491,7 @@ func (controller *InvoiceController) delete(c echo.Context) error {
 // @Param perPage query int false "perPage"
 // @Param orderBy query string false "orderBy"
 // @Param filters query string false "filters"
+// @Param custom_outstanding query string false "Outstanding mode: receivable or payable, with filtered totals in JSON"
 // @Param output query string false "pdf"
 // @Success 200 {array} models.Invoice
 // @Router /invoices [get]
@@ -347,6 +507,36 @@ func (controller *InvoiceController) findAll(c echo.Context) error {
 	orderBy := c.Get("orderBy").(*commons.Ordering)
 	filtering := c.Get("filters").(*[]commons.Filtering)
 	output := c.QueryParam("output")
+	if direction := c.QueryParam("custom_outstanding"); direction != "" {
+		book, ok := c.Get("book").(*models.Book)
+		if !ok || book == nil || book.ID == 0 {
+			return response.NewBadRequest(c)
+		}
+		var invoiceType models.InvoiceType
+		switch direction {
+		case "receivable":
+			invoiceType = models.InvoiceTypeSale
+		case "payable":
+			invoiceType = models.InvoiceTypePurchase
+		default:
+			return response.NewBadRequest(c)
+		}
+		result, totals, err := controller.service.FindOutstanding(tenantId, book.ID, invoiceType,
+			c.Get("page").(uint), c.Get("perPage").(uint), orderBy, filtering)
+		if errors.Is(err, services.ErrOutstandingInvoiceFilter) {
+			return response.NewBadRequest(c, err)
+		}
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError).SetInternal(err)
+		}
+		return c.JSON(http.StatusOK, struct {
+			commons.ApiResponse
+			Totals services.OutstandingInvoiceTotals `json:"totals"`
+		}{
+			ApiResponse: commons.ApiResponse{Data: result.Data, Pagination: result.Pagination, Filters: result.Filters, OrderBy: result.OrderBy, ResponseCode: commons.RESP_CODE_OK},
+			Totals:      totals,
+		})
+	}
 
 	ignorePagination := false
 
@@ -531,4 +721,45 @@ func (controller *InvoiceController) getLedgerReport(c echo.Context) error {
 		Filters:      result.Filters,
 		ResponseCode: commons.RESP_CODE_OK,
 		Message:      message})
+}
+
+// enforceInvoiceLimits applies the business limits of the logged-in user (maximum discount percent, maximum
+// invoice amount, how old an invoice may be to be edited). It returns true when it already answered 403.
+// The figures are estimated from the lines the client sent, so the check is a guard rail, not an accounting
+// calculation; a failure to read the limits is logged and does not block the user.
+func (controller *InvoiceController) enforceInvoiceLimits(c echo.Context, tenantId int64, model *models.Invoice, stored *models.Invoice) bool {
+	username, _ := c.Get("username").(string)
+	if username == "" {
+		return false
+	}
+	limits, err := controller.limitService.Get(tenantId, username)
+	if err != nil {
+		utils.Log("error", "member limits: "+err.Error())
+		return false
+	}
+	if len(limits) == 0 {
+		return false
+	}
+	gross, discount, net := services.InvoiceDraftTotals(model.Lines)
+	input := services.InvoiceLimitInput{Gross: gross, Discount: discount, Net: net, Now: time.Now(), IsUpdate: stored != nil}
+	if stored != nil {
+		input.InvoiceDate = stored.DateTime
+	}
+	if err := services.EvaluateInvoiceLimits(limits, input); err != nil {
+		_ = c.JSON(http.StatusForbidden, commons.ApiResponse{Message: err.Error(), ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR})
+		return true
+	}
+	return false
+}
+
+// auditInvoiceChange stores the before/after snapshot and the changed fields of an edited invoice.
+func (controller *InvoiceController) auditInvoiceChange(c echo.Context, tenantId int64, id uint64, before, after *models.Invoice) {
+	username, _ := c.Get("username").(string)
+	var bookID uint64
+	if book, ok := c.Get("book").(*models.Book); ok && book != nil {
+		bookID = book.ID
+	}
+	if err := controller.auditService.RecordChange(tenantId, bookID, username, "UPDATE invoices", "invoices", id, before, after, c.RealIP()); err != nil {
+		utils.Log("error", "audit: could not record invoice change: "+err.Error())
+	}
 }

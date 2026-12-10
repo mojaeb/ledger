@@ -1,0 +1,24 @@
+services:
+  ledger:
+    build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: 256m
+    ports:
+      - "${LEDGER_BIND_ADDRESS:-0.0.0.0}:${LEDGER_PORT:-8080}:8080"
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env}"
+      JWT_SIGN_KEY: "${JWT_SIGN_KEY:?Set JWT_SIGN_KEY in .env}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}"
+      DB_SEED: "${DB_SEED:-false}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ledger-backups:/app/backups
+
+volumes:
+  postgres-data:
+  ledger-backups:

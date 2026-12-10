@@ -156,7 +156,7 @@
       "mobileStepper": 1000,
       "tooltip": 1500
     },
-    "shape": { "borderRadius": 4 },
+    "shape": { "borderRadius": 0 },
     "props": {},
     "spacing": { "unit": 8 },
     "palette": {

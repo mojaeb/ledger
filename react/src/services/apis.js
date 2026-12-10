@@ -106,31 +106,3 @@ export const deleteAccountItem = (token, itemId, tenant, baseURL) => {
             .catch(err => reject(err))
     })
 }
-
-
-
-
-export const getJournalsWithFilter = (token, bookId, page = 1, perPage = 15, tenant, filters, sortParam) => {
-    console.log(filters)
-    const url = `${environments.api}journals/search?book_id=${bookId}&page=${page}&perPage=${perPage}${sortParam}`
-    return new Promise((resolve, reject) => {
-        Axios({
-            method: 'post',
-            url: url,
-            data: {
-                filters,
-            },
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-                'X-TenantID': tenant,
-            },
-        })
-            .then(resp => {
-                console.log(resp)
-                resolve(resp)
-            })
-            .catch(err => reject(err))
-    })
-}
-

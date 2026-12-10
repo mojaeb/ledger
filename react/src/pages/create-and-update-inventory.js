@@ -68,7 +68,7 @@ const useStyles = makeStyles()(theme => {
         numberOfRowLabel: {
             padding: 5,
             backgroundColor: alpha(theme.palette.primary.main, 0.1),
-            borderRadius: theme.shape.borderRadius + 2,
+            borderRadius: 0,
             textAlign: 'center',
             color: theme.palette.primary.main
         }
@@ -79,7 +79,7 @@ const useStyles = makeStyles()(theme => {
 function validationForm (form, successCallback, errorCallBack) {
     const {records, person, datetime, description, warehouse, type} = form
     const uncompleted = Boolean(records.findIndex(i => {
-        return !!!(i.product) 
+        return !i.product
     })+1)
 
     if (records.length <= 0) return errorCallBack("هیچ رکوردی وارد نشده")
@@ -122,7 +122,7 @@ export default function CreateAndUpdateInventory(props) {
     const [form, setForm, resetForm, setAllFormState] = useFormState(INITIAL_STATE)
     const [showFab, tableRef, onScrollTable] = useFabScroll()
     const [searchMenu, setSearchMenu] = useState(null)
-    const [selectTypeDialog, setSelectTypeDialog] = useState(!Boolean(id))
+    const [selectTypeDialog, setSelectTypeDialog] = useState(!id)
     const {enqueueSnackbar} = useSnackbar()
     const [req] = useReq();
     const {bookId} = useEnv()
@@ -269,6 +269,7 @@ export default function CreateAndUpdateInventory(props) {
                                     onChange={setForm.person.set}
                                     style={{ width: '100%'}}
                                     uri={getExtraAccountByTypeURL}
+                                    cursorPagination
                                     childBy={i => `${i.code} ${i.name}`}
                                     linkParams={"person"}
                                 />

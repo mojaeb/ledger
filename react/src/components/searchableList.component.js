@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Autocomplete, CircularProgress, InputAdornment, TextField } from '@mui/material'
-import { useSelector } from 'react-redux'
 
 
 import IconButton from '@mui/material/IconButton'
@@ -21,6 +20,7 @@ export default function SearchableList(
         style = null,
         setItem,
         linkParams,
+        cursorPagination = false,
         onChange,
         multiple,
         initialState,
@@ -44,14 +44,51 @@ export default function SearchableList(
         icon,
         adornment = null,
     }) {
-    const token = useSelector(state => state.oidc.user.access_token)
-    const { tenant } = useSelector(state => state.view)
     const autoCompleteForwardRef = useRef()
     const [groupOptions, setGroupOptions] = useState([])
     const [open, setOpen] = React.useState(false)
     const loading = open && groupOptions.length === 0
     const [load, setLoad] = useState(false)
     const [req] = useReq()
+    const [filter, setFilter] = useState('')
+    const pageRequest = useRef(null)
+    const pageURL = cursorPagination ? uri(linkParams) : null
+
+    const loadPage = useCallback((request, cursor) => {
+        if (request.pending) return
+        request.pending = true
+        setLoad(true)
+        const query = new URLSearchParams({ cursor, filter: request.filter })
+        req(`${request.url}&${query}`)
+            .then(({ data: { data } }) => {
+                if (pageRequest.current !== request) return
+                request.nextCursor = data.next_cursor
+                setGroupOptions(options => [...options, ...data.items])
+            })
+            .catch(() => {})
+            .finally(() => {
+                request.pending = false
+                if (pageRequest.current === request) setLoad(false)
+            })
+    }, [req])
+
+    useEffect(() => {
+        if (!open || !pageURL) return
+        const request = { url: pageURL, filter, nextCursor: null, pending: false }
+        pageRequest.current = request
+        setGroupOptions([])
+        setLoad(true)
+        const timer = setTimeout(() => loadPage(request, '0'), filter ? 200 : 0)
+        return () => {
+            clearTimeout(timer)
+            pageRequest.current = null
+        }
+    }, [open, pageURL, filter, loadPage])
+
+    const loadNextPage = () => {
+        const request = pageRequest.current
+        if (request?.nextCursor) loadPage(request, request.nextCursor)
+    }
 
     const getOptionLabel = (option) => {
         if (option == null || typeof option !== 'object') {
@@ -99,14 +136,14 @@ export default function SearchableList(
     }
     useEffect(() => {
         let active = true
-        if (!loading) {
+        if (cursorPagination || !loading) {
             return undefined
         }
         handleSetData(active)
         return () => {
             active = false
         }
-    }, [loading])
+    }, [loading, cursorPagination])
 
     React.useEffect(() => {
         if (!open) {
@@ -170,6 +207,7 @@ export default function SearchableList(
                 }}
                 onClose={() => {
                     setOpen(false)
+                    if (cursorPagination) setFilter('')
                 }}
 
                 multiple={multiple}
@@ -191,6 +229,22 @@ export default function SearchableList(
                 options={sortedOptions}
                 value={value ? value : null}
                 loading={load}
+                {...(cursorPagination && {
+                    filterOptions: options => options,
+                    isOptionEqualToValue: (option, selected) => option.id === selected?.id,
+                    onInputChange: (_, input, reason) => {
+                        if (reason === 'input' || reason === 'clear') setFilter(input)
+                    },
+                    ListboxProps: {
+                        onScroll: ({ currentTarget }) => {
+                            const { scrollHeight, scrollTop, clientHeight } = currentTarget
+                            if (scrollHeight - scrollTop - clientHeight < 48) loadNextPage()
+                        },
+                    },
+                    onHighlightChange: (_, option, reason) => {
+                        if (reason === 'keyboard' && option && option.id === sortedOptions.at(-1)?.id) loadNextPage()
+                    },
+                })}
                 groupBy={parentBy ? parentBy : null}
                 getOptionLabel={getOptionLabel}
                 defaultValue={defaultValue}
@@ -220,7 +274,7 @@ export default function SearchableList(
                                         </div>
                                     ) : null}
                                     {resolveAutocompleteAdornments(InputProps.endAdornment)}
-                                    {!!onAddNew ? (
+                                    {onAddNew ? (
                                         <IconButton size={'small'} tabIndex={-1} onClick={handleAddNew} color={'primary'}>
                                             <Add fontSize={'small'} color={'primary'}/>
                                         </IconButton>

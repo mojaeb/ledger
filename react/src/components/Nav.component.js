@@ -52,10 +52,10 @@ import GroupIcon from '@mui/icons-material/Group';
 import UsersIcon from './icons/UsersIcon'
 import UserAccessIcon from './icons/UserAccessIcon'
 import AssignmentIcon from '@mui/icons-material/Assignment'
+import { canAccessPhase1Route, resourceForPhase1Route } from '../utils/phase1Access'
 
 const DrawerList = props => {
     const { classes } = useStyles()
-    const { t } = useTranslation()
 
     const [state, setState] = useToggleState([
         'accounting',
@@ -79,6 +79,8 @@ const DrawerList = props => {
             children: [
                 { name: 'invoice.sales.create', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/sale' },
                 { name: 'invoice.sales.list', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice/sales' },
+                { name: 'outstanding-invoices.receivable', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice-balances/receivable' },
+                { name: 'orders.title', icon: <ListAltOutlined fontSize={'small'}/>, to: 'orders' },
                 { name: 'invoice.sales.create-return', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/sale-return', },
                 { name: 'invoice.sales.returns-list', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice/sale-returns' },
                 { name: 'invoice.sales.create-pre-sale', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/per-sale' },
@@ -92,6 +94,7 @@ const DrawerList = props => {
             children: [
                 { name: 'invoice.purchase.create', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/purchase' },
                 { name: 'invoice.purchase.list', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice/purchases' },
+                { name: 'outstanding-invoices.payable', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice-balances/payable' },
                 { name: 'invoice.purchase.create-return', icon: <LibraryAddIcon fontSize={'small'}/>, to: 'invoice/purchase-return', },
                 { name: 'invoice.purchase.returns-list', icon: <ListAltOutlined fontSize={'small'}/>, to: 'invoice/purchase-returns', },
             ],
@@ -202,7 +205,14 @@ const DrawerList = props => {
             <div style={{ overflowY: 'auto', flex: 1 }}>
                 <div>
                     <List>
-                        {navItems.map((nav, index) => {
+                        {navItems
+                            .map(nav => nav.children ? {
+                                ...nav,
+                                children: nav.children.filter(child => !resourceForPhase1Route(child.to) ||
+                                    canAccessPhase1Route(child.to, props.phase1Policies)),
+                            } : nav)
+                            .filter(nav => !nav.children || nav.children.length > 0)
+                            .map((nav, index) => {
                             if (!nav.children) {
                                 const selected = props.location.split('/').slice(2).join('/') === nav.to
                                 return <ChildListItem selected={selected} key={index} to={nav.to} label={nav.label}
@@ -303,6 +313,7 @@ export default function CustomNav({ container, ...props }) {
                         loadingInformation={false}
                         serverInformation={null}
                         location={props.location}
+                        phase1Policies={props.phase1Policies}
                         handleClose={handlerToggle}
                     />
                 </Drawer>
@@ -315,7 +326,7 @@ export default function CustomNav({ container, ...props }) {
                     variant="permanent"
                     open
                 >
-                    <DrawerList loadingInformation={false} serverInformation={null}
+                    <DrawerList loadingInformation={false} serverInformation={null} phase1Policies={props.phase1Policies}
                                 location={props.location} handleClose={handlerToggle}/>
                 </Drawer>
             </Hidden>

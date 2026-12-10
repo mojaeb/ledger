@@ -41,14 +41,14 @@ const useStyles = makeStyles()(theme => ({
     footerNumber: {
         backgroundColor: theme.palette.lightPrimary,
         padding: '4px 10px',
-        borderRadius: theme.shape.borderRadius
+        borderRadius: 0
     },
 }))
 
 
 
-function ProfitAndLossPage(props) {
-    const {setRouteName} = useRouteName({route: "profit-and-loss", translation: true})
+function ProfitAndLossPage() {
+    useRouteName({route: "profit-and-loss", translation: true})
     const taxKeys = ['result_after_tax', 'result_before_tax', 'tax_total']
     const [req] = useReq();
     const {bookId} = useEnv()

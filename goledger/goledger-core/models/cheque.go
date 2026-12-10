@@ -20,6 +20,11 @@ type Cheque struct {
 	ProcessingBankAccountCode uint64          `json:"processing_bank_account_code"`
 	ChequeBookID              *uint64         `json:"cheque_book_id,omitempty" gorm:"index"`
 	ChequeLeafID              *uint64         `json:"cheque_leaf_id,omitempty" gorm:"index"`
+	// phase 3
+	SayadId string `json:"sayad_id,omitempty" gorm:"type:varchar(16);index"`
+	// IsTrust marks a cheque that is only kept (امانی): it has no accounting effect until it is converted.
+	IsTrust            bool    `json:"is_trust" gorm:"default:false;index"`
+	TrustOwnerPersonId *uint64 `json:"trust_owner_person_id,omitempty" gorm:"index"`
 }
 
 type ChequeType int

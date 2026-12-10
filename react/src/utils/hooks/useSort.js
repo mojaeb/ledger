@@ -41,4 +41,3 @@ const useSort = (columns, selected) => {
 }
 
 export default useSort
-export {DIRECTIONS as SORT_DIRECTIONS}

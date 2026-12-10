@@ -60,7 +60,7 @@ func (s *OpeningService) Summary(tenantID int64, bookID uint64) (*OpeningSummary
 		schemaHelper.Rollback(tx)
 		return nil, err
 	}
-	if err := schemaHelper.Commit(tx); err != nil {
+	if err := schemaHelper.Commit(tx).Error; err != nil {
 		return nil, err
 	}
 	var openingDate *string
@@ -125,7 +125,7 @@ func (s *OpeningService) Finalize(tenantID int64, bookID uint64, requestedDate *
 		schemaHelper.Rollback(tx)
 		return nil, err
 	}
-	if err := schemaHelper.Commit(tx); err != nil {
+	if err := schemaHelper.Commit(tx).Error; err != nil {
 		return nil, err
 	}
 	return s.Summary(tenantID, bookID)
@@ -143,13 +143,24 @@ func openingJournalTotals(tx *gorm.DB, journalID uint64) (journalTotals, error) 
 	if err := tx.Where("journal_id = ? AND voided = ?", journalID, false).Find(&rows).Error; err != nil {
 		return journalTotals{}, err
 	}
+	return summarizeOpeningTransactions(rows), nil
+}
+
+// summarizeOpeningTransactions sums debit/credit with exact decimal arithmetic (never float addition)
+// and ignores voided rows, so the balance check cannot drift because of floating point errors.
+func summarizeOpeningTransactions(rows []models.Transaction) journalTotals {
 	debit, credit := decimal.Zero, decimal.Zero
+	var count int64
 	for _, row := range rows {
+		if row.Voided {
+			continue
+		}
 		debit = debit.Add(decimal.NewFromFloat(row.Debit))
 		credit = credit.Add(decimal.NewFromFloat(row.Credit))
+		count++
 	}
 	return journalTotals{
 		Debit: debit.InexactFloat64(), Credit: credit.InexactFloat64(),
-		LineCount: int64(len(rows)), Variance: debit.Sub(credit),
-	}, nil
+		LineCount: count, Variance: debit.Sub(credit),
+	}
 }

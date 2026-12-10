@@ -41,7 +41,7 @@ const useStyles = makeStyles()(theme => ({
         backgroundColor: theme.palette.mode === 'dark'
             ? alpha(theme.palette.grey[300], 0.1)
             : alpha(theme.palette.primary.main, 0.08),
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         margin: 10,
         padding: 10,
         color: theme.palette.text.secondary,

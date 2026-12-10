@@ -10,7 +10,6 @@ import {
 } from '@mui/material'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
-import TextClamp from 'react-string-clamp'
 import { PER_PAGES } from '../../utils/enums'
 import { withStyles } from '../../material/withStyles.compat'
 import { makeStyles } from 'tss-react/mui'
@@ -22,7 +21,6 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import PropTypes from 'prop-types'
 import FabScroll, { useFabScroll } from './FabScroll'
 import useRedirect from '../../utils/hooks/useRedirect'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import NumberFormat from 'react-number-format'
 
 export const StyledTableCell = withStyles((theme) => ({
@@ -208,7 +206,7 @@ function CustomTable(
                             return (
                                 <StyledTableRow
                                     style={{
-                                        cursor: Boolean(onDoubleClick || pointerHover) ? 'pointer' : 'auto',
+                                        cursor: onDoubleClick || pointerHover ? 'pointer' : 'auto',
                                         userSelect: !userSelectText ? 'none' : 'auto',
                                     }}
                                     onDoubleClick={onDoubleClick ? () => onDoubleClick(row) : null}
@@ -323,7 +321,7 @@ function CustomTable(
                                                                     </span>
 
                                                                 </span>
-                                                            ) : Boolean(row[col.key]) ? textOfRow : null}
+                                                            ) : row[col.key] ? textOfRow : null}
 
                                                         {col.additionalComponent && col.additionalComponent(row, col)}
 
@@ -341,7 +339,7 @@ function CustomTable(
                             <TableRow>
                                 {columns.map((col, index) => {
                                     return (
-                                        <React.Fragment>
+                                        <React.Fragment key={col.key || index}>
                                             {col.visible ? (
                                                 <StyledTableCell
                                                     align={col.align}
@@ -384,7 +382,7 @@ function CustomTable(
                     <FabScroll
                         onClick={onFab}
                         bottomSpacing={showPagination ? 12 : 8}
-                        isAddButton={!Boolean(FabIcon)}
+                        isAddButton={!FabIcon}
                         show={showFab}
                         style={{ zIndex: 2 }}
                         Icon={FabIcon}

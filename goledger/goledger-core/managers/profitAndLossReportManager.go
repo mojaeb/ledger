@@ -97,7 +97,7 @@ func (manager *ProfitAndLossReportManager) getTaxBalance(tenantId uint64, bookId
 		return 0
 	}
 
-	err = tx.Model(&models.Transaction{}).Select("SUM(credit) - SUM(debit)").Where("default_account_id=? and deleted_at IS NULL and book_id=?", taxAccount.ID, bookId).Row().Scan(&result)
+	err = tx.Model(&models.Transaction{}).Select("COALESCE(SUM(credit), 0) - COALESCE(SUM(debit), 0)").Where("default_account_id=? and deleted_at IS NULL and book_id=?", taxAccount.ID, bookId).Row().Scan(&result)
 	if err != nil {
 		utils.Log("error", err.Error())
 		schemaHelper.Rollback(tx)

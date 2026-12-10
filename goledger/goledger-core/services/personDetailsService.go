@@ -55,7 +55,7 @@ func (s *PersonDetailsService) Get(tenantID int64, personID uint64) (*PersonDeta
 		schemaHelper.Rollback(tx)
 		return nil, err
 	}
-	if err := schemaHelper.Commit(tx); err != nil {
+	if err := schemaHelper.Commit(tx).Error; err != nil {
 		return nil, err
 	}
 	return details, nil
@@ -126,7 +126,7 @@ func (s *PersonDetailsService) Replace(tenantID int64, personID uint64, details 
 			return err
 		}
 	}
-	return schemaHelper.Commit(tx)
+	return schemaHelper.Commit(tx).Error
 }
 
 func validPersonRoles(roles []models.PersonRole) bool {

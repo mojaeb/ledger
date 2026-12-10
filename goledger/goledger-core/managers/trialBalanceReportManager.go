@@ -1,7 +1,6 @@
 package managers
 
 import (
-	"database/sql"
 	"fmt"
 	"goledger/goledger-core/database"
 	"goledger/goledger-core/dtos"
@@ -250,17 +249,6 @@ func (tm *TrialBalanceReportManager) getSixColumnTrialBalanceReport(input dtos.T
 		accountLevel = 1
 	}
 
-	//	fromDateQueryStr := ""
-	//	toDateQueryStr := ""
-
-	/*	if input.FromDate != nil && !input.FromDate.IsZero() {
-			fromDateQueryStr = " AND t.datetime::date >=@fromDate"
-		}
-
-		if input.ToDate != nil && !input.ToDate.IsZero() {
-			toDateQueryStr = " AND t.datetime::date <=@toDate"
-		}*/
-
 	rawQueryStr := `
 			select  COALESCE(t1.account_id, t2.account_id) as account_id,
 					COALESCE(t1.account_code, t2.account_code) as account_code, COALESCE(t1.account_name, t2.account_name) as account_name,
@@ -282,7 +270,9 @@ func (tm *TrialBalanceReportManager) getSixColumnTrialBalanceReport(input dtos.T
 					(select a.id as account_id,  a.code as account_code, a.name as account_name, sum(t.debit) as debits, sum(t.credit) as credits
 
  from (select id, code, name from accounts where level=%d) a left outer join  
-		 ( select t.journal_id, t.general_account_id, t.default_account_id,debit, t.credit from transactions t join journals j on j.id = t.journal_id  where t.deleted_at is null and j.deleted_at is null and  j.type !=1  and j.book_id=?) t 
+		 ( select t.journal_id, t.general_account_id, t.default_account_id,debit, t.credit from transactions t join journals j on j.id = t.journal_id  where t.deleted_at is null and j.deleted_at is null and  j.type !=1  and j.book_id=?
+		   AND (?::timestamptz IS NULL OR t.datetime::date >= ?::date)
+		   AND (?::timestamptz IS NULL OR t.datetime::date <= ?::date)) t
 		 on a.id = t.%s
 	      
 		 group by  a.id, a.code, a.name) t2
@@ -290,37 +280,9 @@ func (tm *TrialBalanceReportManager) getSixColumnTrialBalanceReport(input dtos.T
 						t2.account_id = t1.account_id
 		`
 
-	/*	rawQueryStr := `
-			select  COALESCE(t1.account_id, t2.account_id) as account_id,
-					COALESCE(t1.account_code, t2.account_code) as account_code, COALESCE(t1.account_name, t2.account_name) as account_name,
-					COALESCE(t1.debits,0) as opening_debits,  COALESCE(t1.credits,0) as opening_credits,  COALESCE(t2.debits,0) as debits,  COALESCE(t2.credits,0) as credits,
-					COALESCE (COALESCE(t1.credits,0) + COALESCE(t2.credits,0)) - COALESCE(COALESCE(t1.debits,0) + COALESCE(t2.debits,0))  as balance
-					,COALESCE(t1.credits - t1.debits,0)  as opening_balance
-
-			from
-				(select t.%s as account_id,  a.code as account_code, a.name as account_name, sum(t.debit) as debits, sum(t.credit) as credits
-				 from transactions t join journals j on j.id = t.journal_id
-				 join accounts a on a.id = t.%s
-				 where j.type=1 AND t.book_id=? %s %s
-				 group by  t.%s, a.code, a.name) t1
-
-					full outer join
-
-					(select t.%s as account_id, a.code as account_code, a.name as account_name,  sum(t.debit) as debits, sum(t.credit) as credits
-					 from transactions t join journals j on j.id = t.journal_id
-					 join accounts a on a.id = t.%s
-					  where j.type !=1 AND t.book_id=? %s %s
-					 group by  t.%s , a.code, a.name) t2
-					on
-						t2.account_id = t1.account_id
-		`
-	*/
-	//queryStr := fmt.Sprintf(rawQueryStr, accountJoinStr, accountJoinStr, fromDateQueryStr, toDateQueryStr, accountJoinStr,
-	//	accountJoinStr, accountJoinStr, fromDateQueryStr, toDateQueryStr, accountJoinStr)
 	queryStr := fmt.Sprintf(rawQueryStr, accountLevel, accountJoinStr, accountLevel, accountJoinStr)
-	query := db.Raw(queryStr, input.BookId, input.BookId, sql.Named("fromDate", input.FromDate),
-		sql.Named("fromDate", input.FromDate), sql.Named("toDate", input.ToDate),
-		sql.Named("toDate", input.ToDate))
+	query := db.Raw(queryStr, input.BookId, input.BookId,
+		input.FromDate, input.FromDate, input.ToDate, input.ToDate)
 
 	if err := query.Scan(&trialBalanceReport.Accounts).Error; err != nil {
 

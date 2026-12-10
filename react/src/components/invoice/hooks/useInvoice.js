@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import useRouteName from '../../../utils/hooks/useRouteName'
-import { useHistory } from 'react-router-dom'
+import { useHistory, useLocation } from 'react-router-dom'
 import useLoading from '../../../utils/hooks/useLoading'
 import useReq from '../../../utils/services/journals/useReq'
 import useGetQueryParams from '../../../utils/hooks/useGetQueryParams'
@@ -13,7 +13,7 @@ import useSaleInvoiceTabState from './useSaleInvoiceTabState'
 import { INITIAL_FORM_STATE, RECORD_MODEL } from '../commons/initialProps'
 import { formMixins } from '../commons/formMixins'
 import bindResponsesIntoState from '../commons/bindResponseIntoState'
-import { invoiceByIdURL } from '../../../utils/urls'
+import { invoiceByIdURL, invoiceFormSettingsURL } from '../../../utils/urls'
 import { setInvoiceAction } from '../../../services/actions/forms.action'
 import validationForm, { ERROR_TYPES } from '../commons/validationForm'
 import { PAYMENT_TYPE_CODE } from '../../ReceiveAndPay/ReceiveAndPayReport.component'
@@ -38,11 +38,12 @@ const INITIAL_PERCENT_MODAL_STATE = {
 export default function useInvoice({ type, paymentType, showTab, label }) {
     useRouteName({ route: label, translation: true })
     const history = useHistory()
+    const { state: routeState } = useLocation()
     const { loading, stopLoading, playLoading } = useLoading()
     const [req] = useReq()
     const generalModalRef = useRef()
     const queryId = useGetQueryParams('id')
-    const { bookId } = useEnv()
+    const { bookId, t } = useEnv()
     const {
         paymentQuestionModal,
         payModalStatus,
@@ -65,8 +66,21 @@ export default function useInvoice({ type, paymentType, showTab, label }) {
         resetOtherThan,
     }, { resetOtherThan: 'warehouse' })
     const dispatch = useDispatch()
-    const { everyRecordFull, totalAmounts, totalTaxes, totalTaxesAmount, totalDiscount } = formMixins(form)
+    const [invoiceSettings, setInvoiceSettings] = useState(null)
+    useEffect(() => {
+        let current = true
+        setInvoiceSettings(null)
+        req(invoiceFormSettingsURL(type)).then(({ data }) => {
+            if (current) setInvoiceSettings(data.data)
+        }).catch(() => {})
+        return () => { current = false }
+    }, [req, type])
+    const { everyRecordFull, totalAmounts: lineTotal, totalTaxes, totalTaxesAmount, totalDiscount } = formMixins(form, invoiceSettings?.decimal_round_type)
+    const additionalCharge = type === INVOICE_TYPES.purchase ? form.extraCostAmount :
+        [INVOICE_TYPES.sale, INVOICE_TYPES.perSale].includes(type) ? form.shippingAmount : 0
+    const totalAmounts = lineTotal + Math.round(Number(additionalCharge) || 0)
     const [unitPriceAnchorEl, setUnitPriceAnchorEl] = useState({ anchor: null, rowInfos: null })
+    const priceLevelRequest = useRef(0)
     const [percentModal, setPercentModal] = useState(INITIAL_PERCENT_MODAL_STATE)
     const [searchMenu, setSearchMenu] = useState(null)
     const openUnitPriceMenu = Boolean(unitPriceAnchorEl.anchor)
@@ -114,7 +128,73 @@ export default function useInvoice({ type, paymentType, showTab, label }) {
         handleCloseUnitPriceMenu()
     }
     const { productUnitName, productBigUnitName, unitRatio, selectedUnitType } = generateUnitInfos(unitPriceAnchorEl, form)
-    const handleChangeProductRecord = (index) => value => changeProduct(index, value, setAllFormState)
+    const loadProductPrice = async (productID, priceLevelID) => {
+        const response = await req(`products/${productID}/prices`)
+        return (response.data || []).find(price => String(price.price_level_id) === String(priceLevelID))
+    }
+    const applyPriceToRecord = (index, productID, priceLevelID) => {
+        loadProductPrice(productID, priceLevelID).then(price => {
+            if (!price) return
+            setAllFormState(prevState => ({
+                ...prevState,
+                records: prevState.records.map((row, rowIndex) => rowIndex === index &&
+                    row.product?.id === productID && String(prevState.priceLevelId) === String(priceLevelID)
+                    ? {
+                        ...row,
+                        unitPrice: price.price,
+                        bigUnitPrice: price.big_unit_price,
+                        amount: row.unitType === UNIT_TYPES.bigUnit ? price.big_unit_price : price.price,
+                    } : row),
+            }))
+        }).catch(() => {})
+    }
+    const handleChangeProductRecord = index => value => {
+        changeProduct(index, value, setAllFormState)
+        if (value && form.priceLevelId) applyPriceToRecord(index, value.id, form.priceLevelId)
+    }
+    const handlePriceLevelChange = async priceLevelID => {
+        setForm.priceLevelId.set(priceLevelID || '')
+        const requestID = ++priceLevelRequest.current
+        if (!priceLevelID) {
+            setAllFormState(prevState => ({
+                ...prevState,
+                records: prevState.records.map(row => row.product ? {
+                    ...row,
+                    unitPrice: row.product.unit_price || 0,
+                    bigUnitPrice: row.product.big_unit_price || 0,
+                    amount: row.unitType === UNIT_TYPES.bigUnit
+                        ? (row.product.big_unit_price || 0) : (row.product.unit_price || 0),
+                } : row),
+            }))
+            return
+        }
+        const productIDs = [...new Set(form.records.map(row => row.product?.id).filter(Boolean))]
+        try {
+            const prices = await Promise.all(productIDs.map(async productID => [
+                productID,
+                await loadProductPrice(productID, priceLevelID),
+            ]))
+            if (requestID !== priceLevelRequest.current) return
+            const pricesByProduct = new Map(prices)
+            setAllFormState(prevState => ({
+                ...prevState,
+                records: prevState.records.map(row => {
+                    if (String(prevState.priceLevelId) !== String(priceLevelID) || !pricesByProduct.has(row.product?.id)) return row
+                    const price = pricesByProduct.get(row.product.id)
+                    const unitPrice = price?.price ?? row.product.unit_price ?? 0
+                    const bigUnitPrice = price?.big_unit_price ?? row.product.big_unit_price ?? 0
+                    return {
+                        ...row,
+                        unitPrice,
+                        bigUnitPrice,
+                        amount: row.unitType === UNIT_TYPES.bigUnit ? bigUnitPrice : unitPrice,
+                    }
+                }),
+            }))
+        } catch (error) {
+            enqueueSnackbar(t('price-levels.load-prices-error'), { variant: 'error' })
+        }
+    }
     const handleChangeQuantity = (index, key) => (quantity) => {
         handleChangeRecordText(index, key)(quantity)
     }
@@ -137,32 +217,64 @@ export default function useInvoice({ type, paymentType, showTab, label }) {
         handleClosePercentModal()
     }
 
-    const handleSave = (saveWithoutPayment = false) => {
+    const handleSave = async (saveWithoutPayment = false, quickSale = false) => {
         playLoading()
-        saveInvoice(
-            req,
-            form,
-            { totalAmounts, bookId, type },
-            paymentType === PAYMENT_PAGE_TYPE.receive ? (
-                PAYMENT_TYPE_CODE.receive
-            ) : PAYMENT_TYPE_CODE.pay,
-            saveWithoutPayment,
-        )
-            .then(() => {
-                if (form.id) {
-                    history.goBack()
-                } else {
-                    if (showTab) {
-                        stopLoading()
-                        onRemoveSelectedTab()
-                    } else {
-                        stopLoading()
-                        resetFormState()
-                    }
+        try {
+            const checksCredit = [INVOICE_TYPES.sale, INVOICE_TYPES.perSale].includes(type) && form.person?.id &&
+                (form.person.is_blacklisted || Number(form.person.credit_limit) > 0)
+            const checksStock = [INVOICE_TYPES.sale, INVOICE_TYPES.returnPurchase].includes(type)
+            const guardLines = form.records.filter(row => row.product).map(row => ({
+                product_id: row.product.id,
+                warehouse_id: form.warehouse?.id || 0,
+                quantity: Number(row.quantity || 0) * (row.unitType === UNIT_TYPES.bigUnit
+                    ? Number(row.product.unit_ratio || 1) : 1),
+            }))
+            if ((checksCredit || checksStock) && guardLines.length) {
+                const guardResponse = await req(`invoice-guards/check?bookId=${bookId}`, 'post', {
+                    person_id: form.person?.id || 0,
+                    invoice_id: form.id || 0,
+                    invoice_type: type,
+                    amount: totalAmounts,
+                    lines: guardLines,
+                    stock_mode: 'warn',
+                })
+                const guard = guardResponse.data
+                if (!guard.allowed) {
+                    enqueueSnackbar(t(guard.blacklisted
+                        ? 'invoice-guards.person-blacklisted'
+                        : (checksCredit ? 'invoice-guards.credit-limit-blocked' : 'invoice-guards.stock-blocked')), { variant: 'error' })
+                    return
                 }
-
-            })
-            .catch(stopLoading)
+                if (guard.checked_credit && guard.credit?.warning) {
+                    enqueueSnackbar(t('invoice-guards.credit-limit-warning'), { variant: 'warning' })
+                }
+                if (guard.stock?.some(item => item.decision?.warning)) {
+                    enqueueSnackbar(t('invoice-guards.stock-warning'), { variant: 'warning' })
+                }
+            }
+            await saveInvoice(
+                req,
+                form,
+                { totalAmounts, bookId, type, quickSale },
+                paymentType === PAYMENT_PAGE_TYPE.receive ? PAYMENT_TYPE_CODE.receive : PAYMENT_TYPE_CODE.pay,
+                saveWithoutPayment,
+            )
+            if (form.context?.order_conversion) {
+                history.replace('/panel/orders')
+            } else if (form.context?.proforma_conversion) {
+                history.replace('/panel/invoice/per-sales')
+            } else if (form.id) {
+                history.goBack()
+            } else if (showTab) {
+                onRemoveSelectedTab()
+            } else {
+                resetFormState()
+            }
+        } catch (error) {
+            enqueueSnackbar(error.response?.data?.message || error.response?.data?.error || error.message, { variant: 'error' })
+        } finally {
+            stopLoading()
+        }
     }
     const handleValidation = () => {
         validationForm(form, totalAmounts, type)
@@ -177,6 +289,15 @@ export default function useInvoice({ type, paymentType, showTab, label }) {
                     enqueueSnackbar(e.message, { variant: 'error' })
                 }
             })
+    }
+    const handleQuickSale = () => {
+        if (totalAmounts <= 0) {
+            enqueueSnackbar(t('quick-sale.positive-total'), { variant: 'error' })
+            return
+        }
+        return validationForm(form, totalAmounts, type, false)
+            .then(() => handleSave(true, true))
+            .catch(error => enqueueSnackbar(error.message, { variant: 'error' }))
     }
     const handleSavePayment = (payment, paymentState) => {
         setAllFormState(prevState => {
@@ -215,6 +336,12 @@ export default function useInvoice({ type, paymentType, showTab, label }) {
     // get invoice by id
     ////////////////////
     useEffect(() => {
+        if (routeState?.invoiceDraft && String(routeState.invoiceDraft.book_id) === String(bookId) &&
+            routeState.invoiceDraft.invoice_type === type && !queryId) {
+            dispatch(setInvoiceAction(null))
+            setAllFormState(previous => bindResponsesIntoState(previous, routeState.invoiceDraft))
+            return
+        }
         if (invoiceId || queryId) {
             playLoading()
             let id = invoiceId || queryId
@@ -262,6 +389,7 @@ export default function useInvoice({ type, paymentType, showTab, label }) {
         totalDiscount,
         selectedUnitType,
         handleValidation,
+        handleQuickSale,
         handleOpenPersonModal,
         handleOpenWarehouseModal,
         generalModalRef,
@@ -281,9 +409,11 @@ export default function useInvoice({ type, paymentType, showTab, label }) {
         handleClosePaymentQuestionModal,
         unitPriceAnchorEl,
         totalAmounts,
+        invoiceSettings,
         handleClosePayModal,
         totalTaxes,
         handleChangeRecordText,
+        handlePriceLevelChange,
         handleChangeProductRecord,
         invoiceId,
         totalTaxesAmount,

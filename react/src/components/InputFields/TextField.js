@@ -61,7 +61,7 @@ export default function TextField(
                             />
                         </Button>
                     </InputAdornment>
-                ) : Boolean(adornmentValue) ? (
+                ) : adornmentValue ? (
                     <AdornmentLabel style={{padding: 2, maxWidth: 'auto', minWidth: 'auto'}}>
                         {adornmentValue}
                     </AdornmentLabel>

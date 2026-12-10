@@ -1,16 +1,5 @@
 import { makeStyles } from 'tss-react/mui'
 
-const loginPage = {
-  container: {
-    marginTop: 40,
-  },
-  secontText: {
-    width: 393,
-    marginTop: 10,
-    marginBottom: 30,
-  },
-}
-
 const paperModal = makeStyles()(theme => ({
   paper: {
     width: 400,
@@ -41,8 +30,4 @@ const inputBookStyles = makeStyles()(theme => ({
   actionButtons: { color: "#542311" },
 }))
 
-const selectBookStyle = makeStyles()(theme => ({
-  details: { display: "flex", flexDirection: "column" },
-}))
-
-export { loginPage, paperModal, inputBookStyles, booksStyle, selectBookStyle }
+export { paperModal, inputBookStyles, booksStyle }

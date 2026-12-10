@@ -131,18 +131,3 @@ func generateLedgerReportLimitMessage(filter dtos.InvoiceLedgerInputDto) string 
 
 	return result
 }
-
-func getLedgerDescription(description string) string {
-
-	return description
-	//if strings.TrimSpace(description) != "" {
-	//
-	//	if len(description) <= 20 {
-	//		return description
-	//	}
-	//
-	//	return description[0:20] + "..."
-	//}
-	//
-	//return ""
-}

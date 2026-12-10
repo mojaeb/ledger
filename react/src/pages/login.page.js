@@ -7,7 +7,6 @@ import Box from '@mui/material/Box'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import Typography from '@mui/material/Typography'
 import { makeStyles } from 'tss-react/mui'
-import { alpha } from '@mui/material/styles'
 import Container from '@mui/material/Container'
 import { useDispatch, useSelector } from 'react-redux'
 import { Redirect, useLocation } from 'react-router-dom'
@@ -24,7 +23,8 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.08)} 0%, ${theme.palette.background.default} 45%, ${theme.palette.background.default} 100%)`,
+    // flat: solid brand band on top, solid canvas below (no gradients)
+    background: `linear-gradient(to bottom, ${theme.palette.primary.main} 0, ${theme.palette.primary.main} 38%, ${theme.palette.background.default} 38%, ${theme.palette.background.default} 100%)`,
     padding: theme.spacing(2),
   },
   paper: {
@@ -35,7 +35,7 @@ const useStyles = makeStyles()((theme) => ({
     width: '100%',
     maxWidth: 420,
     border: `1px solid ${theme.palette.divider}`,
-    boxShadow: theme.shadows[2],
+    borderTop: `4px solid ${theme.palette.primary.dark}`,
   },
   avatar: {
     margin: theme.spacing(1),

@@ -7,6 +7,7 @@ GoLedger is a multi-tenant accounting API written in Go. The backend uses Postgr
 - Go 1.27.4 (the CI workflow pins this toolchain)
 - PostgreSQL 12 or a compatible PostgreSQL server
 - Redis is optional for local development; the API logs and continues without the Redis Casbin watcher
+- The formatted invoice PDF endpoint uses headless Chromium. Set `INVOICE_PDF_BROWSER` to the browser executable or put Chromium, Chrome or Edge on `PATH`. Provide a system font with Persian glyphs for headless rendering.
 
 ## Local setup
 

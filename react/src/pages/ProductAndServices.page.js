@@ -5,16 +5,34 @@ import { FILTER_DRAWER_ITEM_TYPES } from '../components/shared/FilterDrawer'
 import GeneralListPage, { LABEL_TYPES, LIST_COLUMN_TYPES } from '../components/shared/GeneralList'
 import ExcelImportButton from '../components/shared/ExcelImportButton'
 import { useTranslation } from 'react-i18next'
+import Checkbox from '@mui/material/Checkbox'
+import BulkProductUpdate from '../components/Product/BulkProductUpdate'
 
 
 export default function ProductsAndServicesPage() {
     const redirect = useRedirect()
     const listRef = React.useRef()
     const { t } = useTranslation()
+    const [selectedIDs, setSelectedIDs] = React.useState([])
+    const toggleSelected = id => setSelectedIDs(current => current.includes(id)
+        ? current.filter(selected => selected !== id) : [...current, id])
     return (
         <GeneralListPage
             ref={listRef}
             columns={[
+                {
+                    key: 'bulk-select',
+                    label: 'انتخاب',
+                    width: '5%',
+                    type: LIST_COLUMN_TYPES.text,
+                    filterable: false,
+                    additionalComponent: row => <Checkbox
+                        size="small"
+                        checked={selectedIDs.includes(row.id)}
+                        onClick={event => event.stopPropagation()}
+                        onChange={() => toggleSelected(row.id)}
+                    />,
+                },
                 {
                     key: 'id',
                     label: 'شناسه',
@@ -87,13 +105,22 @@ export default function ProductsAndServicesPage() {
             ignoreBookId={true}
             onAdd={() => redirect('/panel/product')}
             headerStartAdornment={(
-                <ExcelImportButton
-                    url={createProductsByExcelURL}
-                    fieldName="productsFile"
-                    label={t('excel-import.products.label')}
-                    helper={t('excel-import.products.helper')}
-                    onSuccess={() => listRef.current && listRef.current.onReload()}
-                />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <BulkProductUpdate
+                        ids={selectedIDs}
+                        onDone={() => {
+                            setSelectedIDs([])
+                            listRef.current && listRef.current.onReload()
+                        }}
+                    />
+                    <ExcelImportButton
+                        url={createProductsByExcelURL}
+                        fieldName="productsFile"
+                        label={t('excel-import.products.label')}
+                        helper={t('excel-import.products.helper')}
+                        onSuccess={() => listRef.current && listRef.current.onReload()}
+                    />
+                </div>
             )}
             label={'products.list'}
         />

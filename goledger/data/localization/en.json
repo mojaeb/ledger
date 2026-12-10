@@ -2,6 +2,8 @@
   "SuccessCreated": "Successfully Created",
   "SuccessUpdated": "Successfully Updated",
   "SuccessDeleted": "Successfully DeleteById",
+  "PersonBlacklisted": "This person is blacklisted and cannot receive sales invoices or manual journals.",
+  "CreditLimitExceeded": "This sale would exceed the person's credit limit.",
   "NotFound": "NotFound",
   "BadRequest": "Bad Request",
   "Badrequest": "Bad Request",

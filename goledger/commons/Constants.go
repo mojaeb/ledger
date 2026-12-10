@@ -9,17 +9,16 @@ const (
 )
 
 /*
-	FilteringOperators description:
+FilteringOperators description:
 
-	eq: equal
-	ne: not equal
-	gt: greater than
-	lt: less than
-	ge: greater or equal than
-	le: less or equal than
-	cn: contains
-	bt: between
-
+eq: equal
+ne: not equal
+gt: greater than
+lt: less than
+ge: greater or equal than
+le: less or equal than
+cn: contains
+bt: between
 */
 var FilteringOperators = []FilteringOperator{"eq", "ne", "gt", "lt", "ge", "le", "cn", "bt"}
 
@@ -66,12 +65,16 @@ var TrustedPermissions = [][]string{
 	{"/v1/members/{id}/tenants", "get"},
 	{"/v1/policies", "get"},
 	{"/v1/policies/role/{role}", "get"},
+	{"/v1/person-groups", "get"},
+	{"/v1/price-levels", "get"},
 	{"/v1/product-categories", "get"},
 	{"/v1/product-categories/search", "post"},
+	{"/v1/product-categories/{id}/clone-structure", "post"},
 	{"/v1/product-categories/{id}", "get"},
 	{"/v1/products/{id}", "get"},
 	{"/v1/products", "get"},
 	{"/v1/products/search", "post"},
+	{"/v1/products/bulk-update", "post"},
 	{"/v1/products/fast-search", "get"},
 	{"/v1/product-units/{id}", "get"},
 	{"/v1/product-units", "get"},
@@ -90,4 +93,6 @@ var TrustedPermissions = [][]string{
 	{"/v1/warehouses/search", "post"},
 	{"/v1/settings/business", "get"},
 	{"/v1/settings/accounts", "get"},
+	{"/v1/settings/invoice-forms", "get"},
+	{"/v1/settings/invoice-print-templates", "get"},
 }

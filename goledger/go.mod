@@ -23,7 +23,7 @@ require (
 	github.com/nicksnyder/go-i18n/v2 v2.1.1
 	github.com/osamingo/checkdigit v1.0.0
 	github.com/pkg/errors v0.9.1
-	github.com/shopspring/decimal v1.2.0
+	github.com/shopspring/decimal v1.4.0
 	github.com/stretchr/testify v1.7.0
 	github.com/swaggo/echo-swagger v1.0.0
 	github.com/swaggo/files v0.0.0-20190704085106-630677cd5c14

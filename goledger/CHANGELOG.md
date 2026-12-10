@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Foundation
+- Omit the PostgreSQL password parameter when the configured password is empty, and use the extended protocol required by Casbin's parameterized queries.
 - Remove the database password from the test environment helper and move Compose credentials to required environment variables.
 - Stop copying `.env` into the API image, ignore local environment files, and provide blank example files.
 - Return database open errors before using the GORM connection pool and stop tenant migrations at the first failure.
@@ -20,9 +21,105 @@
 ### Phase 1
 - Add tenant-scoped hierarchical person groups with CRUD endpoints and cycle/deletion guards.
 - Allow person extra accounts to carry a group assignment and validate the group belongs to a person account.
+- Add an idempotent `seed-default-roles` command to apply missing default role policies to every existing tenant.
 - Add sale and purchase price levels, product price ranges, and person credit/commission/default-level fields.
 - Add cheque books with generated leaves, bank-account validation, leaf listing, voiding, and guarded deletion.
 - Add opening-period state/date to books and national ID/company name to tenant settings.
+- Reject a new cheque book whose number range overlaps another book of the same bank account and series (leaf numbers are only unique per book).
+- Extract opening-journal totals, price-level normalization, product-price and cheque-book range validation into pure functions with unit tests.
+- Allow unauthenticated-tenant members to read person groups and price levels (read-only) like other master data lists.
+- Frontend: flat design system with zero border radius and no shadows, compact zebra tables, keyboard shortcuts (F2/Ctrl+S save, F7/Alt+N add row) in journal and invoice forms, cheque number auto-filled from the selected cheque leaf.
+- Enforce configured minimum/maximum unit prices on sale invoices when a price level is supplied; retain the ten-level cap and validate each product's range.
+- Add person blacklist and warn/block credit-limit controls to person records; enforce blacklist and block-mode credit rules for sales and pre-sales.
+- Add tenant-scoped bulk editing of selected products' category, minimum inventory, brand, availability, and selected-level prices/ranges.
+- Add transactional category-subtree cloning with new product/account records, excluding stock, costs, and prices.
+- Add a permissions-page action to apply additive default-role policies for the current company, with confirmation and per-role additions reported.
+- Enforce period-lock and permanent-journal guards before direct transactional deletion of invoice, payment, transfer, inventory, and cheque-history journals.
+- Allow invoice-owned automatic inventory sheets to be removed inside the caller's transaction; retain the API guard for standalone deletion.
+- Add PostgreSQL integration coverage for lock and permanent-journal checks on shared transaction paths.
+- Lock a fiscal book through its end date in the same transaction when `CloseFiscalYear` completes.
+- Cover opening and operating balances in trial balance, balance sheet, and profit/loss PostgreSQL integration tests; handle an unused tax account with a zero-valued aggregate.
+- Verify rollback after an injected mid-operation failure while replacing opening inventory sheets.
+- Ignore null rows in trial-balance details and totals so incomplete report entries do not break rendering.
+- Add tenant route registration checks and a PostgreSQL test proving tenant schema data stays isolated.
+- Add ESLint, React/Hook and unused-import checks; remove unused frontend imports and orphaned service worker modules.
+- Remove unused Go handlers, data types, fields and helpers identified by Staticcheck.
+
+### Phase 2
+- Connect sale invoice price levels to person defaults and refresh line prices when the selected level changes.
+- Show pre-save credit and stock advisories for sales and purchase returns; add printed counterparty, shipping, and purchase extra-cost fields to invoice forms.
+- Apply missing default Casbin permissions to the standard roles without deleting company-specific policies; apply date filters to six-column trial-balance movements while retaining opening-journal totals.
+- Add person blacklist and warn/block credit-limit modes; enforce blocked sales and manual journals on the backend, with a pre-save warning in the invoice form.
+
+### Phase 2
+- Add Order, OrderLine, OrderInvoice and PrintTemplate models and register them in the tenant migration.
+- Add orders API (list/get/create/update/cancel, `convert-to-invoice` draft, `mark-converted`) with server-side amount calculation, per-book serials and partial conversion that preserves the remaining quantity.
+- Add pure, tested business rules: landed-cost allocation that always sums exactly, order status derivation, credit-limit and stock guards, optimistic-lock check.
+- Add `price_level_id`, `shipping_amount`, `extra_cost_amount`, `counterparty_name` and `version` to invoices and `landed_cost_share` to invoice lines; invoice update now rejects stale versions with HTTP 409 and persists the new header fields.
+- Fix invoice totals: service/goods totals were accumulated on top of previous values on update and were never saved; remove a debug print of every invoice line.
+- Fix compile errors where `schemaHelper.Commit` (returns `*gorm.DB`) was used as an `error` in the opening and person-details services.
+- Convert orders and proformas from the invoice form and save source links in the invoice transaction. Reject stale or repeated conversions.
+- Add one-step cash sales with a receipt and accounting journals in the same transaction.
+- Allocate purchase landed cost, post sales shipping to its configured account, and record representative commissions on invoices.
+- Add outstanding invoice totals, per-type invoice form settings, and HTML/PDF printing with saved templates and A4, A5 and thermal layouts.
+
+### Phase 3
+- Add a cheque status state machine (`ChequeService.ChangeStatus`), batch status change endpoint and a block on status changes of trust cheques; the single change-status endpoint now goes through the same rules.
+- Fix the cheque status controller: the counter account created from an external code was lost (passed by value) and an error response was followed by the accounting operation anyway.
+- Fix swallowed errors in cheque services (a failed status update returned `nil` after rolling back).
+- Add trust (amanati) cheques without any journal, Sayad id validation, payment allocations (`/payment-allocations`) with exact decimal math and row locks, bank fees and POS settlement with balanced journals (`/treasury`).
+- Protect invoices: an invoice with payment allocations or order links cannot be deleted, and editing an invoice keeps the allocated amounts.
+- Add `bank_fee_account_code` to settings.
+
+### Phase 4
+- Add warehouse transfers (issue on create, receipt on receive, no journal), consignments with partial returns, expensed goods, stock takes that book surplus/shortage, and barcode helpers (scale barcode parsing, EAN-13 check digit), exposed under `/inventory-ops`.
+- Operations reuse `InventoryService.Create` in one shared transaction with product row locks; their sheet types are chosen in the settings.
+- Add pure, tested rules: transfer validation, consignment return planning, stock-take differences, reorder suggestion.
+
+### Phase 5
+- Add installment contracts (receivable/payable) with a tested schedule engine (total, annual simple and reducing-balance interest; the last installment absorbs rounding so the items always add up exactly), late penalty and status derivation.
+- Add `/installment-contracts` (CRUD, preview) and `/installment-items` (pay, overdue). Paying links a real payment/receipt to installments with row locks; money used for installments is excluded from invoice allocations.
+- Interest is booked once as its own journal when the contract is created (requires `installment_income_account_code` / `installment_expense_account_code` in settings; creation is rejected instead of skipping the interest).
+
+### Phase 6 (partial)
+- Add period locks: `JournalService` create/update/delete now reject journals dated on or before the book's lock date (opening/closing journals are exempt), so every module that posts through journals is covered.
+- Permanent (`absolute`) journals can no longer be edited or deleted through `JournalService`; `POST /journal-ops/finalize` makes accepted/pending journals permanent up to a date (dry run unless `confirm=true`).
+- Add a report-only reconciliation engine with six rules (unbalanced journal, journal without lines, orphan line, invoice without journal, overpaid invoice, installment total mismatch) under `/reconciliation`.
+
+### Phase 7 (partial)
+- Add read-only reports on the existing `/reports` group: sales by customer/visitor/product/category/invoice, sold products, visitors with commission, monthly sales on the Jalali calendar, profit per invoice/product/customer, price list, stock valuation and per-user saved reports. All are paged server-side and default to the current Jalali month.
+- Profit uses the cost recorded on the inventory records of the sale (the invoice line `cost_price` field is never filled) and reports how many records still have no calculated cost.
+- Add a dependency-free Jalali calendar conversion with tests and `mahak-roadmap/tools/check_go_duplicates.py`, a duplicate-declaration scan for use without a Go toolchain.
+
+### Phase 8 (partial)
+- Add reminders generated from cheque due dates, installments and notes (idempotent key per source and due date, snooze/done, ghost reminders closed automatically), personal notes, per-user settings and dashboard layout.
+- Add per-company database backups with `pg_dump` (custom format, the password goes through `PGPASSWORD`), validated file names that cannot escape the backup directory or cross tenants, download, delete and a retention policy. Restoring is deliberately not automated.
+- Add invoice due dates (`due_date`, saved on update) and person birth dates; reminders now also cover unsettled invoices and birthdays, and the look-ahead days default to the user's `reminder_days_before` setting.
+- Add `GET /phonebook` (phone numbers from person addresses, wildcard-safe search).
+- Add backup restore (`POST /backups/{name}/restore`): requires the file name as confirmation, takes a safety backup of the current data first, runs `pg_restore --single-transaction` and refreshes the backup list afterwards.
+- Add an opt-in daily backup scheduler (`BACKUP_AUTO_ENABLED=true`) with the retention policy; add `postgresql-client` to the Docker image.
+
+### Phase 9 (partial)
+- Add an audit trail: `AuditMiddleware` on `/v1` records every POST/PUT/PATCH/DELETE (user, route, redacted body, status, IP); invoice edits also store before/after snapshots and the changed fields. `GET /audit-logs` filters by user, resource, record and date. The application has no method that edits or deletes audit entries.
+- Add a login log in the public schema (successful and failed attempts) and `GET /login-logs`.
+- Add per-user limits (max discount percent, max invoice amount, max age of an editable invoice) enforced when creating and editing invoices, managed through `/member-limits`.
+- Add the permission matrix (`/permissions/matrix/{role}`, evaluated with the same Casbin key-match functions) and default roles (accountant, storekeeper, seller) via `/permissions/seed-default-roles`, which never changes a role that already has policies.
+
+### Phase 10 (backend)
+- Add production: versioned formulas (editing saves the next version and retires the old one; loops and over-deep nesting are rejected), alternative materials, allowed material waste, multi-level expansion of semi-finished products, estimates with shortages and cost, and production orders.
+- Finalizing an order books everything in one transaction: materials leave the warehouse, labor and overhead are charged to work in process, and the finished goods are received at their full cost (which also updates the product's mean cost). Fixed analysis books the formula consumption, variable analysis the real one.
+- Add `GET /reports/production` with the cost per product and the planned-vs-actual consumption per material.
+
+### Phase 11 (backend)
+- Add fixed assets: groups with their accounts, an editable depreciation-rate table (no legal rates are shipped), assets linkable to their purchase invoice, and a monthly depreciation run on the Jalali calendar with preview (straight-line, declining balance, sum-of-years-digits, units produced; part-months are prorated by days and the last month of the life absorbs rounding so the total is exactly cost minus salvage).
+- A run books one journal for all assets (per-group expense/accumulated lines); an asset is depreciated at most once per period and periods must be run in order.
+- Add capital and ordinary repairs (capital repairs raise the cost), disposal by sale or scrap with gain/loss and depreciation up to the disposal date, `GET /reports/asset-statement` and the `asset_depreciation_mismatch` reconciliation rule.
+
+### Phase 12 (backend)
+- Add payroll: employees, pay decrees (no overlap), attendance (present, absent, paid/unpaid leave, mission, holiday), bonuses and penalties, configurable pay items with formulas, and the monthly payroll run.
+- Formulas use a small safe expression language with exact decimals (arithmetic, comparisons, min, max, round, floor, ceil, abs, if) that cannot call anything else and is limited in size and nesting; it is validated when a pay item is saved.
+- No legal value is built in: insurance rates, the insurable ceiling, overtime multiplier, tax exemption and the progressive tax brackets are yearly editable data. A payroll run fails with a clear message when a required parameter is missing; everything must be confirmed by an HR/tax expert before use.
+- A run can be previewed, recalculated while it is a draft, locked (posts the payroll journal with a per-employee payable and locks attendance, bonuses and payslips of the month) and paid (debits the payables, credits the bank). Payslips and the monthly insurance list are available as data.
 - Add a Persian, English, and Arabic person-group management page.
 - Add price-level management and cheque-book/leaf management screens in Persian, English, and Arabic.
 - Add cheque-book updates and leaf issuance to an existing cheque, with checks against reusing a cheque or leaf.

@@ -48,7 +48,7 @@ function CreateUnit({onClose, editState, open, loading, onSave}) {
     return (
         <Dialog fullWidth={true} maxWidth={'xs'} onClose={handleClose} aria-labelledby="customized-dialog-title" open={open}>
             <DialogTitle id="customized-dialog-title">
-                {t(`${tPrefix}${!!editState ? ".edit-title" : ".create-title"}`)}
+                {t(`${tPrefix}${editState ? ".edit-title" : ".create-title"}`)}
             </DialogTitle>
             <DialogContent dividers>
                 <div style={{display: 'flex', flexDirection: 'row', alignItems: 'flex-end', justifyContent:'space-between'}}>

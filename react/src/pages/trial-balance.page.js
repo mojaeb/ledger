@@ -13,7 +13,6 @@ import { getAccountByIdURL, trialBalanceURL } from '../utils/urls'
 import useRouteName from '../utils/hooks/useRouteName'
 import Typography from '@mui/material/Typography'
 
-// TODO handle null item in trial balance report
 export const useStyles = makeStyles()((theme) => ({
     middlePaper: {
         margin: '15px 0',
@@ -154,7 +153,7 @@ const useFooterStyles = makeStyles()(theme => ({
     footerNumber: {
         backgroundColor: theme.palette.lightPrimary,
         padding: '4px 10px',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
     },
 }))
 
@@ -163,10 +162,11 @@ const FooterTrialBalance = ({ data, sixColumn }) => {
     const { t } = useEnv()
     const { classes } = useFooterStyles()
 
-    const totals = data.accounts && data.accounts.reduce((acc, curr) => {
-        if (curr && curr['balance'] > 0) {
+    const accounts = Array.isArray(data?.accounts) ? data.accounts.filter(Boolean) : []
+    const totals = accounts.reduce((acc, curr) => {
+        if (curr.balance > 0) {
             acc.total_credits += curr['balance']
-        } else if (curr && curr['balance'] < 0) {
+        } else if (curr.balance < 0) {
             acc.total_debits += curr['balance']
         }
         return acc

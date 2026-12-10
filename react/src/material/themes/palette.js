@@ -1,16 +1,16 @@
-/** Devias Kit inspired palette — https://github.com/devias-io/material-kit-react (MIT) */
+/** Flat palette: solid blue + neutral greys (inspired by Iranian accounting suites: Mahak / Holoo / Sepidar) */
 
 export const neonBlue = {
-  50: '#ecf0ff',
-  100: '#dde3ff',
-  200: '#c2cbff',
-  300: '#9ca7ff',
-  400: '#7578ff',
-  500: '#635bff',
-  600: '#4e36f5',
-  700: '#432ad8',
-  800: '#3725ae',
-  900: '#302689',
+  50: '#eef4fd',
+  100: '#d7e5fa',
+  200: '#aec9f3',
+  300: '#7ba6ea',
+  400: '#4a82dd',
+  500: '#1f5bc9',
+  600: '#1a4ca8',
+  700: '#153d87',
+  800: '#112f69',
+  900: '#0c2250',
 }
 
 export const stormGrey = {
@@ -43,5 +43,3 @@ export const california = {
   500: '#fb9c0c',
   600: '#de7101',
 }
-
-export const primaryColor = neonBlue

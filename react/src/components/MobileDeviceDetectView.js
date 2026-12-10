@@ -2,7 +2,6 @@ import React from 'react'
 import useDeviceDetect from '../utils/hooks/useDeviceDetect'
 import { primaryColor } from '../material/themes/light.theme'
 import CloudIcon from '@mui/icons-material/Cloud'
-import { Typography } from '@mui/material'
 
 
 function MobileDeviceDetectView({children}) {
@@ -30,11 +29,11 @@ function MobileDeviceDetectView({children}) {
                     <CloudIcon color={'#fff'}/>&nbsp;&nbsp;
                     <b style={{fontSize: 20}}>ابرداریک</b>
                 </div>
-                <div style={{backgroundColor:'#00000033', margin: 10, padding: 10, borderRadius: 8,color: '#fff', fontSize: 20, textShadow: '1px 1px 1px #000', textAlign: 'center'}}>
+                <div style={{backgroundColor:'#00000033', margin: 10, padding: 10, borderRadius: 0,color: '#fff', fontSize: 20, textShadow: '1px 1px 1px #000', textAlign: 'center'}}>
                     <b>نسخه موبایل در حال توسعه است تا آن زمان از نسخه دسکتاپ استفاده نمایید</b>
                 </div>
                 <div style={{padding: 20, display: 'flex', flexDirection: 'row', justifyContent: 'center'}}>
-                    <b style={{padding: '1px 15px', textShadow: '0 0 black', fontSize: 12, boxShadow: '0px 0px 5px #00000044', backgroundColor: '#fff', borderRadius: 5}}>Darikcloud v0.5</b>
+                    <b style={{padding: '1px 15px', textShadow: '0 0 black', fontSize: 12, boxShadow: '0px 0px 5px #00000044', backgroundColor: '#fff', borderRadius: 0}}>Darikcloud v0.5</b>
                 </div>
             </div>
         )

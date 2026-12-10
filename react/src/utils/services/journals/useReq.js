@@ -1,15 +1,16 @@
+import { useCallback } from 'react'
 import { useSelector } from 'react-redux'
 import Axios from 'axios'
 import { useTranslation } from 'react-i18next'
 import { useSnackbar } from 'notistack'
 
 
-export const HTTP_RESPONSE_STATUS = {
+const HTTP_RESPONSE_STATUS = {
     create: 201,
     conflict: 409,
 
 }
-export const METHODS = {
+const METHODS = {
     'post': 'POST',
     'delete': 'DELETE',
     'update': 'PUT',
@@ -25,7 +26,7 @@ export default function useReq() {
     const { enqueueSnackbar } = useSnackbar()
 
 
-    const get = (
+    const get = useCallback((
         url,
         method = 'get',
         data = {},
@@ -45,13 +46,13 @@ export default function useReq() {
                 data,
             })
                 .then(res => {
-                    if (res.status === HTTP_RESPONSE_STATUS.create) {
+                    if (res.status === HTTP_RESPONSE_STATUS.create && typeof res.data?.message === 'string' && res.data.message.trim()) {
                         enqueueSnackbar(
                             res.data.message,
                             { variant: 'success' },
                         )
                     }
-                    if (method.toUpperCase() === METHODS.delete) {
+                    if (method.toUpperCase() === METHODS.delete && typeof res.data?.message === 'string' && res.data.message.trim()) {
                         enqueueSnackbar(
                             res.data.message,
                             { variant: 'success' },
@@ -83,7 +84,7 @@ export default function useReq() {
                     }
                 })
         })
-    }
+    }, [enqueueSnackbar, t, tenant, token, zoneAddress])
 
 
     return [get]

@@ -13,7 +13,7 @@ const useStyles = makeStyles()(theme => ({
         alignItems: 'center',
     },
     tabItem: {
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         marginBottom: 0,
         borderBottomLeftRadius: 0,
         borderBottomRightRadius: 0,
@@ -65,7 +65,7 @@ const useStyles = makeStyles()(theme => ({
     },
     addButton: {
         padding: 2,
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         backgroundColor: alpha(theme.palette.primary.main, 0.1),
         '&:disabled': {
             backgroundColor: theme.palette.grey[200],
@@ -89,7 +89,7 @@ const useStyles = makeStyles()(theme => ({
             alpha(theme.palette.primary.main, 0.2)
         ),
         padding: 1,
-        borderRadius: 3,
+        borderRadius: 0,
 
     },
 }))

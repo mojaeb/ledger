@@ -45,4 +45,5 @@ const DeleteActionDialog = forwardRef(({ name, placeholder, onSuccessDelete, loa
         />
     )
 })
+DeleteActionDialog.displayName = 'DeleteActionDialog'
 export default DeleteActionDialog

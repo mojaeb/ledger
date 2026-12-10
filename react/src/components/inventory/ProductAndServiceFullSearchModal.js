@@ -31,7 +31,7 @@ const useProductFullSearchStyle = makeStyles()(theme => ({
     leftSheet: {
         backgroundColor: theme.palette.mode === "dark" ? alpha(theme.palette.background.default, 0.6): theme.palette.grey[100],
         margin: 10,
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         width: '30%',
         display: 'flex',
         flexDirection: 'column',
@@ -55,7 +55,7 @@ const useProductFullSearchStyle = makeStyles()(theme => ({
     categoryItem: {
         backgroundColor: alpha(theme.palette.primary.main, 0.13),
         color: theme.palette.mode === "dark" ? theme.palette.common.white : theme.palette.primary.main,
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         margin: 5,
         padding: 7,
         flex: '1 1 auto',
@@ -69,7 +69,7 @@ const useProductFullSearchStyle = makeStyles()(theme => ({
         color: theme.palette.common.white,
         margin: 5,
         padding: 5,
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         display: 'flex', flexDirection: 'row',
         alignItems: 'center'
     },
@@ -82,7 +82,7 @@ const useProductFullSearchStyle = makeStyles()(theme => ({
 
 
 
-const ProductAndServiceFullSearchModal = ({open, onClose, onChange}) => {
+const ProductAndServiceFullSearchModal = ({open, onClose, onChange, excludeServices = true}) => {
     const { classes } = useProductFullSearchStyle()
     const [searchText, setSearchText] = useState('')
     const [categoryData, setCategoryData] = useState({data : [], filters: {value: ""}} )
@@ -130,7 +130,7 @@ const ProductAndServiceFullSearchModal = ({open, onClose, onChange}) => {
         if (open) {
             if (searchText.length > 1 || searchText.length === 0) {
                 playLoading()
-                req(fastSearchProductURL(searchText, selectedCategoryId, true))
+                req(fastSearchProductURL(searchText, selectedCategoryId, excludeServices))
                     .then(res => {
                         setList(res.data.data)
                         stopLoading()
@@ -140,7 +140,7 @@ const ProductAndServiceFullSearchModal = ({open, onClose, onChange}) => {
             handleGetCategories()
         }
 
-    }, [searchText, open, categoryStackHistory])
+    }, [searchText, open, categoryStackHistory, excludeServices])
 
 
     // reset all states to initial state

@@ -293,6 +293,11 @@ func (service *TransferMoneyService) DeleteById(id uint, tenantId int) int {
 		schemaHelper.Rollback(tx)
 		return -1
 	}
+	if err = ensureJournalMutable(tx, transfer.JournalId); err != nil {
+		schemaHelper.Rollback(tx)
+		utils.Log("error", err.Error())
+		return -1
+	}
 	err = tx.Delete(&models.Transaction{}, "journal_id=?", transfer.JournalId).Error
 	if err != nil {
 		utils.Log("error", err.Error())

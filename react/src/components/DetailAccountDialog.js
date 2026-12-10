@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import { makeStyles } from 'tss-react/mui'
-import { blue } from '@mui/material/colors'
 import {
     Modal,
     Grid,
@@ -78,7 +77,7 @@ const useStyles = makeStyles()(theme => {
                 display: 'inline-block',
                 fontWeight: 'bold',
                 backgroundColor: '#00000014',
-                borderRadius: 5
+                borderRadius: 0
             },
         },
         listItem: {
@@ -94,7 +93,7 @@ const useStyles = makeStyles()(theme => {
             background: theme.palette.lightPrimary,
             padding: 10,
             marginTop: 10,
-            borderRadius: theme.shape.borderRadius
+            borderRadius: 0
         },
         paperSheet: {
             width: 400,
@@ -146,9 +145,6 @@ function DetailAccountDialog(props) {
 
     const handleGoToTurnover = () => {
         redirect(`/panel/reports/turnover?id=${props.data.selected && props.data.selected.id}`)
-    }
-    const handleGoJournalsList = () => {
-        redirect(`/panel/reports/turnover?id=${props.data.selected && props.data.selected.id}&name=${props.data.selected && props.data.selected.name}`)
     }
 
     return (

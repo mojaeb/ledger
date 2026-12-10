@@ -3,7 +3,6 @@ package models
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"goledger/goledger-core/commons"
 	"goledger/goledger-core/error_messages"
 	"math"
@@ -43,6 +42,8 @@ type Invoice struct {
 	RefNumber            string          `json:"ref_number"`
 	VisitorId            uint64          `json:"visitor_id"`
 	Visitor              *ExtraAccount   `json:"visitor,omitempty" gorm:"foreignKey:VisitorId"`
+	CommissionPercent    *float64        `json:"commission_percent,omitempty"`
+	CommissionAmount     float64         `json:"commission_amount"`
 	BookId               uint64          `json:"book_id"`
 	Book                 *Book           `json:"book" gorm:"foreignKey:BookId"`
 	ContactName          string          `json:"contact_name,omitempty"`
@@ -55,6 +56,16 @@ type Invoice struct {
 	IsAutomatic          bool            `json:"is_automatic"`
 	PayedAmount          float64         `json:"payed_amount"`
 	IsCleared            bool            `json:"is_cleared"`
+	// phase 2
+	PriceLevelId     uint64  `json:"price_level_id,omitempty" gorm:"index"`
+	ShippingAmount   float64 `json:"shipping_amount"`
+	ExtraCostAmount  float64 `json:"extra_cost_amount"`
+	CounterpartyName string  `json:"counterparty_name,omitempty"`
+	// DueDate is when the unsettled amount is due (used by reminders)
+	DueDate *time.Time `json:"due_date,omitempty" gorm:"index"`
+	// Version is the optimistic-lock counter: every update must send the version it read.
+	Version          int     `json:"version" gorm:"default:1"`
+	SourceProformaID *uint64 `json:"source_proforma_id,omitempty" gorm:"index"`
 }
 
 func (invoice *Invoice) BeforeCreate(db *gorm.DB) error {
@@ -131,6 +142,8 @@ type InvoiceLine struct {
 	Book                        *Book            `json:"book" gorm:"foreignKey:BookId"`
 	CostPrice                   float64          `json:"cost_price"`
 	Inventory                   float64          `json:"inventory"`
+	// LandedCostShare is this line's share of the purchase invoice extra costs (freight, customs, ...)
+	LandedCostShare float64 `json:"landed_cost_share"`
 }
 
 type InvoiceType int
@@ -144,19 +157,22 @@ const (
 )
 
 func (invoice *Invoice) CalculateAmounts(db *gorm.DB) ([]uint64, error) {
+	return invoice.CalculateAmountsWithRounding(db, DecimalRoundNone)
+}
 
+func (invoice *Invoice) CalculateAmountsWithRounding(db *gorm.DB, mode DecimalRoundType) ([]uint64, error) {
 	var ids []uint64
 	invoice.TaxAmount = 0
 	invoice.DiscountAmount = 0
 	invoice.Amount = 0
 	invoice.RoundAmount = 0
-	invoice.TotalGoodsAmount = 0
+	invoice.TotalServiceAmount = 0
 	invoice.TotalGoodsAmount = 0
 	invoice.AfterDiscountAmount = 0
 	invoice.BeforeDiscountAmount = 0
 	invoice.PayedAmount = 0
 	for _, line := range invoice.Lines {
-		err := line.CalculateInvoiceLine(db)
+		err := line.CalculateInvoiceLineWithRounding(db, mode)
 		if err != nil {
 			return ids, err
 		}
@@ -180,10 +196,14 @@ func (invoice *Invoice) CalculateAmounts(db *gorm.DB) ([]uint64, error) {
 }
 
 func (line *InvoiceLine) CalculateInvoiceLine(db *gorm.DB) error {
+	return line.CalculateInvoiceLineWithRounding(db, DecimalRoundNone)
+}
 
-	res2B, _ := json.Marshal(line)
-	fmt.Println(string(res2B))
-
+func (line *InvoiceLine) CalculateInvoiceLineWithRounding(db *gorm.DB, mode DecimalRoundType) error {
+	roundAmount := math.Round
+	if mode == DecimalRoundTruncate {
+		roundAmount = math.Trunc
+	}
 	if line.DiscountAmount <= 0 {
 		line.DiscountAmount = 0.00
 	}
@@ -321,6 +341,7 @@ func (line *InvoiceLine) CalculateInvoiceLine(db *gorm.DB) error {
 	line.DiscountAmount = roundAmount(line.DiscountAmount)
 	line.AfterDiscountAmount = line.BeforeDiscountAmount - line.DiscountAmount
 
+	line.TaxAmount = 0
 	if line.Meta != nil {
 		taxes, err := castTaxes(*line.Meta)
 		if err != nil {
@@ -363,10 +384,6 @@ func castTaxes(meta commons.JSONB) ([]Tax, error) {
 		return taxes, nil
 	}
 	return nil, nil
-}
-
-func roundAmount(inputAmount float64) float64 {
-	return math.Round(inputAmount)
 }
 
 func createProductByExternalCode(externalCode string, title string, isService bool, unitId uint64, ignoreTax bool, meta *commons.JSONB, tx *gorm.DB) (*Product, error) {

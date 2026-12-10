@@ -1,8 +1,7 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { makeStyles } from 'tss-react/mui'
 import IconButton from '@mui/material/IconButton'
 import FileCopyOutlinedIcon from '@mui/icons-material/FileCopyOutlined';
-import fd from 'react-copy-to-clipboard'
 import { CopyToClipboard } from 'react-copy-to-clipboard/lib/Component'
 import useTheme from '@mui/material/styles/useTheme'
 const useStyles = makeStyles()(theme => ({
@@ -15,7 +14,7 @@ const useStyles = makeStyles()(theme => ({
         backgroundColor: theme.palette.lightPrimary,
         padding: '4px 10px',
         display: 'inline-block',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         transition: '0.5s',
         marginRight: 10,
         fontSize: 15,

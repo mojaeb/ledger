@@ -68,7 +68,7 @@ const useStyles = makeStyles()((theme) => {
             justifyContent: 'center',
             alignItems: 'center',
             padding: 25,
-            borderRadius: theme.shape.borderRadius,
+            borderRadius: 0,
         },
         addButton: { padding: 10 },
         article: {
@@ -557,6 +557,7 @@ export const ReceiveAndPayHeader = (
                             size={'small'}
                             placeholder={`شخص *`}
                             uri={getExtraAccountByTypeURL}
+                            cursorPagination
                             linkParams={'person'}
                             value={person.extraAccount}
                             setItem={onSelectPerson}
@@ -739,7 +740,7 @@ export const ReceiveAndPayRecords = ({ onAddArticle, articles, onDeleteArticle, 
                                                                         onChange={e => onUpdateArticle(articleIndex, inputField.key, e.target.value)}
                                                                     />
                                                                 )
-                                                            case FIELD_INPUT_TYPE.searchable:
+                                                            case FIELD_INPUT_TYPE.searchable: {
                                                                 const searchablePlaceholder = t(`receive-and-pay.articles.placeholders.${replacementSearchableListTarget || inputField.key}`)
                                                                 return (
                                                                     <SearchableList
@@ -751,6 +752,7 @@ export const ReceiveAndPayRecords = ({ onAddArticle, articles, onDeleteArticle, 
                                                                         isDefaultStyle={false}
                                                                         required={inputField.required}
                                                                         uri={getExtraAccountByTypeURL}
+                                                                        cursorPagination
                                                                         linkParams={replacementSearchableListTarget ? replacementSearchableListTarget : inputField.target}
                                                                         childBy={i => i.name}
                                                                         style={{ width: '100%' }}
@@ -759,6 +761,7 @@ export const ReceiveAndPayRecords = ({ onAddArticle, articles, onDeleteArticle, 
                                                                     />
 
                                                                 )
+                                                            }
                                                             case FIELD_INPUT_TYPE.date:
                                                                 return (
                                                                     <MomentDatePicker
@@ -797,7 +800,7 @@ export const ReceiveAndPayRecords = ({ onAddArticle, articles, onDeleteArticle, 
                             )
                         })}
                     </div>
-                    {!Boolean(articles.length) ? (
+                    {!articles.length ? (
                         <HelperReplacement
                             pageType={pageType}
                             onAdd={handleOpenMenu}
@@ -864,7 +867,7 @@ const useLockChequeSheetStyle = makeStyles()(theme => ({
     },
     helperTextSheet: {
         backgroundColor: theme.palette.background.paper,
-        borderRadius: 50,
+        borderRadius: 0,
         display: 'flex',
         flexDirection: 'row-reverse',
         alignItems: 'center',
@@ -875,7 +878,7 @@ const useLockChequeSheetStyle = makeStyles()(theme => ({
     },
     helper: {
         backgroundColor: theme.palette.primary.main,
-        borderRadius: '50%',
+        borderRadius: 0,
         height: 10,
         width: 10,
         display: 'flex',

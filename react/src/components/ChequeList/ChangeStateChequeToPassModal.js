@@ -102,6 +102,7 @@ const ChangeStateChequeToPassModal = ({open, onCancel, onSave, loading, isPayabl
                             setItem={setExtraAccount}
                             childBy={ch => `${ch.code} ${ch.name}`}
                             uri={getExtraAccountByTypeURL}
+                            cursorPagination
                             linkParams={CODE_FOR_PAYMENT_TYPES[type]}
                         />
                     </div>

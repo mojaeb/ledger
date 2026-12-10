@@ -1,5 +1,7 @@
 {
   "ReportServerError": "مشکل در ارتباط با سرویس چاپ",
+  "PersonBlacklisted": "این شخص در فهرست سیاه است و امکان صدور فاکتور فروش یا ثبت سند دستی برای او وجود ندارد.",
+  "CreditLimitExceeded": "با این فروش، سقف اعتبار شخص رد می‌شود.",
   "AccountAndExtraAccountTypeRelationError": "حساب {%s} با نوع حساب تفصیلی {%s} در ارتباط نیست",
   "AccountGroupCode": "کد نوع حساب",
   "AccountGroupNotFoundWithCode": "نوع حساب با کد {%s} در سیستم ثبت نشده است",

@@ -7,7 +7,6 @@ import Paper from '@mui/material/Paper'
 import { useTranslation } from 'react-i18next'
 import propTypes from 'prop-types'
 import PdfGenerator from '../PdfGenerator'
-import BackdropGreyBox from './BackdropGreyBox'
 
 
 export default function PageHeader(
@@ -37,7 +36,7 @@ export default function PageHeader(
                 <Button variant={'contained'} color={'primary'}
                         onClick={onClickReport}>{t('chequeList.header.filter')}</Button>
                 &nbsp;&nbsp;
-                {Boolean(onClickFilter) ? (
+                {onClickFilter ? (
                     <div>
                         <IconButton size={'small'} onClick={onClickFilter}>
                             <SvgIcon style={{ margin: 5 }} color={'primary'}>

@@ -22,6 +22,7 @@ const ACCOUNT_FIELDS = [
     { key: 'tax_account_code', labelKey: 'tax' },
     { key: 'people_account_code', labelKey: 'people' },
     { key: 'cash_account_code', labelKey: 'cash' },
+    { key: 'shipping_account_code', labelKey: 'shipping' },
     { key: 'bank_account_code', labelKey: 'bank' },
     { key: 'receivable_docs_account_code', labelKey: 'receivable_docs' },
     { key: 'payable_docs_account_code', labelKey: 'payable_docs' },

@@ -256,6 +256,7 @@ export const ChequeModalsProvider = React.forwardRef(({ children, selectedCheque
         </React.Fragment>
     )
 })
+ChequeModalsProvider.displayName = 'ChequeModalsProvider'
 
 
 // import React, { useEffect, useRef, useState } from 'react'

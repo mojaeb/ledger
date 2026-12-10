@@ -52,6 +52,9 @@ func (controller *ChequesController) Initialize(router *echo.Group, db *gorm.DB)
 	router.DELETE("/:id", controller.delete)
 	router.POST("/search", controller.findAll, middlewares.PaginationMiddleware, middlewares.OrderingMiddleware, middlewares.FilteringMiddlerware)
 	router.POST("/change-status/:id", controller.changeStatus)
+	router.POST("/batch-change-status", controller.batchChangeStatus)
+	router.POST("/trust", controller.createTrust)
+	router.DELETE("/trust/:id", controller.deleteTrust)
 
 }
 
@@ -293,29 +296,18 @@ func (controller *ChequesController) changeStatus(c echo.Context) error {
 			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
 	}
 
-	switch model.Status {
-	case models.ChequePassed:
-		//err = checkExtraAccountCode(c, model, controller, tenantId, err)
-		//if err != nil {
-		//	return err
-		//}
-		err = controller.service.PassCheque(uint64(id), model.DateTime, model.ExtraAccountCode, model.EntranceType, tenantId)
-		break
-	case models.ChequeTransferedToBank:
-		err = checkExtraAccountCode(c, model, controller, tenantId, err)
-		if err != nil {
-			return err
+	if model.Status == models.ChequeTransferedToBank {
+		// resolve (or create) the counter account first; a response was already written when it returns true
+		if handled := resolveChequeExtraAccount(c, &model, controller, tenantId); handled {
+			return nil
 		}
-		err = controller.service.PassingProgressCheque(uint64(id), model.DateTime, model.ExtraAccountCode, tenantId)
-		break
-	case models.ChequeGivenBack:
-		err = controller.service.GiveBackCheque(uint64(id), model.DateTime, tenantId)
-		break
-	case models.ChequeReceived:
-		err = controller.service.BackToReceiveStatus(uint64(id), uint64(tenantId))
-		break
-
 	}
+	err = controller.service.ChangeStatus(uint64(id), services.ChequeStatusChange{
+		Status:           model.Status,
+		DateTime:         model.DateTime,
+		ExtraAccountCode: model.ExtraAccountCode,
+		EntranceType:     model.EntranceType,
+	}, tenantId)
 
 	if err != nil {
 		utils.Log("error", err)
@@ -335,38 +327,145 @@ func (controller *ChequesController) changeStatus(c echo.Context) error {
 		Message:      message})
 }
 
-func checkExtraAccountCode(c echo.Context, model ChequeStatusDTo, controller *ChequesController, tenantId int64, err error) error {
-	if model.ExtraAccountCode <= 0 {
-		model.ExternalCode = strings.Trim(model.ExternalCode, " ")
-		model.ExternalName = strings.Trim(model.ExternalName, " ")
-		if model.ExternalCode != "" && model.ExternalName != "" {
-			extraAccountService := services.NewExtraAccountService(controller.service.DB)
-
-			exAccount, err := extraAccountService.CreateByExternalCode(model.EntranceType,
-				model.ExternalCode,
-				model.ExternalName,
-				model.ExternalMeta,
-				uint64(tenantId),
-				nil)
-			if err != nil {
-				utils.Log("error", err.Error())
-				return c.JSON(500, commons.ApiResponse{Data: nil,
-					Message: controller.localization.LoadMessage(c, err.Error())})
-			} else if exAccount == nil {
-				err = errors.New(error_messages.ExtraAccountNotFound)
-				utils.Log("error", err.Error())
-
-				return c.JSON(400, commons.ApiResponse{Data: nil,
-					Message: controller.localization.LoadMessage(c, err.Error())})
-			}
-			model.ExtraAccountCode = uint64(exAccount.Code)
-
-		} else {
-			err = errors.New(error_messages.ExtraAccountNotFound)
-			utils.Log("error", err.Error())
-			return c.JSON(400, commons.ApiResponse{Data: nil,
-				Message: controller.localization.LoadMessage(c, err.Error())})
-		}
+// resolveChequeExtraAccount makes sure model.ExtraAccountCode is set, creating the external account when only
+// its code/name were sent. It returns true when an error response has already been written to the client.
+func resolveChequeExtraAccount(c echo.Context, model *ChequeStatusDTo, controller *ChequesController, tenantId int64) bool {
+	if model.ExtraAccountCode > 0 {
+		return false
 	}
-	return nil
+	model.ExternalCode = strings.Trim(model.ExternalCode, " ")
+	model.ExternalName = strings.Trim(model.ExternalName, " ")
+	if model.ExternalCode == "" || model.ExternalName == "" {
+		err := errors.New(error_messages.ExtraAccountNotFound)
+		utils.Log("error", err.Error())
+		_ = c.JSON(400, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, err.Error())})
+		return true
+	}
+	extraAccountService := services.NewExtraAccountService(controller.service.DB)
+	exAccount, err := extraAccountService.CreateByExternalCode(model.EntranceType,
+		model.ExternalCode,
+		model.ExternalName,
+		model.ExternalMeta,
+		uint64(tenantId),
+		nil)
+	if err != nil {
+		utils.Log("error", err.Error())
+		_ = c.JSON(500, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, err.Error())})
+		return true
+	}
+	if exAccount == nil {
+		err = errors.New(error_messages.ExtraAccountNotFound)
+		utils.Log("error", err.Error())
+		_ = c.JSON(400, commons.ApiResponse{Data: nil,
+			Message: controller.localization.LoadMessage(c, err.Error())})
+		return true
+	}
+	model.ExtraAccountCode = uint64(exAccount.Code)
+	return false
+}
+
+type chequeBatchRequest struct {
+	IDs              []uint64            `json:"ids"`
+	Status           models.ChequeStatus `json:"status"`
+	DateTime         *time.Time          `json:"datetime"`
+	ExtraAccountCode uint64              `json:"extra_account_code"`
+	EntranceType     string              `json:"entrance_type"`
+}
+
+// @Summary Change the status of many cheques at once (each cheque is its own transaction)
+// @Tags Cheque
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param request body chequeBatchRequest true "Cheque ids and target status"
+// @Success 200 {array} services.ChequeBatchItemResult
+// @Router /cheques/batch-change-status [post]
+// @Security OAuth2Password
+func (controller *ChequesController) batchChangeStatus(c echo.Context) error {
+	var request chequeBatchRequest
+	if err := c.Bind(&request); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	tenantId, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid tenant"})
+	}
+	if request.Status == models.ChequeTransferedToBank && request.ExtraAccountCode == 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": error_messages.ExtraAccountNotFound})
+	}
+	results, err := controller.service.BatchChangeStatus(request.IDs, services.ChequeStatusChange{
+		Status:           request.Status,
+		DateTime:         request.DateTime,
+		ExtraAccountCode: request.ExtraAccountCode,
+		EntranceType:     request.EntranceType,
+	}, tenantId)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, results)
+}
+
+// @Summary Register a trust (amanati) cheque: kept without any accounting effect
+// @Tags Cheque
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param cheque body models.Cheque true "Trust cheque"
+// @Success 201 {object} models.Cheque
+// @Router /cheques/trust [post]
+// @Security OAuth2Password
+func (controller *ChequesController) createTrust(c echo.Context) error {
+	tenantId, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid tenant"})
+	}
+	book, ok := c.Get("book").(*models.Book)
+	if !ok || book == nil || book.ID == 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid book"})
+	}
+	var cheque models.Cheque
+	if err := c.Bind(&cheque); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	if err := controller.service.CreateTrust(tenantId, book.ID, &cheque); err != nil {
+		if errors.Is(err, services.ErrInvalidTrustCheque) {
+			return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusCreated, cheque)
+}
+
+// @Summary Delete a trust cheque
+// @Tags Cheque
+// @Param X-TenantID header int true "X-TenantID"
+// @Param id path int true "Cheque ID"
+// @Success 204
+// @Router /cheques/trust/{id} [delete]
+// @Security OAuth2Password
+func (controller *ChequesController) deleteTrust(c echo.Context) error {
+	tenantId, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid tenant"})
+	}
+	book, ok := c.Get("book").(*models.Book)
+	if !ok || book == nil || book.ID == 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid book"})
+	}
+	id, err := utils.ConvertStringToInt(c.Param("id"))
+	if err != nil || id <= 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid id"})
+	}
+	if err := controller.service.DeleteTrust(tenantId, book.ID, uint64(id)); err != nil {
+		if errors.Is(err, services.ErrNotTrustCheque) {
+			return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		}
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.JSON(http.StatusNotFound, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	return c.NoContent(http.StatusNoContent)
 }

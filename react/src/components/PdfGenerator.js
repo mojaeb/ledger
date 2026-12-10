@@ -1,9 +1,7 @@
 import React from 'react'
-import { getJournalById } from '../utils/urls'
 import Print from '@mui/icons-material/Print'
 import IconButton from '@mui/material/IconButton'
 import useEnv from '../utils/useEnv'
-import useReq from '../utils/services/journals/useReq'
 import axios from 'axios';
 import useLoading from '../utils/hooks/useLoading'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -17,7 +15,7 @@ export const useGeneratePdf = () => {
     const {loading, playLoading, stopLoading} = useLoading()
     const {tenantId, token, zoneAddress, bookId} = useEnv()
 
-    const onClick = ({url, filters}) => {
+    const onClick = ({url, filters, onError, downloadName}) => {
         const urlWithParams = url && url.indexOf('?') > -1 ? (
             `${zoneAddress}/v1/${url}&output=pdf&bookId=${bookId}`
         ) : (
@@ -40,11 +38,22 @@ export const useGeneratePdf = () => {
             .then(response => {
                 const file = new Blob([response.data], {type: 'application/pdf'});
                 const fileURL = URL.createObjectURL(file);
-                window.open(fileURL, "_blank");
+                if (downloadName) {
+                    const link = document.createElement('a')
+                    link.href = fileURL
+                    link.download = downloadName
+                    document.body.append(link)
+                    link.click()
+                    link.remove()
+                    window.setTimeout(() => URL.revokeObjectURL(fileURL), 60_000)
+                } else {
+                    window.open(fileURL, "_blank")
+                }
                 stopLoading()
             })
             .catch(error => {
-                console.log(error);
+                if (onError) onError(error)
+                else console.log(error)
                 stopLoading()
             });
     }

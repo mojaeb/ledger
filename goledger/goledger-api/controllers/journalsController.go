@@ -77,6 +77,7 @@ func (controller *JournalsController) create(ctx echo.Context) error {
 			})
 	}
 	journal.TenantId = tenantId
+	journal.IsAutomatic = false
 
 	if ctx.QueryParam("datetime") != "" {
 		datetime, err := time.Parse(config.DateTimeFormat, ctx.QueryParam("datetime"))
@@ -273,6 +274,7 @@ func (controller *JournalsController) createByTemplate(c echo.Context) error {
 		} else {
 			//journal.BookID = book.(*models.Book).ID
 			journal.TenantId = tenantId
+			journal.IsAutomatic = false
 			result, err := controller.service.Create(*journal, nil)
 			if err != nil {
 				return response.NewBadRequestWithDatabaseLocalizeError(c, "journals_", err)
@@ -503,6 +505,7 @@ func (controller *JournalsController) update(c echo.Context) error {
 
 	journal.TenantId = tenantId
 	journal.Type = original.Type
+	journal.IsAutomatic = original.IsAutomatic
 	//if c.QueryParam("datetime") == "" || journal.Datetime.Year() == 0 {
 	//	journal.Datetime = time.Now()
 	//}

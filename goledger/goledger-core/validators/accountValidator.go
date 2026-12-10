@@ -2,14 +2,11 @@ package validators
 
 import (
 	"fmt"
-	"github.com/jinzhu/gorm"
 	"goledger/config"
 	"goledger/goledger-core/dtos"
 )
 
-type AccountValidator struct {
-	db *gorm.DB
-}
+type AccountValidator struct{}
 
 func (av *AccountValidator) ValidateAccount(account dtos.AccountDTO) (bool, map[string]int, interface{}) {
 

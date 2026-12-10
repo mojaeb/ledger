@@ -100,6 +100,7 @@ export default function ChangeChequeStatusToBankModal ({loading, onCancel, open,
                         setItem={setExtraAccount}
                         childBy={ch => `${ch.code} ${ch.name}`}
                         uri={getExtraAccountByTypeURL}
+                        cursorPagination
                         linkParams={RECEIVE_AND_PAY_TYPES.bank}
                     />
                 </div>

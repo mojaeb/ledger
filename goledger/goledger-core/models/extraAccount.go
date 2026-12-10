@@ -25,9 +25,12 @@ type ExtraAccount struct {
 	ExtraAccountType        *ExtraAccountType `json:"extra_account_type,omitempty" gorm:"foreignKey:id"`
 	PersonGroupID           *uint64           `json:"person_group_id,omitempty" gorm:"index"`
 	CreditLimit             float64           `json:"credit_limit,omitempty"`
+	CreditMode              string            `json:"credit_mode,omitempty" gorm:"type:varchar(10);default:warn"`
+	IsBlacklisted           bool              `json:"is_blacklisted" gorm:"default:false"`
 	DefaultSalePriceLevelID *uint64           `json:"default_sale_price_level_id,omitempty" gorm:"index"`
 	DefaultBuyPriceLevelID  *uint64           `json:"default_buy_price_level_id,omitempty" gorm:"index"`
 	CommissionPercent       float64           `json:"commission_percent,omitempty"`
+	BirthDate               *time.Time        `json:"birth_date,omitempty"`
 	Relations               []int             `json:"relations,omitempty" gorm:"-"`
 }
 

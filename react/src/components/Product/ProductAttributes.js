@@ -28,7 +28,7 @@ import NumberField from '../InputFields/NumberField'
 const useStyles = makeStyles()(theme => ({
     rightSheet: {
         backgroundColor: theme.palette.mode === "dark" ? theme.palette.background.default : theme.palette.grey[100],
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         maxHeight: '100%',
         minHeight: 500,
         [theme.breakpoints.down('md')]: {
@@ -94,7 +94,7 @@ const useStyles = makeStyles()(theme => ({
         padding: 14,
         marginRight: 15,
         lineHeight: 0,
-        borderRadius: '100%',
+        borderRadius: 0,
         color: theme.palette.primary.main,
         backgroundColor: alpha(theme.palette.primary.main, .2)
 
@@ -276,6 +276,7 @@ function ListSheet({list, setState, state}) {
                 {list.map(({ Icon, label, id }, index) => {
                     return (
                         <ListItem
+                            key={id}
                             button
                             classes={{selected: classes.selectedListItems}}
                             selected={state === id}

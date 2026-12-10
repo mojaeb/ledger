@@ -1,12 +1,10 @@
 import React from 'react';
 import {Pie} from 'react-chartjs-2';
-import { useTheme } from '@mui/material'
 
 // const {Pie} = React.lazy(() => import("react-chartjs-2"))
 
 
-export default function ChartSheet({data, isNegative, hasOther, colors}) {
-    const theme = useTheme();
+export default function ChartSheet({data, colors}) {
 
     const dataset = {
         labels: data.map(i => i['account_name']),

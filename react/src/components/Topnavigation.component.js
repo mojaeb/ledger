@@ -42,14 +42,14 @@ const useStyle = makeStyles()(theme => ({
         fontSize: '0.875rem',
         fontWeight: 600,
         padding: '0.375rem 1rem',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
     },
     version: {
         backgroundColor: theme.palette.mode === 'light'
             ? alpha(theme.palette.primary.main, 0.1)
             : alpha(theme.palette.primary.main, 0.2),
         color: theme.palette.primary.main,
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         padding: '2px 8px',
         margin: '0 10px',
         fontSize: '0.75rem',
@@ -68,7 +68,7 @@ const useStyle = makeStyles()(theme => ({
     betaBadge: {
         color: theme.palette.warning.main,
         backgroundColor: alpha(theme.palette.warning.main, 0.12),
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
         padding: '2px 10px',
         fontSize: '0.75rem',
         fontWeight: 600,

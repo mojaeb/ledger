@@ -40,14 +40,14 @@ const useMainStyles = makeStyles()((theme) => {
             alignItems: 'center',
             justifyContent: 'center',
             marginRight: 20,
-            borderRadius: theme.shape.borderRadius,
+            borderRadius: 0,
         },
         jalaliDate: {
             padding: "5px 10px",
             margin: 10,
             overflow: 'hidden',
             backgroundColor: alpha(theme.palette.primary.main, 0.1),
-            borderRadius: theme.shape.borderRadius,
+            borderRadius: 0,
             borderLeft: "5px solid " + theme.palette.primary.main,
         },
         gregory: {
@@ -55,7 +55,7 @@ const useMainStyles = makeStyles()((theme) => {
             margin: 10,
             overflow: 'hidden',
             backgroundColor: alpha(theme.palette.primary.main, 0.1),
-            borderRadius: theme.shape.borderRadius,
+            borderRadius: 0,
         }
     }
 })
@@ -121,7 +121,7 @@ const useStyles = makeStyles()(theme => ({
     coloredHelperBox: {
         width: 10,
         height: 10,
-        borderRadius: 2,
+        borderRadius: 0,
         display: 'inline-block',
     }
 }))

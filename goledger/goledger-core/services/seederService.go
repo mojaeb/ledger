@@ -13,7 +13,6 @@ import (
 	"goledger/utils"
 	"gorm.io/gorm"
 	"strings"
-	"time"
 )
 
 type SeederService struct {
@@ -855,65 +854,6 @@ func (service *SeederService) SeedFromJsonFiles(tenant *models.Tenant) (error, b
 	//}
 	schemaHelper.Commit(tx)
 	return nil, true
-}
-
-// create partition per tenant id
-func (service *SeederService) createPartitionTableForTenant(from time.Time, to time.Time) {
-	//db := service.DB
-	//fmt.Println("start to create partition for journals and transactions")
-	//tables := enums.NewTables()
-	//
-	//transactionsTbl := utils.GetTableSchema(service.TenantId, tables.Transactions)
-	//journalsTbl := utils.GetTableSchema(service.TenantId, tables.Journals)
-	//
-	//journalsPartition := fmt.Sprintf("journals_%d", 1)
-	//transactionsPartition := fmt.Sprintf("journals_%d", 1)
-	//
-	//q1 := db.Exec(fmt.Sprintf(queries.CrateTransactionTablePartitionQuery, transactionsPartition, transactionsTbl, from, to))
-	//
-	//if q1.Error != nil {
-	//	utils.Log("error", q1.Error)
-	//}
-	//
-	//q2 := db.Exec(fmt.Sprintf(queries.CreateJournalTablePartitionQuery, journalsPartition, journalsTbl, from, to))
-	//
-	//if q2.Error != nil {
-	//	utils.Log("error", q2.Error)
-	//}
-}
-
-/**
-* set value to postgres tables sequences .
-* @param sequenceTableName
-* @param model
-* @param gorm db
-* @param substituteValue
- */
-func setTableSequence(sequenceTableName string, model interface{}, db *gorm.DB, substituteValue int) {
-	//// sequence default value
-	//sequenceValue := 0
-	//
-	//// get max id from database and set sequenceValue field equal to max id
-	//scanError := db.Model(model).Select("max(id)").Row().Scan(&sequenceValue)
-	//
-	//// check error
-	//if scanError != nil {
-	//	// if there was an error , set sequenceValue equal to substituteValue
-	//	sequenceValue = substituteValue
-	//	utils.Log("error", scanError.Error())
-	//}
-	//
-	//if sequenceValue <= 0 {
-	//	sequenceValue = 1
-	//}
-	//
-	//// this query sets sequence number to CurrentValue column in postgres tables sequences
-	//query := fmt.Sprintf(`SELECT setval('%s', %d, true);`, string(sequenceTableName), sequenceValue)
-	//queryExec := db.Exec(query)
-	//
-	//if queryExec.Error != nil {
-	//	utils.Log("error", queryExec.Error)
-	//}
 }
 
 func (service *SeederService) getModelCount(tbl string, tenantId int64) int64 {

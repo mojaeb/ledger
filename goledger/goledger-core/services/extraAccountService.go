@@ -77,7 +77,7 @@ func (extraAccountService *ExtraAccountService) Create(extraAccount models.Extra
 		schemaHelper.Rollback(tx)
 		return nil, err
 	}
-	if err := ValidatePersonPriceSettings(tx, extraAccountType, extraAccount); err != nil {
+	if err := ValidatePersonPriceSettings(tx, extraAccountType, &extraAccount); err != nil {
 		schemaHelper.Rollback(tx)
 		return nil, err
 	}
@@ -195,7 +195,7 @@ func (extraAccountService *ExtraAccountService) DeleteById(id uint64, tenantId i
 }
 
 // This function returns array of ExtraAccounts
-func (extraAccountService *ExtraAccountService) FindAll(tenantId int, page uint, perPage uint, orderBy *commons.Ordering, filters *[]commons.Filtering) commons.ResultSet {
+func (extraAccountService *ExtraAccountService) FindAll(tenantId int, page uint, perPage uint, orderBy *commons.Ordering, filters *[]commons.Filtering, ignorePagination bool) commons.ResultSet {
 	schema := utils.GetSchemaPrefix(int64(tenantId))
 	//tx:= schemaHelper.Start(extraAccountService.DB, int64(tenantId))
 	//if strings.Trim(typeFilter," ") != "" {
@@ -214,6 +214,7 @@ func (extraAccountService *ExtraAccountService) FindAll(tenantId int, page uint,
 		//	PreLoads:          &[]string{"ExtraAccountType"},
 		//PreloadConditions: &commons.PreloadConditions{ "ExtraAccountType" : commons.PreloadCondition{Key: "key", Value: typeFilter}},
 		IgnoreTransaction: false,
+		IgnorePagination:  ignorePagination,
 	}
 
 	resultSet := helpers.FindAllGeneric(params)
@@ -325,6 +326,12 @@ func (extraAccountService *ExtraAccountService) MapDtoToExtraAccount(extraAccoun
 	extraAccount.ExtraAccountTypeId = uint64(dto.ExtraAccountTypeId)
 	extraAccount.PersonGroupID = dto.PersonGroupID
 	extraAccount.CreditLimit = dto.CreditLimit
+	if dto.CreditMode != "" {
+		extraAccount.CreditMode = dto.CreditMode
+	}
+	if dto.IsBlacklisted != nil {
+		extraAccount.IsBlacklisted = *dto.IsBlacklisted
+	}
 	extraAccount.DefaultSalePriceLevelID = dto.DefaultSalePriceLevelID
 	extraAccount.DefaultBuyPriceLevelID = dto.DefaultBuyPriceLevelID
 	extraAccount.CommissionPercent = dto.CommissionPercent
@@ -357,29 +364,51 @@ func (extraAccountService *ExtraAccountService) FindByName(name string, extraAcc
 }
 
 func (extraAccountService *ExtraAccountService) FindByType(filter string, accountType string, tenantId uint64) *[]models.ExtraAccount {
-	var result []models.ExtraAccount
-	tx := schemaHelper.Start(extraAccountService.DB, int64(tenantId))
-	filter = strings.Trim(filter, " ")
-	tx = tx.Model(&models.ExtraAccount{}).
-		Joins("join extra_account_types t on t.id = extra_accounts.extra_account_type_id and t.key=? ", accountType)
-
-	if filter != "" {
-		tx = tx.Where("extra_accounts.name like ?", "%"+filter+"%")
-	}
-
-	tx = tx.Order("extra_accounts.name asc")
-
-	err := tx.Find(&result).Error
-
+	result, err := extraAccountService.findByType(filter, accountType, tenantId, 0, 0)
 	if err != nil {
-		schemaHelper.Rollback(tx)
 		utils.Log("error", err.Error)
 		return &[]models.ExtraAccount{}
 	}
+	return &result
+}
+
+func (extraAccountService *ExtraAccountService) FindByTypePage(filter, accountType string, tenantId, afterID uint64) ([]models.ExtraAccount, uint64, error) {
+	const pageSize = 50
+	accounts, err := extraAccountService.findByType(filter, accountType, tenantId, afterID, pageSize+1)
+	if err != nil {
+		return nil, 0, err
+	}
+	if len(accounts) > pageSize {
+		return accounts[:pageSize], accounts[pageSize-1].ID, nil
+	}
+	return accounts, 0, nil
+}
+
+func (extraAccountService *ExtraAccountService) findByType(filter, accountType string, tenantId, afterID uint64, limit int) ([]models.ExtraAccount, error) {
+	result := []models.ExtraAccount{}
+	tx := schemaHelper.Start(extraAccountService.DB, int64(tenantId))
+	filter = strings.Trim(filter, " ")
+	query := tx.Model(&models.ExtraAccount{}).Select("extra_accounts.*").
+		Joins("join extra_account_types t on t.id = extra_accounts.extra_account_type_id and t.key=? ", accountType)
+
+	if limit > 0 {
+		if filter != "" {
+			query = query.Where("extra_accounts.name ILIKE ?", "%"+filter+"%")
+		}
+		query = query.Where("extra_accounts.id > ?", afterID).Order("extra_accounts.id asc").Limit(limit)
+	} else {
+		if filter != "" {
+			query = query.Where("extra_accounts.name like ?", "%"+filter+"%")
+		}
+		query = query.Order("extra_accounts.name asc")
+	}
+	if err := query.Find(&result).Error; err != nil {
+		schemaHelper.Rollback(tx)
+		return nil, err
+	}
 
 	schemaHelper.Commit(tx)
-	return &result
-
+	return result, nil
 }
 
 func (extraAccountService *ExtraAccountService) CreateByExternalCode(
@@ -397,11 +426,30 @@ func (extraAccountService *ExtraAccountService) CreateByExternalCode(
 		tx = schemaHelper.Start(extraAccountService.DB, int64(tenantId))
 	}
 
-	extraAccountTypeService := NewExtraAccountTypeService(tx)
-	extraAccountType := extraAccountTypeService.FindByKey(extraKey, tenantId)
+	var extraAccountType models.ExtraAccountType
+	if err := tx.Where("key = ?", extraKey).First(&extraAccountType).Error; err != nil {
+		if db == nil {
+			schemaHelper.Rollback(tx)
+		}
+		return nil, err
+	}
+
+	var existing models.ExtraAccount
+	if err := tx.Where("external_code = ? AND extra_account_type_id = ?", externalCode, extraAccountType.ID).Find(&existing).Error; err != nil {
+		if db == nil {
+			schemaHelper.Rollback(tx)
+		}
+		return nil, err
+	}
+	if existing.ID != 0 {
+		if db == nil {
+			schemaHelper.Commit(tx)
+		}
+		return &existing, nil
+	}
 
 	var code int
-	if extraAccountType != nil && extraAccountType.ID > 0 {
+	if extraAccountType.ID > 0 {
 
 		_code, err := extraAccountService.GetNextCode(tx, extraAccountType.ID, extraAccountType.Code)
 		if err != nil {
@@ -422,13 +470,7 @@ func (extraAccountService *ExtraAccountService) CreateByExternalCode(
 
 	//exCode, _ := utils.ConvertStringToInt(externalCode)
 
-	extraAccount := extraAccountService.FindByExternalCode(externalCode, extraAccountType.ID, tenantId)
-	if extraAccount != nil && extraAccount.ID > 0 {
-		if db == nil {
-			schemaHelper.Rollback(tx)
-		}
-		return extraAccount, nil
-	} else {
+	{
 
 		codeStr := fmt.Sprintf("%d", code)
 
@@ -507,7 +549,10 @@ func (extraAccountService *ExtraAccountService) GetExcelReport(data []models.Ext
 
 	cellNum := 0
 	for _, record := range data {
-		meta := *record.Meta
+		var meta commons2.JSONB
+		if record.Meta != nil {
+			meta = *record.Meta
+		}
 		cellNum++
 		f.SetCellValue(sheetName, fmt.Sprintf("A%d", cellNum), record.Name)
 		f.SetCellValue(sheetName, fmt.Sprintf("B%d", cellNum), record.Code)
@@ -589,156 +634,109 @@ func (extraAccountService *ExtraAccountService) GetExcelReport(data []models.Ext
 
 }
 
-// CreateByExcelFile creates extra accounts by given example file.
-func (extraAccountService *ExtraAccountService) CreateByExcelFile(file *multipart.FileHeader, extraAccountTypeKey string, tenantId int64) error {
-
+// PreviewExcelFile parses the same rows that import will process without writing accounts.
+func (s *ExtraAccountService) PreviewExcelFile(file *multipart.FileHeader, key string, tenantID int64) ([]models.ExtraAccount, error) {
 	if file == nil {
-		return errors.New(error_messages.FileIsEmpty)
+		return nil, errors.New(error_messages.FileIsEmpty)
 	}
-
 	src, err := file.Open()
-
 	if err != nil {
-		return err
+		return nil, err
 	}
-
 	defer src.Close()
 
-	f, err := excelize.OpenReader(src)
+	workbook, err := excelize.OpenReader(src)
+	if err != nil {
+		return nil, err
+	}
+	sheets := workbook.GetSheetList()
+	if len(sheets) == 0 {
+		return nil, errors.New(error_messages.SheetListIsEmpty)
+	}
+	accountType := NewExtraAccountTypeService(s.DB).FindByKey(key, uint64(tenantID))
+	if accountType == nil || accountType.ID == 0 {
+		return nil, errors.New(error_messages.InvalidExtraAccountKey)
+	}
+	rows, err := workbook.GetRows(sheets[0])
+	if err != nil {
+		return nil, err
+	}
+	return parseExtraAccountExcelRows(rows, accountType)
+}
 
+func parseExtraAccountExcelRows(rows [][]string, accountType *models.ExtraAccountType) ([]models.ExtraAccount, error) {
+	accounts := make([]models.ExtraAccount, 0)
+	if len(rows) == 0 {
+		return accounts, nil
+	}
+	columns := make(map[string]int)
+	for i, cell := range rows[0] {
+		if i >= 2 {
+			columns[strings.TrimSpace(cell)] = i
+		}
+	}
+	seen := make(map[string]bool)
+	for index, row := range rows[1:] {
+		if len(row) < 2 {
+			continue
+		}
+		name, externalCode := strings.TrimSpace(row[0]), strings.TrimSpace(row[1])
+		if name == "" || externalCode == "" || seen[externalCode] {
+			continue
+		}
+		meta := commons2.JSONB{}
+		for _, property := range accountType.MetaProperties {
+			i, exists := columns[property.Key]
+			if !exists {
+				i, exists = columns[property.Title]
+			}
+			if !exists {
+				continue
+			}
+			value := ""
+			if i < len(row) {
+				value = strings.TrimSpace(row[i])
+			}
+			if property.Required && value == "" {
+				return nil, fmt.Errorf("row %d: %s is required", index+2, property.Key)
+			}
+			if property.Key == "person_type" {
+				switch value {
+				case "0", "p", "حقیقی":
+					value = "p"
+				case "1", "c", "حقوقی":
+					value = "c"
+				default:
+					return nil, fmt.Errorf("row %d: %s", index+2, error_messages.PersonTypeInvalidError)
+				}
+			}
+			meta[property.Key] = value
+		}
+		seen[externalCode] = true
+		accounts = append(accounts, models.ExtraAccount{
+			Name: name, ExternalCode: externalCode, ExtraAccountTypeId: accountType.ID, Meta: &meta,
+		})
+	}
+	return accounts, nil
+}
+
+func (s *ExtraAccountService) CreateByExcelFile(file *multipart.FileHeader, key string, tenantID int64) error {
+	accounts, err := s.PreviewExcelFile(file, key, tenantID)
 	if err != nil {
 		return err
 	}
-
-	sheetList := f.GetSheetList()
-	metaKeys := make([]models.MetaProperties, 0)
-	headers := make(map[string]string, 0)
-
-	getHeaderCell := func(val string) string {
-		for k, v := range headers {
-
-			if v == val {
-				return k
-			}
-		}
-		return ""
-	}
-
-	extraAccountsEndColumnNumber := 2
-	metasStartCellNum := 2
-
-	extraAccountType := NewExtraAccountTypeService(extraAccountService.DB).FindByKey(extraAccountTypeKey, uint64(tenantId))
-
-	if extraAccountType == nil || (extraAccountType != nil && extraAccountType.ID == 0) {
-
-		return errors.New(error_messages.InvalidExtraAccountKey)
-	}
-
-	if extraAccountType.MetaProperties != nil {
-
-		for _, meta := range extraAccountType.MetaProperties {
-			metaKeys = append(metaKeys, meta)
-		}
-	}
-
-	if len(sheetList) > 0 {
-		sheet := sheetList[0]
-
-		rows, err := f.Rows(sheet)
-		counter := -1
-
-		if err == nil {
-			for rows.Next() {
-				counter++
-				row, err := rows.Columns()
-
-				if err != nil {
-					return err
-				}
-
-				fullName := row[0]
-				externalCode := row[1]
-
-				if strings.Trim(fullName, " ") == "" || strings.Trim(externalCode, " ") == "" {
-					continue
-				}
-				ac := models.ExtraAccount{
-					Name:               row[0],
-					ExternalCode:       row[1],
-					ExtraAccountTypeId: extraAccountType.ID,
-				}
-				ac.TenantId = tenantId
-
-				// read columns header text to store in meta datas.
-				if counter == 0 {
-					// skip the 2 first column of excel file to read meta properties.
-					for i := extraAccountsEndColumnNumber; i < len(row); i++ {
-						headers[utils.GetCellNameByIndex(i+1)] = row[i]
-					}
-				}
-
-				// skip header or first row of sheet.
-
-				if counter > 0 {
-					var meta = commons2.JSONB{}
-					for idx, v := range metaKeys {
-						cellNum := idx + metasStartCellNum
-						if (cellNum) >= len(row) {
-							continue
-						} else {
-							//meta[v] = row[idx+metasStartCellNum]
-							h := getHeaderCell(v.Key)
-							if h == "" {
-								continue
-							}
-							cell := fmt.Sprintf("%s%d", h, counter+1)
-							cellValue, err := f.GetCellValue(sheet, cell)
-
-							if err != nil {
-								return err
-							} else {
-
-								if v.Required && cellValue == "" {
-									return errors.New(fmt.Sprintf("%s is required", v.Key))
-								}
-								cellValue = strings.TrimSpace(cellValue)
-								meta[v.Key] = cellValue
-
-								if v.Key == "person_type" {
-									if cellValue == "0" {
-										meta[v.Key] = "p"
-									} else if cellValue == "1" {
-										meta[v.Key] = "c"
-									} else {
-										return errors.New(error_messages.PersonTypeInvalidError)
-									}
-								}
-							}
-						}
-					}
-
-					ac.Meta = &meta
-
-					account := extraAccountService.FindByExternalCode(strings.TrimSpace(ac.ExternalCode), uint64(ac.TenantId), ac.ExtraAccountTypeId)
-
-					if account == nil || (account != nil && account.ID == 0 && ac.Name != "") {
-						_, err := extraAccountService.CreateByExternalCode(extraAccountType.Key, ac.ExternalCode, ac.Name, ac.Meta, uint64(tenantId), nil)
-
-						if err != nil {
-							return err
-						}
-					}
-
-				}
-
-			}
-		} else {
-			utils.Log("error", err.Error())
+	return s.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec(fmt.Sprintf("SET LOCAL search_path TO tenant_%d", tenantID)).Error; err != nil {
 			return err
 		}
-	} else {
-		return errors.New(error_messages.SheetListIsEmpty)
-	}
-
-	return nil
+		if err := tx.Exec("LOCK TABLE extra_accounts IN SHARE ROW EXCLUSIVE MODE").Error; err != nil {
+			return err
+		}
+		for _, account := range accounts {
+			if _, err := s.CreateByExternalCode(key, account.ExternalCode, account.Name, account.Meta, uint64(tenantID), tx); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }

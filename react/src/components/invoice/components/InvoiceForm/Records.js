@@ -9,7 +9,6 @@ import InvoiceAmountField from '../InputFields/InvoiceAmountField'
 import InvoiceDeleteButton from '../InputFields/InvoiceDeleteButton'
 import { makeStyles } from 'tss-react/mui'
 import { alpha } from '@mui/material'
-import PriceField from '../../../InputFields/PriceField'
 import ThousandSeparate from '../../../../utils/thousandSeparate'
 import { useAdornmentStyles } from '../../../InputFields/AdornmentLabel'
 
@@ -19,7 +18,7 @@ const useStyles = makeStyles()(theme => ({
         padding: '5px 10px',
         display: 'inline-block',
         backgroundColor: alpha(theme.palette.primary.main, 0.1),
-        borderRadius: theme.shape.borderRadius + 2,
+        borderRadius: 0,
         textAlign: 'center',
         color: theme.palette.primary.main,
     },
@@ -35,7 +34,7 @@ const useStyles = makeStyles()(theme => ({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        borderRadius: theme.shape.borderRadius,
+        borderRadius: 0,
     }
 
 }))
@@ -44,6 +43,7 @@ const useStyles = makeStyles()(theme => ({
 export default function Records(
     {
         form,
+        decimalRoundType,
         onRemove,
         onFilterProduct,
         onChangeProduct,
@@ -60,7 +60,7 @@ export default function Records(
         <TableBody>
             {form.records.map((r, rowIndex) => {
                 const hasProduct = Boolean(r.product)
-                const { tax, discountPercent, totalAmount, price, selectedUnit, taxAmount } = generateRowValues(r)
+                const { tax, discountPercent, totalAmount, price, selectedUnit, taxAmount } = generateRowValues(r, decimalRoundType)
                 return (
                     <TableRow key={rowIndex}>
                         <TableCell
@@ -103,7 +103,7 @@ export default function Records(
                                 onClickAdornmentDropDown={onOpenPercentPopover(r, rowIndex, price)}
                                 adornmentValue={`%${discountPercent}`}
                                 adornmentButtonProps={{
-                                    disabled: !Boolean(r.product),
+                                    disabled: !r.product,
                                 }}
                             />
                         </TableCell>

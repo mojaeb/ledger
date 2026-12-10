@@ -5,7 +5,6 @@ import { useHistory } from 'react-router-dom'
 import React, { useEffect, useState } from 'react'
 import useReq from '../../utils/services/journals/useReq'
 import useLoading, { LoadingView } from '../../utils/hooks/useLoading'
-import useEnv from '../../utils/useEnv'
 import { inventoryTypesURL } from '../../utils/urls'
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -44,7 +43,6 @@ const InventoryTypeModal = ({ onClick, open }) => {
     const redirect = useRedirect()
     const [req] = useReq()
     const { loading, stopLoading, playLoading } = useLoading()
-    const { dateFormat } = useEnv()
     useEffect(() => {
         if (open) {
             playLoading()

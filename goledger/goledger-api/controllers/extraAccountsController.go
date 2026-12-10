@@ -16,6 +16,7 @@ import (
 	"goledger/utils"
 	"gorm.io/gorm"
 	"net/http"
+	"strconv"
 )
 
 type ExtraAccountsController struct {
@@ -165,6 +166,24 @@ func (ac *ExtraAccountsController) findByType(c echo.Context) error {
 
 	filter := c.QueryParam("filter")
 	accountType := c.QueryParam("type")
+	if c.QueryParams().Has("cursor") {
+		cursor, err := strconv.ParseUint(c.QueryParam("cursor"), 10, 64)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "invalid cursor")
+		}
+		items, nextCursor, err := ac.service.FindByTypePage(filter, accountType, uint64(tenantId), cursor)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError).SetInternal(err)
+		}
+		page := struct {
+			Items      []models.ExtraAccount `json:"items"`
+			NextCursor string                `json:"next_cursor,omitempty"`
+		}{Items: items}
+		if nextCursor != 0 {
+			page.NextCursor = strconv.FormatUint(nextCursor, 10)
+		}
+		return c.JSON(http.StatusOK, commons.ApiResponse{Data: page, ResponseCode: commons.RESP_CODE_OK})
+	}
 	result := ac.service.FindByType(filter, accountType, uint64(tenantId))
 
 	return c.JSON(
@@ -294,12 +313,14 @@ func (ac *ExtraAccountsController) findAll(c echo.Context) error {
 	orderBy := c.Get("orderBy").(*commons.Ordering)
 	filtering := c.Get("filters").(*[]commons.Filtering)
 
+	output := c.QueryParam("output")
 	result := ac.service.FindAll(
 		int(tenantId),
 		c.Get("page").(uint),
 		c.Get("perPage").(uint),
 		orderBy,
 		filtering,
+		output == excelFile,
 	)
 
 	message := ""
@@ -309,8 +330,6 @@ func (ac *ExtraAccountsController) findAll(c echo.Context) error {
 	} else {
 		message = ac.localization.LoadMessage(c, localization.ObjectFound)
 	}
-
-	output := c.QueryParam("output")
 
 	if output != "" {
 
@@ -384,7 +403,9 @@ func (ac *ExtraAccountsController) createByExcel(c echo.Context) error {
 	file, err := c.FormFile("accountsFile")
 
 	if err != nil {
-		utils.Log("error", err.Error())
+		return c.JSON(http.StatusBadRequest, commons.ApiResponse{
+			Message: ac.localization.LoadMessage(c, error_messages.FileIsEmpty),
+		})
 	}
 
 	tenantId, err := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
@@ -406,6 +427,16 @@ func (ac *ExtraAccountsController) createByExcel(c echo.Context) error {
 			Message:      ac.localization.LoadMessage(c, error_messages.ExtraAccountKeyIsRequired),
 			ResponseCode: http.StatusBadRequest,
 		})
+	}
+
+	if c.QueryParam("preview") == "true" {
+		accounts, err := ac.service.PreviewExcelFile(file, keyStr, tenantId)
+		if err != nil {
+			return c.JSON(http.StatusBadRequest, commons.ApiResponse{
+				Message: ac.localization.LoadMessage(c, err.Error()),
+			})
+		}
+		return c.JSON(http.StatusOK, commons.ApiResponse{Data: accounts})
 	}
 
 	err = ac.service.CreateByExcelFile(file, keyStr, tenantId)

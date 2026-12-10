@@ -14,6 +14,7 @@ import (
 
 type AuthController struct {
 	memberService *services.MemberService
+	loginLogs     *services.LoginLogService
 }
 
 type loginRequest struct {
@@ -33,6 +34,7 @@ type loginResponse struct {
 
 func (c *AuthController) Initialize(router *echo.Echo, db *gorm.DB) {
 	c.memberService = services.NewMemberService(db)
+	c.loginLogs = services.NewLoginLogService(db)
 	router.POST("/v1/auth/login", c.login)
 }
 
@@ -56,6 +58,11 @@ func (c *AuthController) login(ctx echo.Context) error {
 
 	member := c.memberService.FindByUsername(username)
 	if member == nil || member.ID == 0 || !authenticateMember(username, password, member.PasswordHash) {
+		reason := "wrong_password"
+		if member == nil || member.ID == 0 {
+			reason = "unknown_user"
+		}
+		c.loginLogs.Record(username, ctx.RealIP(), ctx.Request().UserAgent(), false, reason)
 		return ctx.JSON(http.StatusUnauthorized, commons.ApiResponse{
 			Message:      "invalid username or password",
 			ResponseCode: commons.RESP_CODE_UNKNOWN_ERROR,
@@ -71,6 +78,7 @@ func (c *AuthController) login(ctx echo.Context) error {
 		})
 	}
 
+	c.loginLogs.Record(username, ctx.RealIP(), ctx.Request().UserAgent(), true, "")
 	return ctx.JSON(http.StatusOK, commons.ApiResponse{
 		ResponseCode: commons.RESP_CODE_OK,
 		Message:      "ok",

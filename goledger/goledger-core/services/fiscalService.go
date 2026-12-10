@@ -53,9 +53,33 @@ func (s *FiscalService) CloseFiscalYear(input dtos.EndingOperationDto) error {
 			return err
 		}
 	}
+	if err := lockClosedFiscalYear(tx, input.BookId); err != nil {
+		schemaHelper.Rollback(tx)
+		return err
+	}
 
 	schemaHelper.Commit(tx)
 	return nil
+}
+
+func lockClosedFiscalYear(tx *gorm.DB, bookID uint64) error {
+	var book models.Book
+	if err := tx.Select("id", "end_date").First(&book, bookID).Error; err != nil {
+		return err
+	}
+	lockedUntil := book.EndDate
+	var locks []models.PeriodLock
+	if err := tx.Where("book_id = ?", bookID).Limit(1).Find(&locks).Error; err != nil {
+		return err
+	}
+	lock := models.PeriodLock{BookId: bookID, LockedUntil: &lockedUntil, Reason: "fiscal year closed"}
+	if len(locks) > 0 {
+		lock.ID = locks[0].ID
+		if locks[0].LockedUntil != nil && locks[0].LockedUntil.After(lockedUntil) {
+			lock.LockedUntil = locks[0].LockedUntil
+		}
+	}
+	return tx.Save(&lock).Error
 }
 
 func (s *FiscalService) reorderJournalsSerial(bookId uint64, tenantId uint64, db *gorm.DB) error {
@@ -211,7 +235,8 @@ func (s *FiscalService) CloseTemporaryAccounts(input dtos.EndingOperationDto, se
 		IsAutomatic: true,
 		Memo:        "عملیات پایان دوره: بستن حساب های موقت (هزینه ها)",
 	}
-	err = tx.Raw(query, "Expense", input.BookId).Scan(&tempAccountBalances).Error
+	var expenseBalances []dtos.TemporaryAccountsBalanceDto
+	err = tx.Raw(query, "Expense", input.BookId).Scan(&expenseBalances).Error
 	if err != nil {
 		if db == nil {
 			schemaHelper.Rollback(tx)
@@ -219,7 +244,7 @@ func (s *FiscalService) CloseTemporaryAccounts(input dtos.EndingOperationDto, se
 		return err
 	}
 
-	for _, row := range tempAccountBalances {
+	for _, row := range expenseBalances {
 		tnx := &models.Transaction{
 			Datetime:         journal2.Datetime,
 			BookID:           journal2.BookID,

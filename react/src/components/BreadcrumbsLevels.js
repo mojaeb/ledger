@@ -1,6 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { Button, Breadcrumbs, CircularProgress, Chip, useTheme } from '@mui/material'
-import { withStyles } from '../material/withStyles.compat'
+import React, { useContext, useState } from 'react'
+import { Breadcrumbs, CircularProgress, useTheme } from '@mui/material'
 import NavigateBefore from '@mui/icons-material/NavigateBefore'
 import useEnv from '../utils/useEnv'
 import StyledChip from './StyledChip'

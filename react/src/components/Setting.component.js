@@ -4,13 +4,13 @@ import DarkModeInput from './setting.modal/darkmode.input.component'
 import TimeZoneInput from './setting.modal/timezone.input.component'
 import LanguageInput from './setting.modal/language.input.component'
 import DateTypeInput from './setting.modal/datetype.input.component'
-import { Grid, Typography } from '@mui/material'
+import { Grid } from '@mui/material'
 import { paperModal } from '../material/styles/initial.style'
 import useRouteName from '../utils/hooks/useRouteName'
-import Slider from '@mui/material/Slider'
 import Layout from './Layout.component'
-import { useDispatch, useSelector } from 'react-redux'
 import BusinessSettingsPanel from './business.settings.component'
+import InvoiceFormSettings from './invoice-form-settings.component'
+import InvoicePrintSettings from './invoice-print-settings.component'
 
 const useStyles = makeStyles()(theme => ({
   root: {
@@ -28,24 +28,10 @@ const useStyles = makeStyles()(theme => ({
 }))
 
 
-let fontSizeNumber
-
-
 export default function SettingComponent() {
   const { classes } = useStyles()
   useRouteName({route: "settings", translation: true})
   const { classes: classes2 } = paperModal()
-  const { fontSize } = useSelector(state => state.view)
-  const dispatch = useDispatch()
-
-
-  const handleChangeFontSize = () => {
-      dispatch({type: "SET_FONT_SIZE", fontSize: fontSizeNumber})
-  }
-  const handleChangeNumber = (e, value) => {
-    fontSizeNumber = value
-  }
-
   return (
     <Layout>
       <div className={classes.paper}>
@@ -92,6 +78,8 @@ export default function SettingComponent() {
           </Grid>
           <Grid item xs={12}>
             <BusinessSettingsPanel />
+            <InvoiceFormSettings />
+            <InvoicePrintSettings />
           </Grid>
         </Grid>
       </div>

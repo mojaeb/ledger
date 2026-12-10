@@ -18,6 +18,11 @@ export const RECORD_MODEL = {
 
 export const INITIAL_FORM_STATE = {
     person: null,
+    visitor: null,
+    priceLevelId: '',
+    shippingAmount: '',
+    extraCostAmount: '',
+    counterpartyName: '',
     warehouse: null,
     datetime: new Date(),
     description: '',

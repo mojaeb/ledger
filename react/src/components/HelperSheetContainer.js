@@ -15,7 +15,7 @@ const useStyles = makeStyles()(theme => ({
         alignItems: 'center',
         backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[50],
         padding: 20,
-        borderRadius: 5
+        borderRadius: 0
     },
 }))
 

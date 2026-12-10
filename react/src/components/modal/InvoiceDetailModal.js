@@ -3,7 +3,7 @@ import Dialog from '@mui/material/Dialog'
 import InvoiceDetail from '../InvoiceDetail'
 
 
-function InvoiceDetailModal({ open, id, onClose, onDeleteSuccess, onEdit, hasPdfGenerator }) {
+function InvoiceDetailModal({ open, id, onClose, onDeleteSuccess, onEdit, hasPdfGenerator, actions, readOnly }) {
     return (
         <Dialog open={open} maxWidth={'lg'} fullWidth onClose={onClose}>
             <InvoiceDetail
@@ -13,6 +13,8 @@ function InvoiceDetailModal({ open, id, onClose, onDeleteSuccess, onEdit, hasPdf
                 style={{ height: '70vh' }}
                 isModal={true}
                 onClose={onClose}
+                actions={actions}
+                readOnly={readOnly}
             />
         </Dialog>
     )

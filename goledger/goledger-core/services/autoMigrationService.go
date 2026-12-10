@@ -40,6 +40,17 @@ func InitMigrations(tenant models.Tenant, db *gorm.DB) error {
 		&models.Tax{}, &models.Product{}, &models.ProductImage{}, &models.Warehouse{},
 		&models.InventorySheet{}, &models.InventoryRecord{}, &models.InventorySheetType{},
 		&models.InvoiceConfig{}, &models.Invoice{}, &models.InvoiceLine{},
+		&models.Order{}, &models.OrderLine{}, &models.OrderInvoice{}, &models.PrintTemplate{},
+		&models.PaymentAllocation{}, &models.BankFee{}, &models.ChequePrintTemplate{}, &models.PosDevice{}, &models.PosSettlement{},
+		&models.WarehouseTransfer{}, &models.WarehouseTransferLine{}, &models.Consignment{}, &models.ConsignmentLine{}, &models.StockTake{}, &models.StockTakeLine{}, &models.BarcodeTemplate{},
+		&models.InstallmentContract{}, &models.InstallmentItem{}, &models.InstallmentPayment{},
+		&models.PeriodLock{}, &models.ReconciliationRun{}, &models.ReconciliationIssue{},
+		&models.SavedReport{},
+		&models.Reminder{}, &models.Note{}, &models.UserSetting{}, &models.UserDashboard{}, &models.BackupFile{},
+		&models.AuditLog{}, &models.MemberLimit{},
+		&models.ProductionFormulaGroup{}, &models.ProductionFormula{}, &models.ProductionFormulaItem{}, &models.ProductionOrder{}, &models.ProductionOrderItem{},
+		&models.AssetGroup{}, &models.AssetDepreciationRate{}, &models.FixedAsset{}, &models.AssetDepreciation{}, &models.AssetMaintenance{}, &models.AssetDisposal{},
+		&models.Employee{}, &models.EmploymentContract{}, &models.PayrollParam{}, &models.TaxBracket{}, &models.PayItem{}, &models.AttendanceRecord{}, &models.BonusPenalty{}, &models.PayrollRun{}, &models.Payslip{}, &models.PayslipLine{},
 	}
 	for _, model := range migrations {
 		if err := session.AutoMigrate(model); err != nil {
@@ -47,6 +58,18 @@ func InitMigrations(tenant models.Tenant, db *gorm.DB) error {
 			session.Rollback()
 			return err
 		}
+	}
+	// Root person groups have no parent. Keep this nullable for tenant schemas
+	// created by older migrations that marked parent_id NOT NULL.
+	if err := session.Exec("ALTER TABLE person_groups ALTER COLUMN parent_id DROP NOT NULL").Error; err != nil {
+		session.Rollback()
+		return err
+	}
+	// Unused cheque leaves do not reference a cheque. Older tenant schemas
+	// may still have the column as NOT NULL from an earlier model version.
+	if err := session.Exec("ALTER TABLE cheque_leafs ALTER COLUMN cheque_id DROP NOT NULL").Error; err != nil {
+		session.Rollback()
+		return err
 	}
 
 	if err := session.Exec("set search_path to public").Error; err != nil {

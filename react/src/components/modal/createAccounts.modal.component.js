@@ -102,7 +102,6 @@ function CreateAccountModal({ handleClose, datas, swipeNext }) {
     const { accountsTable } = useSelector(state => state.datas)
     const { tenant } = useSelector(state => state.view)
     const dispatch = useDispatch()
-    const [req] = useReq();
     const [state, setState] = useState(initialCreateAccount)
     const { enqueueSnackbar } = useSnackbar()
     //

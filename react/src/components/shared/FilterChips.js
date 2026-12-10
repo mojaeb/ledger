@@ -43,7 +43,7 @@ function FilterChips({items, onFilter}) {
             {items.map((item, index) => {
                 if (!item.hidden) {
                     return (
-                        <div style={{ margin: 5 }}>
+                        <div key={index} style={{ margin: 5 }}>
                             <StyledChip
                                 key={index}
                                 size="small"

@@ -13,7 +13,7 @@ FROM alpine:latest
 
 WORKDIR /app
 
-RUN apk add --no-cache ca-certificates
+RUN apk add --no-cache ca-certificates postgresql-client
 
 COPY --from=builder /out/api-server /app/api-server
 COPY --from=builder /out/goledger-db /app/goledger-db

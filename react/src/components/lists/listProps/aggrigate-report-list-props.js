@@ -1,5 +1,4 @@
 import { LIST_COLUMN_TYPES } from '../../shared/GeneralList'
-import moment from 'moment'
 import { getAllProductAndServicesURL, getWarehousesURL } from '../../../utils/urls'
 
 const generateAggregateReportListProps = () => {

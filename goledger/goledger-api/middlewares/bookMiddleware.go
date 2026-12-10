@@ -80,7 +80,3 @@ func BookMiddleware(db *gorm.DB) echo.MiddlewareFunc {
 		}
 	}
 }
-
-type request struct {
-	Datetime string `json:"datetime"`
-}

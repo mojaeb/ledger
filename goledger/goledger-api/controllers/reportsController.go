@@ -44,30 +44,6 @@ func (controller *ReportsController) Initialize(router *echo.Group, db *gorm.DB)
 	router.GET("/extra-account-summary", controller.ExtraAccountSummary)
 }
 
-func (controller *ReportsController) trialBalanceHandler(c echo.Context) error {
-	level, err := utils.ConvertStringToInt(c.QueryParam("level"))
-
-	tenantId, tenantIdParseError := utils.ConvertInterfaceToInt(c.Get(tenantIdHeader))
-	if err != nil || (tenantIdParseError != nil) {
-		return c.JSON(400, commons.ApiResponse{Data: nil,
-			Message: controller.localization.LoadMessage(c, localization.BadRequest)})
-	}
-
-	bookId, bookErr := utils.ConvertStringToInt(c.QueryParam("bookId"))
-	if bookErr != nil {
-		return c.JSON(http.StatusBadRequest, commons.ApiResponse{Data: nil, Message: bookErr.Error()})
-	}
-	from := c.QueryParam("from")
-	to := c.QueryParam("to")
-	result, err := controller.service.TrialBalance(int(tenantId), uint(bookId), uint(level), from, to)
-	if err != nil {
-		return c.JSON(http.StatusBadRequest, commons.ApiResponse{Data: nil, Message: err.Error()})
-	} else {
-		return c.JSON(http.StatusOK, commons.ApiResponse{Data: result})
-	}
-
-}
-
 // @Tags Reports
 // @ID
 // @Accept json
@@ -750,6 +726,20 @@ func (controller *ReportsController) ExtraAccountSummary(ctx echo.Context) error
 	})
 }
 
+// @Summary Six-column trial balance with opening and movement totals
+// @Tags Reports
+// @Accept json
+// @Produce json
+// @Param X-TenantID header int true "X-TenantID"
+// @Param bookId query int true "bookId"
+// @Param level query int true "level"
+// @Param fromDate query string false "fromDate"
+// @Param toDate query string false "toDate"
+// @Param showAllAccountsBalance query boolean false "showAllAccountsBalance"
+// @Param output query string false "pdf or excel"
+// @Success 200 {object} TrialBalance
+// @Router /reports/six-column-trial-balance [get]
+// @Security OAuth2Password
 func (controller *ReportsController) sixColumnTrialBalance(context echo.Context) error {
 
 	reportManager := controller.service.TrialBalanceReportManager
@@ -781,6 +771,24 @@ func (controller *ReportsController) sixColumnTrialBalance(context echo.Context)
 			return response.NewBadRequest(context, err)
 		}
 		input.Level = int(level)
+	}
+
+	fromDateStr := context.QueryParam("fromDate")
+	if fromDateStr != "" {
+		date, err := time.Parse(config.DateTimeFormat, fromDateStr)
+		if err != nil {
+			return response.NewBadRequest(context, err)
+		}
+		input.FromDate = &date
+	}
+
+	toDateStr := context.QueryParam("toDate")
+	if toDateStr != "" {
+		date, err := time.Parse(config.DateTimeFormat, toDateStr)
+		if err != nil {
+			return response.NewBadRequest(context, err)
+		}
+		input.ToDate = &date
 	}
 
 	allAccountsBalanceStr := context.QueryParam("showAllAccountsBalance")

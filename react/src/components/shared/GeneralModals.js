@@ -1,9 +1,6 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
+import React, { forwardRef, useImperativeHandle, useState } from 'react'
 import Dialog from '@mui/material/Dialog'
-import TextField from '@mui/material/TextField'
-import { Button } from '@mui/material'
 import CreateExtraAccountDialog from '../modal/createExtraAccount'
-import { EXTRA_ACCOUNT_TYPES } from '../../utils/enums'
 import { CreateWarehouse } from '../../pages/productWarehouse.page'
 import CreateAndUpdateProduct from '../../pages/create-and-update-product'
 
@@ -130,5 +127,6 @@ const GeneralModals = forwardRef((
         </React.Fragment>
     )
 })
+GeneralModals.displayName = 'GeneralModals'
 
 export default GeneralModals
