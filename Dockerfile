@@ -1,5 +1,5 @@
 ARG BASE_IMAGE_REGISTRY=docker.io/library
-ARG GO_BASE_IMAGE=${BASE_IMAGE_REGISTRY}/golang:1.26.9-bookworm@sha256:d9c68c2c51161e12fd77e4c6320687c9cd86e1af1e3ad6e6cd63ff970641453c
+ARG GO_BASE_IMAGE=${BASE_IMAGE_REGISTRY}/golang:1.27.4
 
 FROM ${BASE_IMAGE_REGISTRY}/node:22-bookworm-slim AS frontend
 WORKDIR /src
@@ -14,7 +14,7 @@ FROM ${GO_BASE_IMAGE} AS backend
 WORKDIR /src
 COPY goledger/go.mod goledger/go.sum ./
 ARG GOPROXY="https://proxy.golang.org|direct"
-ENV GOTOOLCHAIN=auto GOPROXY=${GOPROXY}
+ENV GOTOOLCHAIN=local GOPROXY=${GOPROXY}
 RUN go mod download
 COPY goledger/ ./
 RUN CGO_ENABLED=0 go build -trimpath -o /out/api-server . \
